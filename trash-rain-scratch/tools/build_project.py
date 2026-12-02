@@ -480,7 +480,8 @@ for name, val in [("screen", "menu"), ("mode", "endless"), ("level", 1), ("place
                   ("boss health", 100), ("boss angry", 0), ("quiz on", 0), ("quiz n", 1), ("quiz pick", 0),
                   ("skin", 1), ("hat", 1), ("spark", 1), ("music level", 3), ("sfx level", 5),
                   ("penyu says", "great"), ("penyu mood", "happy"), ("tut event", ""), ("tut kind", 1),
-                  ("tut x", 0), ("tut catch", ""), ("tutorial done", 0)]:
+                  ("tut x", 0), ("tut catch", ""), ("tutorial done", 0),
+                  ("bin min x", -196), ("bin max x", 196), ("pad reach", 77), ("tip time", -99)]:
     stage.var(name, val)
 stage.list("item keys", [it["key"] for it in ITEMS])
 stage.list("trash bins", [it["bin"] for it in ITEMS])
@@ -651,8 +652,9 @@ stage.script(
                      if_(eq(v("storms"), 1), storm_logic),
                      if_(eq(v("has timer"), 1), changev("time left", sub(0, v("dt")))),
                      *beach_logic,
-                     if_else(gt(v("badge cooldown"), 0), [changev("badge cooldown", sub(0, v("dt")))],
-                             [call("check badges")]),
+                     if_(not_(eq(v("mode"), "tutorial")),
+                         if_else(gt(v("badge cooldown"), 0), [changev("badge cooldown", sub(0, v("dt")))],
+                                 [call("check badges")])),
                      *end_checks),
                  wait(0)),
     if_(eq(v("result"), "tutdone"),
@@ -717,7 +719,8 @@ stage.script(
 # ---- quiz after a storm
 stage.script(
     when_recv("Quiz Start"),
-    if_(mode_is("endless", "story", "coop"),
+    wait(1.7), wait_until(or_(running(), not_(is_screen("playing")))),
+    if_(and_(mode_is("endless", "story", "coop"), and_(is_screen("playing"), eq(v("result"), ""))),
         setv("quiz n", rand(1, len(GEO["quiz_answers"]))), setv("quiz pick", 0), setv("quiz on", 1), setv("paused", 1),
         broadcast("Quiz Show")),
     comment="After each Trash Storm the game pauses for a quick 3-answer quiz.")
@@ -750,7 +753,7 @@ def tut_catch(bubble, kind, good):
             repeat_until(eq(v("tut catch"), good),
                          wait(1), *tut_spawn(kind),
                          wait_until(not_(eq(v("tut catch"), ""))),
-                         if_(not_(eq(v("tut catch"), good)), *say("retry", "sad"), wait(1.5), *say(bubble, "talk")))]
+                         if_(not_(eq(v("tut catch"), good)), *say("retry", "sad"), wait(2.4), *say(bubble, "talk")))]
 
 
 stage.script(
@@ -810,7 +813,8 @@ def hurt(sound_name, popup, miss=False):
             if_else(versus_p2, [changev("score 2", -10), if_(lt(v("score 2"), 0), setv("score 2", 0))],
                     [changev("score", -10), if_(lt(v("score"), 0), setv("score", 0))]),
             setv("popup", "minus10"))]
-    return [setv("tip", v("key")), broadcast("Show Tip"), point(90), set_effect("brightness", 0),
+    return [setv("tip", v("key")), setv("tip time", timer()), broadcast("Show Tip"), point(90),
+            set_effect("brightness", 0),
             if_else(eq(v("shield"), 1),
                     [setv("shield", 0), setv("banner", "saved"), broadcast("Banner"), *sfx("Shield Break"),
                      costume(L("block"))],
@@ -860,7 +864,9 @@ trash.script(
                                                [if_else(lt(v("roll"), add(6, v("hazard chance"))),
                                                         [setv("kind", rand(N_NORMAL + 1, N_CARDS))],
                                                         [setv("kind", rand(1, N_NORMAL))])]),
-                                       if_(boss_level(), goto(add(of("x position", "Boss"), rand(-24, 24)), BOSS_Y - 26)),
+                                       if_(boss_level(), goto(add(of("x position", "Boss"), rand(-24, 24)), BOSS_Y - 26),
+                                           if_(lt(xpos(), sub(v("bin min x"), 9)), setx(sub(v("bin min x"), 9))),
+                                           if_(gt(xpos(), add(v("bin max x"), 9)), setx(add(v("bin max x"), 9)))),
                                        spawn(0),
                                        wait(div(div(v("spawn delay"), v("time scale")), add(1, v("storm"))))))],
                      [if_(not_(is_screen("gameover")),
@@ -891,7 +897,7 @@ trash.script(
             [if_else(and_(tags_shown, lt(v("kind"), POWER_FIRST)),
                      [costume(join(join(v("key"), " tag"), v("lang sfx")))], [costume(v("key"))]),
              if_(not_(boss_level()),
-                 if_else(eq(v("mode"), "tutorial"), [goto(v("tut x"), SPAWN_Y)], [goto(rand(-205, 205), SPAWN_Y)])),
+                 if_else(eq(v("mode"), "tutorial"), [goto(v("tut x"), SPAWN_Y)], [goto(rand(sub(v("bin min x"), 9), add(v("bin max x"), 9)), SPAWN_Y)])),
              setv("fall", mul(v("fall speed"), div(rand(90, 110), 100))),
              if_(eq(v("category"), "power"), setv("fall", mul(v("fall"), 0.75))),
              setv("phase", rand(0, 359)), setv("checked?", 0), show(),
@@ -1014,8 +1020,8 @@ binspr.script(
                                        tap_action(7, 8, "held 1", "Swap 1"),
                                        tap_action(9, 10, "held 2", "Swap 2"),
                                        tap_action(11, 12, "held 3", "Swap 3")]),
-                              if_(lt(xpos(), -196), setx(-196)),
-                              if_(gt(xpos(), 196), setx(196))),
+                              if_(lt(xpos(), v("bin min x")), setx(v("bin min x"))),
+                              if_(gt(xpos(), v("bin max x")), setx(v("bin max x")))),
                           bin_costume("bin", "squash"))],
             [hide()]),
     comment="Player 1's bin. In 1-player games the keys come from the 'keybinds' list (CONTROLS): "
@@ -1077,7 +1083,7 @@ ptag.script(
 ptag.script(
     when_clone(),
     costume(join("p", v("who"))), show(),
-    forever(if_else(eq(v("who"), 1), [goto(add(bin_x, 52), -150)], [goto(add(bin2_x, 52), -150)])))
+    forever(if_else(eq(v("who"), 1), [goto(bin_x, -52)], [goto(bin2_x, -52)])))
 ptag.costumes = costumes_for("Player Tag")
 ptag.sounds = []
 
@@ -1107,7 +1113,7 @@ for slot in (1, 2, 3):
         if_else(and_(is_screen("playing"), not_(two_players())),
                 [goto(round(x), round(y)), set_size(100), show(),
                  repeat_until(not_(is_screen("playing")), costume(L(v(f"slot {slot}"))))],
-                [if_(not_(is_screen("gameover")), hide())]),
+                [hide()]),
         comment=f"Small picture of the bin waiting in slot {slot}. Click / tap it to swap." if slot == 1 else None)
     t.script(when_clicked(), if_(and_(is_screen("playing"), running()), broadcast(f"Swap {slot}")))
     for m in (f"Swap {slot}", "Swap Next"):
@@ -1128,7 +1134,7 @@ hud.script(
                               [if_else(eq(v("mobile"), 1), [costume(L("hudm"))], [costume(L("hudp"))])],
                               [if_else(eq(v("mobile"), 1), [costume(L("hudm_nh"))], [costume(L("hudp_nh"))])])]),
              goto(0, 0), show()],
-            [if_(not_(is_screen("gameover")), hide())]),
+            [hide()]),
     comment="Top bar. PC shows key hints, MOBILE shows a big SWAP button, 2 players get their own bar.")
 hud.script(
     when_clicked(),
@@ -1144,7 +1150,7 @@ lx, ly = GEO["hud_label_xy"]
 hudlabel.script(when_flag(), hide())
 hudlabel.script(
     when_recv("Update Screen"),
-    if_else(or_(is_screen("playing"), is_screen("gameover")),
+    if_else(is_screen("playing"),
             [goto(lx, ly), show(),
              if_(eq(v("mode"), "endless"),
                  if_(eq(v("difficulty"), 1), costume(L("easy"))), if_(eq(v("difficulty"), 2), costume(L("medium"))),
@@ -1179,7 +1185,7 @@ hearts.script(
                      [setv("home x", round(hx)), goto(round(hx), round(hy))]),
              show(),
              repeat_until(not_(is_screen("playing")), heart_costume())],
-            [if_else(and_(is_screen("gameover"), eq(v("use hearts"), 1)), [heart_costume()], [hide()])]))
+            [hide()]))
 hearts.script(when_recv("Ouch"),
               repeat(2, changex(4), wait(0.03), changex(-8), wait(0.03), changex(4)), setx(v("home x")))
 hearts.costumes = costumes_for("Hearts")
@@ -1338,15 +1344,19 @@ bubble.var("last", -9)
 bubble.script(when_flag(), hide())
 bubble.script(
     when_recv("Penyu Say"),
-    if_(or_(eq(v("mode"), "tutorial"), gt(sub(timer(), v("last")), 1.2)),
+    if_(and_(or_(eq(v("mode"), "tutorial"), gt(sub(timer(), v("last")), 1.2)),
+             or_(not_(is_screen("playing")), gt(sub(timer(), v("tip time")), 2.2))),
         setv("last", timer()),
         costume(L(v("penyu says"))),
-        goto(add(of("x position", "Penyu"), mul(20, div(of("size", "Penyu"), 100))),
-             add(of("y position", "Penyu"), mul(18, div(of("size", "Penyu"), 100)))),
+        if_else(is_screen("menu"),
+                [goto(add(of("x position", "Penyu"), 22), sub(of("y position", "Penyu"), 10))],
+                [goto(add(of("x position", "Penyu"), mul(20, div(of("size", "Penyu"), 100))),
+                      add(of("y position", "Penyu"), mul(18, div(of("size", "Penyu"), 100))))]),
         set_effect("ghost", 10), show(),
         if_(not_(and_(is_screen("playing"), eq(v("mode"), "tutorial"))), wait(1.8), hide())),
-    comment="Penyu's speech bubble (in the tutorial it stays until the next step).")
+    comment="Penyu's speech bubble (in the tutorial it stays until the next step). It waits while a tip is showing.")
 bubble.script(when_recv("Update Screen"), hide())
+bubble.script(when_recv("Show Tip"), hide())
 bubble.script(when_clicked(), if_(and_(is_screen("playing"), eq(v("mode"), "tutorial")), setv("tut event", "next")))
 bubble.costumes = costumes_for("Bubble")
 bubble.sounds = []
@@ -1619,7 +1629,7 @@ coin.sounds = []
 impact = Target("Impact")
 impact.script(when_flag(), hide())
 impact.script(when_recv("Update Screen"),
-              if_else(is_screen("menu"), [costume(L("label")), goto(8, -110), show()], [hide()]),
+              if_else(is_screen("menu"), [costume(L("label")), goto(8, -156), show()], [hide()]),
               comment="'Trash sorted' counter on the menu (all the trash you ever sorted).")
 impact.costumes = costumes_for("Impact")
 impact.sounds = []
@@ -1647,7 +1657,7 @@ def digit_row(kind, positions):
             repeat(n, setv("clone?", 1), create_clone(), setv("clone?", 0), changev("position", 1), changex(step))]
 
 
-menu_impact = [(24 + 16 * i, -110) for i in range(5)]
+menu_impact = [(24 + 16 * i, -156) for i in range(5)]
 menu_coins = [(164 + 16 * i, 162) for i in range(5)]
 hud_rows = [digit_row(1, GEO["score_digits"]),
             if_(eq(v("mode"), "versus"), *digit_row(7, GEO["score2_digits"])),
@@ -1660,7 +1670,7 @@ digit.script(
     *[blk for blk in [
             if_(is_screen("menu"), *digit_row(3, menu_impact), *digit_row(4, menu_coins)),
              if_(is_screen("shop"), *digit_row(4, menu_coins)),
-             if_(or_(is_screen("playing"), is_screen("gameover")), *[b for r in hud_rows for b in (r if isinstance(r, list) else [r])]),
+             if_(is_screen("playing"), *[b for r in hud_rows for b in (r if isinstance(r, list) else [r])]),
              if_(is_screen("gameover"),
                  *digit_row(1, GEO["go_score_digits"]),
                  if_(or_(eq(v("result"), "over"), eq(v("result"), "timeup")), *digit_row(2, GEO["go_best_digits"])),
@@ -1723,7 +1733,8 @@ bannerspr = Target("Banner")
 bannerspr.script(when_flag(), hide())
 bannerspr.script(
     when_recv("Banner"),
-    costume(L(v("banner"))), goto(0, -20), set_size(60), set_effect("ghost", 0), show(),
+    costume(L(v("banner"))), if_else(eq(v("quiz on"), 1), [goto(0, -78)], [goto(0, -20)]),
+    set_size(60), set_effect("ghost", 0), show(),
     repeat(4, change_size(10)), wait(1.1), repeat(8, change_effect("ghost", 12.5)), hide(),
     comment="Big messages ('banner' = costume name).")
 bannerspr.script(when_recv("Update Screen"), hide())
@@ -1735,7 +1746,7 @@ badgepop.script(when_flag(), hide())
 badgepop.script(when_recv("Volume"), set_volume(mul(v("sfx level"), 20)))
 badgepop.script(
     when_recv("Badge Unlocked"),
-    costume(L(join("pop", v("badge")))), if_else(is_screen("playing"), [goto(0, 88)], [goto(0, 150)]),
+    costume(L(join("pop", v("badge")))), if_else(is_screen("playing"), [goto(0, 92)], [goto(0, 150)]),
     set_effect("ghost", 100), show(), play("Badge"),
     repeat(5, change_effect("ghost", -20)), wait(2.2), repeat(5, change_effect("ghost", 20)), hide())
 badgepop.costumes = costumes_for("Badge Pop")
@@ -1969,7 +1980,10 @@ for n in ["clone?", "kind", "pressed", "spot index", "look"]:
 
 def make_pad(kind, xlist, ylist):
     return [setv("kind", kind), goto(item(xlist, v("spot index")), item(ylist, v("spot index"))),
-            setv("clone?", 1), create_clone(), setv("clone?", 0)]
+            setv("clone?", 1), create_clone(), setv("clone?", 0),
+            if_else(lt(xpos(), 0),
+                    [if_(gt(add(xpos(), v("pad reach")), v("bin min x")), setv("bin min x", add(xpos(), v("pad reach"))))],
+                    [if_(lt(sub(xpos(), v("pad reach")), v("bin max x")), setv("bin max x", sub(xpos(), v("pad reach"))))])]
 
 
 touch.script(when_flag(), hide(), setv("clone?", 0))
@@ -1978,8 +1992,10 @@ touch.script(
     if_else(eq(v("clone?"), 1),
             [delete_clone()],
             [setv("pad left", 0), setv("pad right", 0), setv("pad swap", 0), setv("drag dir", 0),
+             setv("bin min x", -196), setv("bin max x", 196),
              if_(and_(and_(is_screen("playing"), eq(v("mobile"), 1)), not_(two_players())),
                  setv("spot index", add(mul(sub(v("pad spot"), 1), 3), v("pad size"))),
+                 setv("pad reach", add(64, mul(7, v("pad size")))),
                  if_(not_(eq(v("move style"), 3)),
                      make_pad("left", "pad lx", "pad y"), make_pad("right", "pad rx", "pad y")),
                  if_(eq(v("swap spot"), 2), make_pad("swap", "pad sx", "pad sy")),
@@ -1991,7 +2007,8 @@ touch.script(
                                   if_(gt(mouse_x(), add(bin_x, 8)), setv("drag dir", 1)),
                                   if_(lt(mouse_x(), sub(bin_x, 8)), setv("drag dir", -1)))),
                  setv("drag dir", 0))]),
-    comment="MOBILE only. Touch buttons where CONTROLS says; drag = keep your finger on the sky/grass.")
+    comment="MOBILE only. Touch buttons where CONTROLS says; drag = keep your finger on the sky/grass. "
+            "'bin min x' / 'bin max x' stop the bin before it slides under a button (trash only falls where the bin can go).")
 touch.script(
     when_clone(),
     show(),
@@ -2025,7 +2042,7 @@ keybox.script(
                              sub(70, mul(24, floor_(div(sub(v("slot"), 1), 2))))),
                         setv("clone?", 1), create_clone(), setv("clone?", 0),
                         changev("slot", 1))),
-             if_(and_(and_(or_(is_screen("playing"), is_screen("gameover")), eq(v("mobile"), 0)), not_(two_players())),
+             if_(and_(and_(is_screen("playing"), eq(v("mobile"), 0)), not_(two_players())),
                  *[blk for slot, (x, y) in GEO["hud_keys"].items()
                    for blk in [setv("slot", int(slot)), goto(round(x), round(y))] + make_clone_with(kind="hud")])]],
     comment="CONTROLS screen: one clickable box per key slot (2 per action). In a PC game it also shows "
@@ -2080,10 +2097,23 @@ keybox.sounds = []
 # =====================================================================
 #  Assemble project.json
 # =====================================================================
-SPRITES = [dirt, storm, bird, fish, bubble, penyu, trash, sparkle, boss, binspr, bin2, ptag, aura, touch, hud,
+SPRITES = [dirt, storm, bird, fish, penyu, trash, sparkle, boss, aura, binspr, bin2, ptag, bubble, touch, hud,
            hudlabel, hearts, minis[0], minis[1], minis[2], combo, status, cleanbar, bossbar, pausebtn, title, panel,
            mapnode, card, badgeicon, shop, volbar, coin, impact, stars, keybox, digit, beachbadge, fact, tip,
            bannerspr, badgepop, flash, quiz, answer, cardinfo, button, music, lang, sfxspr]
+
+# ---- Layer repair. In the Scratch editor you can drag any sprite on the stage, and dragging moves it to the
+# front for good (it is saved in the project). So every time the screen changes, each sprite goes to the front
+# in the order above: "layer 01" is the bottom, the last one is the top. Each message starts the next one,
+# and Scratch runs them all in the same frame.
+for _i, _t in enumerate(SPRITES, start=1):
+    _next = [broadcast(f"layer {_i + 1:02d}")] if _i < len(SPRITES) else []
+    _body = [front(), if_(eq(v("clone?"), 0), *_next)] if ("clone?" in _t.vars and _next) else [front(), *_next]
+    _t.script(when_recv(f"layer {_i:02d}"), *_body,
+              comment="Keeps the layers in order, even if a sprite was dragged in the editor "
+                      "(see the 'layer' messages)." if _i == 1 else None)
+stage.script(when_recv("Update Screen"), broadcast("layer 01"),
+             comment="Puts every sprite back in its layer (layer 01 = bottom).")
 
 
 def target_json(t, layer):

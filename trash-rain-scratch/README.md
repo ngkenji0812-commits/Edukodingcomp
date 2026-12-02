@@ -90,6 +90,7 @@ You hold one bin. The other three wait as **mini bins** in the top bar.
 **2 players:** P1 uses **A D** to move and **W** to change bin. P2 uses **← →** to move and **↑** to change bin.
 
 **Mobile:** hold the ◀ ▶ buttons or drag your finger to move. Tap **SWAP** or a mini bin to change bin.
+The bin stops before it reaches a touch button, and trash only falls where the bin can go.
 
 You can change all of this in **CONTROLS**:
 - **PC keys:** two keys per action. Click a box, then press any key.
@@ -125,6 +126,9 @@ You can change all of this in **CONTROLS**:
   - Teamwork
   - Quiz Whiz
   - Compost Champ
+
+If you drag a sprite on the stage in the Scratch editor, Scratch moves it to the front. The game puts every
+sprite back in its own layer each time the screen changes (the `layer 01` ... `layer 50` messages).
 
 Best scores, stars, coins, items, cards, badges, keys and settings stay when you click the green flag again.
 They are saved with the project if you save it in Scratch.
