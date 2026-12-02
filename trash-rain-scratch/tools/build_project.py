@@ -520,8 +520,18 @@ binspr.script(
     comment="The player's bin. Move with the arrow keys or A / D (or the touch arrows in MOBILE mode).")
 for k, slot in [("1", 1), ("z", 1), ("2", 2), ("x", 2)]:
     binspr.script(when_key(k), if_(is_screen("playing"), broadcast(f"Swap {slot}")))
+for k in ["space", "w", "up arrow"]:
+    binspr.script(when_key(k), if_(is_screen("playing"), broadcast("Swap Next")),
+                  comment="Change-bin key: SPACE (or W / up arrow) switches to the next bin." if k == "space" else None)
 binspr.script(*swap_script(1), comment="Swap: the main bin and mini bin 1 trade places.")
 binspr.script(*swap_script(2), comment="Swap: the main bin and mini bin 2 trade places.")
+binspr.script(
+    when_recv("Swap Next"),
+    setv("temp", v("bin")), setv("bin", v("slot 1")), setv("slot 1", v("slot 2")), setv("slot 2", v("temp")),
+    costume(v("bin")), play("Swap"),
+    set_size(85), repeat(5, change_size(3)),
+    comment="Next bin: mini bin 1 becomes the main bin, mini bin 2 moves to slot 1, "
+            "and the old main bin goes to slot 2. Press 3 times to go all the way round.")
 binspr.costumes = costumes_for("Bin")
 binspr.sounds = [sound("Swap")]
 
@@ -539,7 +549,8 @@ for slot in (1, 2):
                 [if_(not_(is_screen("gameover")), hide())]),
         comment=f"Small picture of the bin waiting in slot {slot}. Click it (or press {slot}) to swap.")
     t.script(when_clicked(), if_(is_screen("playing"), broadcast(f"Swap {slot}")))
-    t.script(when_recv(f"Swap {slot}"), set_effect("brightness", 40), repeat(5, change_effect("brightness", -8)))
+    for m in (f"Swap {slot}", "Swap Next"):
+        t.script(when_recv(m), set_effect("brightness", 40), repeat(5, change_effect("brightness", -8)))
     t.costumes = costumes_for(f"Mini Bin {slot}")
     t.sounds = []
     minis.append(t)
@@ -550,9 +561,19 @@ hud.script(when_flag(), hide(), goto(0, 0))
 hud.script(
     when_recv("Update Screen"),
     if_else(is_screen("playing"),
-            [costume(join("hud", v("difficulty"))), goto(0, 0), show()],
+            [if_else(eq(v("mobile"), 1),
+                     [costume(join(join("hud", v("difficulty")), "m"))],
+                     [costume(join(join("hud", v("difficulty")), "p"))]),
+             goto(0, 0), show()],
             [if_(not_(is_screen("gameover")), hide())]),
-    comment="Top bar: score, hearts and the mini bins.")
+    comment="Top bar: score, hearts and the mini bins. PC shows key hints, MOBILE shows a big SWAP button.")
+SX1, SX2, SY1, SY2 = GEO["swap_pad"]
+hud.script(
+    when_clicked(),
+    if_(and_(is_screen("playing"),
+             and_(and_(gt(mouse_x(), SX1), lt(mouse_x(), SX2)), and_(gt(mouse_y(), SY1), lt(mouse_y(), SY2)))),
+        broadcast("Swap Next")),
+    comment="Tapping the SWAP button in the top bar changes to the next bin.")
 hud.costumes = costumes_for("HUD")
 hud.sounds = []
 
@@ -586,13 +607,14 @@ title.script(when_flag(), hide())
 title.script(
     when_recv("Update Screen"),
     if_else(is_screen("menu"),
-            [costume("logo"), goto(0, 102), show(),
-             repeat_until(not_(is_screen("menu")), sety(add(102, mul(4, mathop("sin", mul(timer(), 180))))))],
-            [if_else(is_screen("difficulty"),
-                     [costume("difficulty"), goto(0, 140), show()],
+            [costume("logo"), goto(0, 95), show(),
+             repeat_until(not_(is_screen("menu")), sety(add(95, mul(4, mathop("sin", mul(timer(), 180))))))],
+            [if_else(or_(is_screen("difficulty"), is_screen("device")),
+                     [if_else(is_screen("device"), [costume("device")], [costume("difficulty")]),
+                      goto(0, 140), show()],
                      [hide()])]))
 title.costumes = costumes_for("Title")
-title.start = {"visible": True, "x": 0, "y": 102}     # so the editor shows the logo before the flag is clicked
+title.start = {"visible": True, "x": 0, "y": 95}     # so the editor shows the logo before the flag is clicked
 title.sounds = []
 
 # ------------------------------------------------------------- Panel
@@ -665,7 +687,6 @@ tip.sounds = []
 button = Target("Button")
 button.var("button id", "")
 button.var("clone?", 0)
-button.var("look", "")
 
 
 def make_btn(bid, x, y):
@@ -681,8 +702,8 @@ button.script(
     when_recv("Update Screen"),
     if_else(eq(v("clone?"), 1),
             [delete_clone()],
-            [if_(is_screen("menu"), make_btn("play", 0, 12), make_btn("howto", 0, -35), make_btn("credits", 0, -82),
-                 make_btn("mobile", 0, -129)),
+            [if_(is_screen("menu"), make_btn("play", 0, -5), make_btn("howto", 0, -55), make_btn("credits", 0, -105)),
+             if_(is_screen("device"), make_btn("pc", 0, 62), make_btn("mobile", 0, -8), make_btn("back", 0, -125)),
              if_(is_screen("difficulty"), make_btn("easy", 0, 72), make_btn("medium", 0, 10),
                  make_btn("hard", 0, -52), make_btn("back", 0, -125)),
              if_(is_screen("howto"), make_btn("back", 0, -156)),
@@ -692,25 +713,23 @@ button.script(
 button.script(
     when_clone(),
     show(),
-    forever(setv("look", v("button id")),
-            if_(eq(v("button id"), "mobile"), setv("look", join("mobile", v("mobile")))),
-            if_else(touching_mouse(),
-                    [costume(join(v("look"), "_hover"))],
-                    [costume(v("look"))])),
-    comment="The MOBILE button shows ON or OFF depending on the 'mobile' variable.")
+    forever(if_else(touching_mouse(),
+                    [costume(join(v("button id"), "_hover"))],
+                    [costume(v("button id"))])))
 button.script(
     when_clicked(),
     broadcast("Click"),
-    on_btn("play", *go_screen("difficulty")),
+    on_btn("play", *go_screen("device")),
+    on_btn("pc", setv("mobile", 0), *go_screen("difficulty")),
+    on_btn("mobile", setv("mobile", 1), *go_screen("difficulty")),
     on_btn("howto", *go_screen("howto")),
     on_btn("credits", *go_screen("credits")),
-    on_btn("back", *go_screen("menu")),
+    on_btn("back", if_else(is_screen("difficulty"), go_screen("device"), go_screen("menu"))),
     on_btn("menu", *go_screen("menu")),
     on_btn("easy", setv("difficulty", 1), broadcast("Start Game")),
     on_btn("medium", setv("difficulty", 2), broadcast("Start Game")),
     on_btn("hard", setv("difficulty", 3), broadcast("Start Game")),
     on_btn("retry", broadcast("Start Game")),
-    on_btn("mobile", setv("mobile", sub(1, v("mobile")))),
     comment="What happens when you click a button.")
 button.costumes = costumes_for("Button")
 button.sounds = []

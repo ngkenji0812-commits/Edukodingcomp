@@ -15,24 +15,36 @@ the sky and you catch each piece with the right bin.
 
 ## How to play
 
-- **Move the bin:** Left / Right arrow keys, or **A / D**
-- **Swap bins:** press **1** or **Z** to swap with mini bin 1, **2** or **X** to swap with mini bin 2.
-  You can also click a mini bin in the top bar.
-  The bin you're holding and the mini bin trade places: if you're holding RECYCLE
-  and swap to REDUCE, REDUCE becomes your main bin and RECYCLE drops into the mini slot.
-- **Right bin:** +10 points
-- **Wrong bin, or trash hits the ground:** you lose 1 heart. A tip then tells you which bin it belongs in.
-- **M** turns the music on or off. You can also click the speaker button.
+Press **PLAY**, choose **PC** or **MOBILE**, then choose a difficulty.
 
-### Playing on a phone or tablet (MOBILE mode)
+![Choose your device](screenshots/device-choice.png)
 
-On the main menu, tap **MOBILE: OFF** so it says **MOBILE: ON**. Then start a game:
+### PC (keyboard)
+
+| Key | What it does |
+|---|---|
+| **← →** or **A / D** | Move the bin |
+| **SPACE** (or **W** / **↑**) | Change to the next bin |
+| **1** or **Z** | Swap with mini bin 1 |
+| **2** or **X** | Swap with mini bin 2 |
+| **M** | Music on / off |
+
+You can also click a mini bin in the top bar.
+
+### MOBILE (touch)
 
 - **Move:** hold the big ◀ ▶ buttons in the bottom corners, or keep your finger anywhere
   on the sky/grass and the bin slides to it.
-- **Swap:** tap a mini bin box in the top bar.
+- **Change bin:** tap the big **SWAP** button in the top bar (same as SPACE), or tap a mini bin.
 
 ![Mobile mode](screenshots/mobile-mode.png)
+
+### Rules
+
+- **Right bin:** +10 points
+- **Wrong bin, or trash hits the ground:** you lose 1 heart. A tip then tells you which bin it belongs in.
+- When you swap with a mini bin, the two trade places: if you're holding RECYCLE and swap to REDUCE,
+  REDUCE becomes your main bin and RECYCLE drops into the mini slot.
 
 | Difficulty | Hearts | Trash speed | Extra |
 |---|---|---|---|

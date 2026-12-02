@@ -587,9 +587,6 @@ def make_hud():
     # lives
     paste(base, text("LIVES", 2, (255, 120, 140, 255)), 262, 12)
     GEO["hearts_xy"] = stage_xy(262, 62)
-    # swap area
-    paste(base, text("SWAP", 2, WHITE), 566, 36)
-    paste(base, text("BIN", 2, WHITE), 574, 60)
     arrows = grid([
         "..K.....",
         ".KWK....",
@@ -601,21 +598,37 @@ def make_hud():
         "....KWK.",
         ".....K..",
     ], pal(W=(255, 255, 255)))
-    paste(base, up(arrows, 2), 586, 84)
     boxes = [(676, 6), (818, 6)]
     for i, (bx, by) in enumerate(boxes):
         frame = up(rrect(68, 57, SLOT_FILL, K, inner=(70, 90, 150, 255), cut=2), 2)
         paste(base, frame, bx, by)
-        badge = up(rrect(10, 10, GOLD, K, cut=1), 2)
-        paste(base, badge, bx - 6, by - 2)
-        paste(base, text(str(i + 1), 2, K, None), bx - 6 + 2, by - 2 + 2)
         # slot sprite centre: mini can (84px tall) + label (18px) = 104 tall image
         GEO[f"slot{i + 1}_xy"] = stage_xy(bx + 68, by + 6 + 52)
+
+    # PC look: key hints
+    pc = base.copy()
+    paste_c(pc, text("SWAP", 2, WHITE), 612, 14)
+    paste_c(pc, keycap("SPACE"), 612, 40)
+    paste_c(pc, up(arrows, 2), 612, 80)
+    for i, (bx, by) in enumerate(boxes):
+        badge = up(rrect(10, 10, GOLD, K, cut=1), 2)
+        paste(pc, badge, bx - 6, by - 2)
+        paste(pc, text(str(i + 1), 2, K, None), bx - 6 + 2, by - 2 + 2)
+    # MOBILE look: a big SWAP button you can tap (stage x 40..92, y 121..175)
+    mob = base.copy()
+    teal = (30, 165, 150, 255)
+    pad = up(rrect(26, 27, teal, K, hi=shade(teal, 1.35), lo=shade(teal, 0.7), lo_rows=2, cut=2), 4)
+    paste_c(pad, up(arrows, 4), pad.width / 2, 12)
+    paste_c(pad, text("SWAP", 2, WHITE, None, shadow=shade(teal, 0.45)), pad.width / 2, 64)
+    paste(mob, pad, 560, 10)
+    GEO["swap_pad"] = (40, 92, 121, 175)      # x1, x2, y1, y2 in stage px
+
     diffs = [("EASY", (120, 230, 90, 255)), ("MEDIUM", (255, 190, 60, 255)), ("HARD", (255, 90, 90, 255))]
     for n, (label, col) in enumerate(diffs, start=1):
-        img = base.copy()
-        paste(img, text(label, 2, col), 20, 96)
-        save("HUD", f"hud{n}", img, 480, 360)
+        for mode, look in (("p", pc), ("m", mob)):
+            img = look.copy()
+            paste(img, text(label, 2, col), 20, 96)
+            save("HUD", f"hud{n}{mode}", img, 480, 360)
 
 
 def make_hearts():
@@ -661,8 +674,10 @@ BTN = {
     "back": ("< BACK", (115, 125, 150)),
     "retry": ("PLAY AGAIN", (60, 170, 70)),
     "menu": ("MAIN MENU", (60, 125, 225)),
-    "mobile0": ("MOBILE: OFF", (115, 125, 150)),
-    "mobile1": ("MOBILE: ON", (30, 165, 150)),
+}
+DEVICE_BTN = {
+    "pc": ("PC", "KEYBOARD: ARROWS + SPACE", (60, 125, 225)),
+    "mobile": ("MOBILE", "TOUCH BUTTONS ON SCREEN", (30, 165, 150)),
 }
 DIFF_BTN = {
     "easy": ("EASY", "SLOW + NAME TAGS + 5 HEARTS", (60, 170, 70)),
@@ -701,6 +716,31 @@ def make_buttons():
             paste(img, stroke, (img.width - s.width) // 2 + 2, 8 + 62 + 2)
             paste(img, s, (img.width - s.width) // 2, 8 + 62)
             save("Button", key + ("_hover" if hover else ""), img)
+    monitor = grid([
+        "KKKKKKKKKKKK",
+        "KBWBBBBBBBBK",
+        "KBBBBBBBBBBK",
+        "KBBBBBBBBBBK",
+        "KBBBBBBBBBBK",
+        "KBBBBBBBBBBK",
+        "KKKKKKKKKKKK",
+        "....KGGK....",
+        "..KKKKKKKK..",
+    ], pal(B=(140, 210, 255), W=(255, 255, 255), G=(150, 160, 180)))
+    icons = {"pc": up(monitor, 4), "mobile": up(PHONE, 2)}
+    for key, (label, sub, col) in DEVICE_BTN.items():
+        for hover in (False, True):
+            img = button_img(124, 27, col, hover)
+            t = text(label, 4, WHITE, None, shadow=shade(rgba(col), 0.45))
+            paste(img, t, (img.width - t.width) // 2, 8 + 16)
+            ic = icons[key]
+            paste(img, ic, 52, 8 + 16 + (40 - ic.height) // 2)
+            paste(img, ImageOps.mirror(ic), img.width - 52 - ic.width, 8 + 16 + (40 - ic.height) // 2)
+            s = text(sub, 2, (255, 255, 255, 255), None, shadow=None)
+            stroke = text(sub, 2, shade(rgba(col), 0.4), None)
+            paste(img, stroke, (img.width - s.width) // 2 + 2, 8 + 62 + 2)
+            paste(img, s, (img.width - s.width) // 2, 8 + 62)
+            save("Button", key + ("_hover" if hover else ""), img)
 
 
 # ---------------------------------------------------------- title + headings
@@ -732,6 +772,7 @@ def make_title():
     save("Title", "logo", img)
     head = text("CHOOSE DIFFICULTY", 4, WHITE, K, shadow=(20, 30, 60, 255))
     save("Title", "difficulty", head)
+    save("Title", "device", text("CHOOSE YOUR DEVICE", 4, WHITE, K, shadow=(20, 30, 60, 255)))
 
 
 # -------------------------------------------------------------- panels
@@ -740,7 +781,8 @@ def panel_base(w_art, h_art):
 
 
 def keycap(label):
-    cap = up(rrect(14, 14, (230, 232, 240, 255), K, lo=(170, 175, 190, 255), lo_rows=2, cut=1), 2)
+    w = 14 if len(label) == 1 else 8 * len(label) + 5
+    cap = up(rrect(w, 14, (230, 232, 240, 255), K, lo=(170, 175, 190, 255), lo_rows=2, cut=1), 2)
     if label in ("<", ">"):
         arr = grid([
             "...K...",
@@ -768,24 +810,27 @@ def make_howto():
     paste_c(img, text("Catch it with the RIGHT bin to help the Earth.", 2, WHITE, None), W / 2, 92)
     rows = [
         (["<", ">"], ["A", "D"], "Move the bin"),
-        (["1", "2"], ["Z", "X"], "Swap with a mini bin"),
+        (["SPACE"], ["W"], "Change to the next bin"),
+        (["1", "2"], ["Z", "X"], "Swap with mini bin 1 / 2"),
     ]
-    y = 124
+    y = 118
     for k1, k2, desc in rows:
         x = 120
         for k in k1:
-            paste(img, keycap(k), x, y)
-            x += 32
+            cap = keycap(k)
+            paste(img, cap, x, y)
+            x += cap.width + 4
         paste(img, text("or", 2, (180, 190, 220, 255), None), x + 6, y + 8)
         x += 46
         for k in k2:
-            paste(img, keycap(k), x, y)
-            x += 32
-        paste(img, text(desc, 2, WHITE, None), x + 22, y + 8)
-        y += 38
+            cap = keycap(k)
+            paste(img, cap, x, y)
+            x += cap.width + 4
+        paste(img, text(desc, 2, WHITE, None), max(x + 22, 338), y + 8)
+        y += 34
     paste(img, up(PHONE, 1), 124, y - 2)
-    paste(img, text("MOBILE mode: hold the arrows, tap mini bins", 2, (150, 230, 220, 255), None), 146, y + 2)
-    y += 28
+    paste(img, text("MOBILE: hold the arrows, tap SWAP or a mini bin", 2, (150, 230, 220, 255), None), 146, y + 2)
+    y += 26
     heart = grid([
         ".KKK.KKK.",
         "KRWRKRRRK",
@@ -799,10 +844,10 @@ def make_howto():
     paste(img, up(heart, 2), 120, y)
     paste(img, text("Wrong bin or trash hits the ground = -1 heart", 2, (255, 150, 160, 255), None), 146, y)
     # three columns with the item guide
-    colw, gap, x0, y0 = 288, 8, 20, 268
+    colw, gap, x0, y0 = 288, 8, 20, 272
     for ci, key in enumerate(["recycle", "reuse", "reduce"]):
         cx = x0 + ci * (colw + gap)
-        col = up(rrect(colw // 4, 82, (20, 26, 50, 230), K, cut=2), 4)
+        col = up(rrect(colw // 4, 79, (20, 26, 50, 230), K, cut=2), 4)
         paste(img, col, cx, y0)
         head = up(rrect(colw // 4 - 2, 11, BIN_DARK[key], K, hi=BIN_COL[key], cut=2), 4)
         paste(img, head, cx + 4, y0 + 4)
