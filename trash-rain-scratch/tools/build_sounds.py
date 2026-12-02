@@ -135,7 +135,7 @@ def sfx():
                        env(pulse(hz("G6"), 0.4, 0.25) * 0.7 + tri(hz("G6"), 0.4) * 0.3, decay=0.2)), 0.3)
     write("Combo Up", cat(env(pulse(hz("E6"), 0.06, 0.25), release=0.01),
                           env(pulse(hz("A6"), 0.16, 0.25), decay=0.08)), 0.28)
-    write("Beach Up", cat(*[env(tri(hz(n), 0.12) * 0.8 + pulse(hz(n) * 2, 0.12, 0.125) * 0.15, release=0.02)
+    write("Lights Up", cat(*[env(tri(hz(n), 0.12) * 0.8 + pulse(hz(n) * 2, 0.12, 0.125) * 0.15, release=0.02)
                             for n in ["C6", "E6", "G6"]],
                           env(tri(hz("C7"), 0.5) * 0.8 + pulse(hz("C7") * 2, 0.5, 0.125) * 0.15, decay=0.25)), 0.5)
     d = 0.1

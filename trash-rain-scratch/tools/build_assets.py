@@ -2257,10 +2257,10 @@ def make_title():
                              (215, 60, 60), (190, 45, 50), (165, 35, 45), (140, 28, 40)]]
     green = [rgba(c) for c in [(200, 255, 140), (170, 240, 110), (140, 225, 90), (110, 205, 70),
                                (85, 185, 55), (65, 160, 45), (50, 135, 40), (40, 115, 35)]]
-    t1 = snowy_text("JINGLE", 8, red)
-    t2 = snowy_text("BINS", 8, green)
+    t1 = snowy_text("JINGLE", 6, red)
+    t2 = snowy_text("BINS", 6, green)
     hat = up(grid(["......KKK..", "....KKRRRK.", "..KKRRRRK..", ".KRRRRRRKKK", "KWWWWWWWKWK", "KKKKKKKKKKK"],
-                  pal(R=(220, 45, 55), W=(250, 250, 250))), 6)
+                  pal(R=(220, 45, 55), W=(250, 250, 250))), 5)
     paste(t1, hat, 0, 2)
     subs = [text(bin_name(k), 2, shade(BIN_COL[k], 1.25), K, shadow=(20, 30, 60, 255)) for k in BINS]
     sw = sum(s.width for s in subs) + 3 * 28
@@ -2271,7 +2271,7 @@ def make_title():
     paste(img, t1, x, 0)
     paste(img, t2, x + t1.width + 48, 0)
     x = (W - sw) // 2
-    y = t1.height + 20
+    y = t1.height + 12
     dot = up(rrect(3, 3, GOLD, K, cut=1), 3)
     for i, s in enumerate(subs):
         paste(img, s, x, y)
@@ -3007,7 +3007,7 @@ def make_beach_badges():
                                          np.asarray(wave)).astype(np.uint8), "RGBA"), 2)
         paste(img, w2, 14, (img.height - w2.height) // 2)
         paste(img, t, 44, (img.height - t.height) // 2)
-        save("Beach Badge", f"beach{lv}", img, lang=True)
+        save("Clean Badge", f"beach{lv}", img, lang=True)
 
 
 # ------------------------------------------------------------- touch + keys
@@ -3252,7 +3252,7 @@ def make_misc():
     save("Bird", "bird2", up(ImageOps.mirror(b2), 4))
     bunny = grid(["........KK..", ".......KWK..", "..KKK.KWPK..", ".KWWWKWWWWK.", "KWWWWWWWKWK.", "KWWWWWWWWWPK",
                   ".KWWWWWWWWK.", "..KK.KK.KK.."], pal(W=(250, 250, 255), P=(255, 170, 190)))
-    save("Fish", "fish", up(bunny, 4))
+    save("Bunny", "bunny", up(bunny, 4))
     flakes = [grid(["W"], pal(W=(255, 255, 255))),
               grid([".W.", "WWW", ".W."], pal(W=(240, 246, 255))),
               grid(["W.W.W", ".WWW.", "WWWWW", ".WWW.", "W.W.W"], pal(W=(235, 242, 255)))]
