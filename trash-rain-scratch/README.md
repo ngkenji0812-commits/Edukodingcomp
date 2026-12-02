@@ -1,11 +1,12 @@
 # Trash Rain (Scratch game)
 
-A pixel-art Scratch 3 game about **Reduce, Reuse, Recycle**. Trash falls from the sky
-onto a dirty beach. Catch each piece with the right bin, and the beach gets cleaner and cleaner.
-The game works in **English and Bahasa Indonesia**, on **PC and on phones/tablets**.
+A pixel-art Scratch 3 game about **Reduce, Reuse, Recycle** and **Compost**. Trash falls from the
+sky onto dirty places. Catch each piece with the right bin, and the place gets clean again.
+The game has 6 modes, a turtle mascot called **Penyu**, a shop, badges and a Trash-o-pedia.
+It works in **English and Bahasa Indonesia**, on **PC and on phones/tablets**.
 
 ![Main menu](screenshots/menu.png)
-![Gameplay](screenshots/storm-and-banners.png)
+![Story level](screenshots/story-level.png)
 
 ## How to open it
 
@@ -16,80 +17,99 @@ The game works in **English and Bahasa Indonesia**, on **PC and on phones/tablet
 
 ## The menu
 
-**PLAY** (choose **PC** or **MOBILE**, then a difficulty) · **HOW TO PLAY** (2 pages) ·
-**COLLECTION** (Trash-o-pedia cards + badges) · **CONTROLS** · **CREDITS**
+**PLAY** → choose **PC** or **MOBILE** → choose a **mode**.
+The other buttons are **HOW TO PLAY** (3 pages), **COLLECTION** (Trash-o-pedia + badges), **SHOP**,
+**CONTROLS**, **SETTINGS** and **CREDITS**.
 
-The **EN / ID** button in the bottom-left corner switches every word in the game between
-English and Bahasa Indonesia. The speaker button (or **M**) turns the music on/off.
+The menu also shows your **coins** (top right) and how much trash you have **sorted** in total.
+Click Penyu for a tip. The **EN / ID** button switches every word in the game between English and Bahasa Indonesia.
 
-![Bahasa Indonesia](screenshots/menu-indonesian.png)
+![Modes](screenshots/modes.png)
+
+## The 4 bins
+
+| Bin | Symbol | Trash |
+|---|---|---|
+| RECYCLE (green) | recycle arrows | soda can, plastic bottle, newspaper, milk carton |
+| REUSE (blue) | loop arrow | glass jar, old T-shirt, cardboard box, old tire |
+| REDUCE (red) | down arrow | plastic straw, plastic bag, foam cup, plastic fork |
+| COMPOST (orange) | leaf | banana peel, apple core, leftover rice, dry leaves |
+| **B3 WASTE** (don't catch!) | warning sign | battery, spray can, neon lamp |
+
+Every bin has its own **symbol**, so colour-blind players can tell them apart.
+You hold one bin. The other three wait as **mini bins** in the top bar.
+
+## Modes
+
+| Mode | What it is |
+|---|---|
+| **Tutorial** | Penyu the turtle teaches you step by step: move, catch, change bin, mini bins, B3 waste, power-ups. |
+| **Story** | 5 places: Beach → River → City Park → Forest → **Boss: Harbor**. Clean each place (fill the green bar) before the time runs out. You get 1–3 stars (one per heart left), and the next place unlocks. |
+| **Boss** | The polluter ship sails across the top and drops trash. Every right catch takes 4 off its health bar. At half health it gets angry. |
+| **Endless** | The classic game. Easy (5 hearts, names on trash), Medium or Hard (fast, with wind). |
+| **Time Attack** | 60 seconds. No hearts, but mistakes cost 10 points. |
+| **Zen** | No hearts, slow trash and names on everything. Just relax and learn. |
+| **2 Players** (PC) | Two bins on one keyboard. **Co-op**: share 5 hearts and one score. **Versus**: 90 seconds, most points wins. |
+
+![Tutorial](screenshots/tutorial.png)
+![Story map](screenshots/story-map.png)
+![Boss](screenshots/boss.png)
+![Two players](screenshots/two-players.png)
 
 ## How to play
 
-| Difficulty | Hearts | Trash speed | Extra |
-|---|---|---|---|
-| Easy   | 5 | slow       | each piece of trash shows its name |
-| Medium | 3 | faster     | no names |
-| Hard   | 3 | super fast | wind pushes the trash sideways, more B3 waste |
-
-- **Right bin:** points. **Wrong bin, or trash hits the ground:** you lose a heart, and a tip
-  tells you where it really goes.
-- **Combo:** sort right several times in a row for **×2, ×3, ×4, ×5** points. The catch sound gets higher
-  each time, and one mistake resets the combo.
+- **Right bin:** points. **Combo:** right bins in a row give ×2, ×3, ×4, ×5.
+  The catch sound gets higher each time.
+- **Wrong bin, or trash on the ground:** you lose a heart (or points). A tip shows where it really goes.
 - **Power-ups** (bubbles, catch them with any bin):
-  - **SLOW** makes trash fall slowly for 5 s.
+  - **SLOW** slows trash down for 5 s.
   - **MAGNET** pulls trash to your bin for 6 s.
   - **HEART** gives +1 life.
   - **SHIELD** makes your next mistake free.
-- **B3 waste** (hazardous): battery, spray can, neon lamp. **Don't catch it!** Let it fall to the ground
-  for +5. Catching it costs a heart.
-- **Trash Storm:** every 30 seconds the sky goes dark and trash falls twice as fast for 6 seconds.
-  Get through it with no mistakes for bonus points.
-- **Clean the beach:** at 100, 250, 450 and 700 points the beach gets 25% cleaner: less litter, a bluer
-  sky and sea. Birds come back at 50% and fish jump at 100%.
-- **Pause:** **P** (or **Q**) or the **II** button in the top bar.
-- **Game Over** shows your score, best score, how clean the beach got and a random
-  **"Did you know?"** fact.
+- **B3 waste:** let it fall for +5. Catching it costs a heart.
+- **Trash Storm:** every 30 s the sky goes dark and trash falls twice as fast. Get through it with no mistakes
+  for bonus points. Then a **quick quiz** appears: answer right for +50.
+- **Clean the place:** as you score, the smog and litter fade. Birds come back at 50% clean, and fish jump at 100%.
+- **Pause:** **P** or **Q**, or the **II** button.
+- **Game Over / results:** your score, your best, stars, coins earned, how clean the place got,
+  and a "Did you know?" fact.
 
-![Power-ups](screenshots/power-ups.png)
-![Paused](screenshots/paused.png)
-![Game over](screenshots/game-over.png)
+![Quiz](screenshots/quiz.png)
+![Level clear](screenshots/level-clear.png)
 
-### PC (keyboard), default keys
+### Keys (PC), default
 
 | Key | What it does |
 |---|---|
-| **← →** or **A / D** | Move the bin |
+| **← →** or **A / D** | Move |
 | **SPACE** or **W** | Change to the next bin |
-| **1** or **Z** | Swap with mini bin 1 |
-| **2** or **X** | Swap with mini bin 2 |
+| **1 2 3** or **Z X C** | Swap with mini bin 1 / 2 / 3 |
 | **P** or **Q** | Pause |
 | **M** | Music on / off |
 
-### MOBILE (touch)
+**2 players:** P1 uses **A D** to move and **W** to change bin. P2 uses **← →** to move and **↑** to change bin.
 
-- **Move:** hold the ◀ ▶ buttons, or keep your finger on the sky/grass and the bin slides to it.
-- **Change bin:** tap the big **SWAP** button in the top bar, or tap a mini bin.
-- **Pause:** tap **II**.
+**Mobile:** hold the ◀ ▶ buttons or drag your finger to move. Tap **SWAP** or a mini bin to change bin.
 
-![Mobile](screenshots/mobile-custom.png)
+You can change all of this in **CONTROLS**:
+- **PC keys:** two keys per action. Click a box, then press any key.
+- **Mobile:** choose how you move, the button size, where the buttons go, and whether there's an extra SWAP button.
 
-## Changing the controls (CONTROLS)
+## Coins, shop and settings
 
-**PC KEYS:** every action has two key boxes. Click a box (it says PRESS KEY), then press any letter,
-number, SPACE or arrow key. If that key was already used, the two boxes swap. **RESET** puts the default keys back.
+- You earn **1 coin per 10 points**. Story stars and beating the boss give extra.
+- The **SHOP** sells bin skins (bamboo, gold, rainbow lids), hats for Penyu (cap, flower, party hat, crown)
+  and sparkle colours. Click something you already own to use it.
+- **SETTINGS:** music volume, sound-effect volume, and language.
 
-**MOBILE:** choose how you move (arrows + drag / arrows only / drag only), the button size,
-where the buttons go (corners / left side / right side), and whether there's an extra SWAP button at the bottom.
-
-![Controls - PC](screenshots/controls-pc.png)
-![Controls - mobile](screenshots/controls-mobile.png)
+![Shop](screenshots/shop.png)
+![Settings](screenshots/settings-indonesian.png)
 
 ## Collection
 
-- **Trash-o-pedia:** 15 cards. A card unlocks the first time you sort that trash right. B3 cards unlock
-  when you meet them. Click a card to read about it.
-- **Badges:** 10 badges to unlock:
+- **Trash-o-pedia:** 19 cards. A card unlocks when you sort that trash right, or meet the B3 item.
+  Click a card to read a fact about it.
+- **Badges:** 15 to unlock:
   - First Catch
   - 100 Club
   - 500 Club
@@ -100,33 +120,28 @@ where the buttons go (corners / left side / right side), and whether there's an 
   - Clean Beach
   - Hard Survivor
   - Collector
+  - Star Hunter
+  - Boss Beater
+  - Teamwork
+  - Quiz Whiz
+  - Compost Champ
 
-Best scores, cards, badges, keys and settings stay when you click the green flag again, and they're
-saved with the project if you save it in Scratch.
+Best scores, stars, coins, items, cards, badges, keys and settings stay when you click the green flag again.
+They are saved with the project if you save it in Scratch.
 
-![Trash-o-pedia](screenshots/trash-o-pedia.png)
 ![Badges](screenshots/badges.png)
 
-## The trash
+## Where the facts come from
 
-| RECYCLE (green) | REUSE (blue) | REDUCE (red) | B3 WASTE (don't catch!) |
-|---|---|---|---|
-| Soda Can | Glass Jar | Plastic Straw | Battery |
-| Plastic Bottle | Old T-Shirt | Plastic Bag | Spray Can |
-| Newspaper | Cardboard Box | Foam Cup | Neon Lamp |
-| Milk Carton | Old Tire | Plastic Fork | |
-
-In real life some items can go in more than one "R", so these groups are just this game's rules.
-
-### Where the facts come from
-
-- Aluminum recycling saves about 95% of the energy (Mississippi State University Extension). One can
-  is enough to run a TV for about 2 hours (US EPA figure quoted by Connecticut DEEP).
+- Aluminum recycling saves about 95% of the energy (Mississippi State University Extension). One can is enough to run a
+  TV for about 2 hours (US EPA figure quoted by Connecticut DEEP).
 - Glass can be recycled again and again without losing quality (Glass Packaging Institute).
 - Indonesia 2022 waste: about 42% food scraps, about 19% plastic (SIPSN data reported by Antara).
 - Plastic in the ocean can last a very long time (NOAA).
 - B3 household waste includes batteries (lead and cadmium), neon lamps (mercury) and spray cans
   (Kompas, RRI, Halodoc). Bandung has special drop-off boxes for them (Detik Jabar).
+
+In real life some items can go in more than one "R", so these groups are just this game's rules.
 
 ## Credits
 

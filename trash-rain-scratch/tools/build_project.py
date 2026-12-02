@@ -375,11 +375,21 @@ CATCH_Y = LID_Y + 12                        # trash centre must pass this line
 CATCH_W = 36                                # how far from the bin centre still counts
 GROUND_Y = -150
 SPAWN_Y = 140                               # hidden behind the top bar
-ITEMS = GEO["items"]                        # 1-12 normal trash, 13-15 B3 waste, 16-19 power-ups
-N_CARDS = 15
+ITEMS = GEO["items"]                        # 1-16 normal trash, 17-19 B3 waste, 20-23 power-ups
+N_NORMAL = GEO["n_normal"]
+N_CARDS = N_NORMAL + 3
+POWER_FIRST = N_CARDS + 1
 N_BADGES = GEO["badges"]
 STORM_EVERY = 30                            # seconds between trash storms
 STORM_LENGTH = 6                            # seconds a storm lasts
+BOSS_Y = 60
+PLACES = [lv["key"] for lv in GEO["levels"]]
+STORY = {  # one value per story level (5 = boss)
+    "lv speed": [1.6, 2.0, 2.3, 2.6, 1.5], "lv ramp": [0.002, 0.0025, 0.003, 0.003, 0.001],
+    "lv delay": [1.9, 1.7, 1.5, 1.35, 1.3], "lv min delay": [1.1, 1.0, 0.9, 0.8, 0.6],
+    "lv wind": [0, 1.2, 0, 1.5, 0], "lv hazard": [6, 8, 12, 10, 12], "lv storms": [0, 1, 1, 1, 0],
+    "lv target": [250, 350, 450, 550, 0], "lv time": [120, 120, 120, 120, 150],
+}
 
 
 def move(n): return Blk("motion_movesteps", {"STEPS": (NUM, n)})
@@ -389,6 +399,9 @@ def stop_this(): return Blk("control_stop", fields={"STOP_OPTION": ("this script
                             mutation={"tagName": "mutation", "children": [], "hasnext": "false"})
 def sound_effect(e, val): return Blk("sound_seteffectto", {"VALUE": (NUM, val)}, {"EFFECT": (e, None)})
 def round_(x): return Blk("operator_round", {"NUM": (NUM, x)})
+def item_num(lst, val): return Blk("data_itemnumoflist", {"ITEM": (TXT, val)}, {"LIST": ("list", lst)})
+def floor_(x): return mathop("floor", x)
+def abs_(x): return mathop("abs", x)
 
 
 def L(name):
@@ -398,6 +411,10 @@ def L(name):
 
 def sfx(name):
     return [setv("sfx", name), broadcast("Play SFX")]
+
+
+def say(key, mood):
+    return [setv("penyu says", key), setv("penyu mood", mood), broadcast("Penyu Say")]
 
 
 def is_screen(name):
@@ -412,61 +429,104 @@ def running():
     return eq(v("paused"), 0)
 
 
+def mode_is(*modes):
+    out = eq(v("mode"), modes[0])
+    for m in modes[1:]:
+        out = or_(out, eq(v("mode"), m))
+    return out
+
+
+def two_players():
+    return mode_is("coop", "versus")
+
+
+def boss_level():
+    return and_(eq(v("mode"), "story"), eq(v("level"), 5))
+
+
 def make_clone_with(**local):
     out = [setv(k.replace("_", " "), val) for k, val in local.items()]
     return out + [setv("clone?", 1), create_clone(), setv("clone?", 0)]
 
 
+def any_of(*conds):
+    out = conds[0]
+    for c in conds[1:]:
+        out = or_(out, c)
+    return out
+
+
 # ------------------------------------------------------------- Stage
 stage = Target("Stage", is_stage=True)
 STAGE = stage
-for name, val in [("screen", "menu"), ("score", 0), ("lives", 3), ("max lives", 3), ("difficulty", 1),
-                  ("bin", "recycle"), ("slot 1", "reuse"), ("slot 2", "reduce"), ("fall speed", 2),
+for name, val in [("screen", "menu"), ("mode", "endless"), ("level", 1), ("place", 1), ("score", 0), ("score 2", 0),
+                  ("lives", 3), ("max lives", 3), ("use hearts", 1), ("difficulty", 1),
+                  ("bin", "recycle"), ("slot 1", "reuse"), ("slot 2", "reduce"), ("slot 3", "compost"),
+                  ("bin 2", "reuse"), ("fall speed", 2),
                   ("spawn delay", 1.5), ("wind", 0), ("tip", "soda"), ("music", 1), ("best", 0),
                   ("new best?", 0), ("base speed", 2), ("speed ramp", 0.003), ("base delay", 1.5),
-                  ("min delay", 0.8), ("bin speed", 7), ("hazard chance", 6), ("mobile", 0),
+                  ("min delay", 0.8), ("bin speed", 7), ("hazard chance", 6), ("storms", 1), ("goal", 700),
+                  ("has timer", 0), ("time left", 0), ("mobile", 0),
                   ("waiting for key", 0), ("move style", 1), ("pad size", 2), ("pad spot", 1), ("swap spot", 1),
                   ("pad left", 0), ("pad right", 0), ("pad swap", 0), ("drag dir", 0),
-                  ("lang", "en"), ("lang sfx", ""), ("paused", 0), ("combo", 0), ("mult", 1),
-                  ("slow timer", 0), ("magnet timer", 0), ("shield", 0), ("time scale", 1),
+                  ("lang", "en"), ("lang sfx", ""), ("paused", 0), ("combo", 0), ("mult", 1), ("combo 2", 0),
+                  ("mult 2", 1), ("slow timer", 0), ("magnet timer", 0), ("shield", 0), ("time scale", 1),
                   ("storm", 0), ("storm timer", STORM_EVERY), ("storm left", 0), ("storm hurt", 0),
                   ("storm won", 0), ("beach level", 4), ("beach target", 0), ("fx x", 0), ("fx y", 0),
-                  ("banner", "combo2"), ("badge", 1), ("badge cooldown", 0), ("fact", 1), ("sfx", "Click"),
+                  ("banner", "go"), ("badge", 1), ("badge cooldown", 0), ("fact", 1), ("sfx", "Click"),
                   ("card", 1), ("power", "slow"), ("power index", 1), ("total sorted", 0), ("b3 dodged", 0),
-                  ("last time", 0), ("dt", 0)]:
+                  ("compost sorted", 0), ("quiz right", 0), ("boss beaten", 0), ("last time", 0), ("dt", 0),
+                  ("result", ""), ("stars earned", 0), ("coins", 0), ("coins earned", 0),
+                  ("boss health", 100), ("boss angry", 0), ("quiz on", 0), ("quiz n", 1), ("quiz pick", 0),
+                  ("skin", 1), ("hat", 1), ("spark", 1), ("music level", 3), ("sfx level", 5),
+                  ("penyu says", "great"), ("penyu mood", "happy"), ("tut event", ""), ("tut kind", 1),
+                  ("tut x", 0), ("tut catch", ""), ("tutorial done", 0)]:
     stage.var(name, val)
 stage.list("item keys", [it["key"] for it in ITEMS])
 stage.list("trash bins", [it["bin"] for it in ITEMS])
-stage.list("best scores", [0, 0, 0])
-stage.list("keybinds", GEO["default_keys"])       # 2 keys each: left, right, next bin, swap 1, swap 2, pause
-stage.list("key names", GEO["key_names"])          # every key the CONTROLS screen can use
-for lname, vals in GEO["pads"].items():           # where the touch buttons go (spot x size)
+stage.list("bin order", GEO["bins"])
+stage.list("places", PLACES)
+stage.list("best scores", [0, 0, 0, 0, 0])        # easy, medium, hard, time attack, co-op
+stage.list("keybinds", GEO["default_keys"])       # 2 keys each: left, right, next, mini 1, mini 2, mini 3, pause
+stage.list("key names", GEO["key_names"])
+for lname, vals in GEO["pads"].items():
     stage.list(lname, [round(x, 1) for x in vals])
-stage.list("pedia", [0] * N_CARDS)                # 1 = card unlocked in the Trash-o-pedia
-stage.list("badges", [0] * N_BADGES)              # 1 = badge unlocked
-stage.list("power used", [0, 0, 0, 0])            # slow, magnet, heart, shield ever collected
+for lname, vals in STORY.items():
+    stage.list(lname, vals)
+stage.list("stars", [0, 0, 0, 0, 0])
+stage.list("pedia", [0] * N_CARDS)
+stage.list("badges", [0] * N_BADGES)
+stage.list("power used", [0, 0, 0, 0])
+stage.list("quiz answers", GEO["quiz_answers"])
+for cat in ("skin", "hat", "spark"):
+    names = {"skin": GEO["skins_shop"], "hat": GEO["hats_shop"], "spark": GEO["sparks_shop"]}[cat]
+    stage.list(f"{cat} names", names)
+    stage.list(f"{cat} price", GEO["shop_prices"][cat])
+    stage.list(f"{cat} owned", [1] + [0] * (len(names) - 1))
+stage.list("skin sfx", ["" if n == "classic" else " " + n for n in GEO["skins_shop"]])
 
 stage.script(
     when_flag(),
-    setv("music", 1), setv("difficulty", 1), setv("paused", 0),
+    setv("music", 1), setv("difficulty", 1), setv("paused", 0), setv("quiz on", 0),
     if_else(eq(v("lang"), "id"), [setv("lang sfx", "@id")], [setv("lang sfx", "")]),
-    backdrop("Beach 4"),
+    backdrop("Beach"), setv("place", 1), setv("beach level", 4),
     *go_screen("menu"),
+    broadcast("Volume"),
     forever(play_until("Music")),
     comment="Green flag: show the main menu and loop the 8-bit music forever.")
 stage.script(
     when_flag(),
-    forever(set_volume(mul(v("music"), sub(60, mul(v("paused"), 40))))),
-    comment="Music on/off (M or the speaker button). Quieter while paused.")
+    forever(set_volume(mul(mul(v("music"), mul(v("music level"), 20)), sub(1, mul(v("paused"), 0.6))))),
+    comment="Music volume = SETTINGS level x on/off (M or speaker button). Quieter while paused.")
 stage.script(when_key("m"),
              if_(and_(eq(v("waiting for key"), 0), not_(list_has("keybinds", "m"))),
-                 setv("music", sub(1, v("music")))),
-             comment="M = music on/off (unless you gave M to a game action in CONTROLS).")
+                 setv("music", sub(1, v("music")))))
 stage.script(when_recv("Update Screen"),
-             if_(not_(or_(is_screen("playing"), is_screen("gameover"))), backdrop("Beach 4")),
+             if_(not_(or_(is_screen("playing"), is_screen("gameover"))),
+                 backdrop("Beach"), setv("place", 1), setv("beach level", 4)),
              comment="Menus always show the clean beach.")
 stage.script(when_recv("Toggle Pause"),
-             if_(is_screen("playing"),
+             if_(and_(is_screen("playing"), eq(v("quiz on"), 0)),
                  setv("paused", sub(1, v("paused"))), broadcast("Pause Changed"), *sfx("Pause")))
 stage.script(
     when_recv("Power Up"),
@@ -474,100 +534,177 @@ stage.script(
     if_(eq(v("power"), "slow"), setv("slow timer", 5), setv("banner", "slow")),
     if_(eq(v("power"), "magnet"), setv("magnet timer", 6), setv("banner", "magnet")),
     if_(eq(v("power"), "heart"),
-        if_else(lt(v("lives"), v("max lives")),
+        if_else(and_(eq(v("use hearts"), 1), lt(v("lives"), v("max lives"))),
                 [changev("lives", 1), setv("banner", "heart")],
                 [changev("score", 50), setv("banner", "heartfull")])),
     if_(eq(v("power"), "shield"), setv("shield", 1), setv("banner", "shield")),
-    broadcast("Banner"), *sfx("Power Up"),
+    broadcast("Banner"), *sfx("Power Up"), *say("power", "happy"),
     comment="Power-ups: SLOW = 5 s slow motion, MAGNET = 6 s, HEART = +1 life, SHIELD = next mistake is free.")
 
 
-def difficulty_setup(d, lives, speed, ramp, delay, mindelay, wind, binspeed, hazard):
-    return if_(eq(v("difficulty"), d),
-               setv("max lives", lives), setv("base speed", speed), setv("speed ramp", ramp),
-               setv("base delay", delay), setv("min delay", mindelay), setv("wind", wind),
-               setv("bin speed", binspeed), setv("hazard chance", hazard))
+def params(speed, ramp, delay, mindelay, wind, binspeed, hazard):
+    return [setv("base speed", speed), setv("speed ramp", ramp), setv("base delay", delay),
+            setv("min delay", mindelay), setv("wind", wind), setv("bin speed", binspeed), setv("hazard chance", hazard)]
 
+
+def story_param(name):
+    return item(name, v("level"))
+
+
+mode_setup = [
+    setv("has timer", 0), setv("storms", 1), setv("goal", 700), setv("use hearts", 1), setv("place", 1),
+    if_(eq(v("mode"), "endless"),
+        if_(eq(v("difficulty"), 1), *params(1.5, 0.002, 2.0, 1.1, 0, 7, 6), setv("max lives", 5)),
+        if_(eq(v("difficulty"), 2), *params(2.2, 0.003, 1.5, 0.8, 0, 8, 9), setv("max lives", 3)),
+        if_(eq(v("difficulty"), 3), *params(3.0, 0.004, 1.1, 0.55, 2, 9, 12), setv("max lives", 3))),
+    if_(eq(v("mode"), "story"),
+        setv("place", v("level")),
+        setv("base speed", story_param("lv speed")), setv("speed ramp", story_param("lv ramp")),
+        setv("base delay", story_param("lv delay")), setv("min delay", story_param("lv min delay")),
+        setv("wind", story_param("lv wind")), setv("hazard chance", story_param("lv hazard")),
+        setv("storms", story_param("lv storms")), setv("goal", story_param("lv target")),
+        setv("bin speed", 8), setv("max lives", 3), setv("has timer", 1), setv("time left", story_param("lv time"))),
+    if_(eq(v("mode"), "time"), *params(2.2, 0.003, 1.4, 0.7, 0, 8, 9),
+        setv("storms", 0), setv("has timer", 1), setv("time left", 60), setv("use hearts", 0)),
+    if_(eq(v("mode"), "zen"), *params(1.3, 0.001, 2.0, 1.4, 0, 7, 5), setv("storms", 0), setv("use hearts", 0)),
+    if_(eq(v("mode"), "coop"), *params(2.2, 0.003, 1.4, 0.75, 0, 8, 9), setv("max lives", 5)),
+    if_(eq(v("mode"), "versus"), *params(2.2, 0.003, 1.3, 0.7, 0, 8, 9),
+        setv("storms", 0), setv("has timer", 1), setv("time left", 90), setv("use hearts", 0)),
+    if_(eq(v("mode"), "tutorial"), *params(1.3, 0, 99, 99, 0, 7, 0), setv("storms", 0), setv("use hearts", 0)),
+    if_(eq(v("use hearts"), 0), setv("max lives", 3)),
+]
 
 storm_logic = if_else(
     eq(v("storm"), 0),
     [changev("storm timer", sub(0, v("dt"))),
      if_(lt(v("storm timer"), 0),
          setv("storm", 1), setv("storm left", STORM_LENGTH), setv("storm hurt", 0),
-         broadcast("Storm Start"), setv("banner", "storm"), broadcast("Banner"), *sfx("Storm Warning"))],
+         broadcast("Storm Start"), setv("banner", "storm"), broadcast("Banner"), *sfx("Storm Warning"),
+         *say("storm", "scared"))],
     [changev("storm left", sub(0, v("dt"))),
      if_(lt(v("storm left"), 0),
          setv("storm", 0), setv("storm timer", STORM_EVERY), broadcast("Storm End"),
          if_(eq(v("storm hurt"), 0),
              changev("score", mul(50, v("difficulty"))), setv("storm won", 1),
-             setv("banner", join("stormend", v("difficulty"))), broadcast("Banner"), *sfx("Beach Up")))])
+             setv("banner", join("stormend", v("difficulty"))), broadcast("Banner"), *sfx("Beach Up")),
+         broadcast("Quiz Start"))])
+
 beach_logic = [
-    setv("beach target", 0),
-    if_(gt(v("score"), 99), setv("beach target", 1)),
-    if_(gt(v("score"), 249), setv("beach target", 2)),
-    if_(gt(v("score"), 449), setv("beach target", 3)),
-    if_(gt(v("score"), 699), setv("beach target", 4)),
+    if_else(boss_level(),
+            [setv("beach target", floor_(div(sub(100, v("boss health")), 25)))],
+            [setv("beach target", floor_(div(mul(4, add(v("score"), v("score 2"))), v("goal"))))]),
+    if_(gt(v("beach target"), 4), setv("beach target", 4)),
     if_(gt(v("beach target"), v("beach level")),
-        setv("beach level", v("beach target")),
-        backdrop(join("Beach ", v("beach level"))),
-        setv("banner", join("beach", v("beach level"))), broadcast("Banner"), *sfx("Beach Up")),
+        setv("beach level", v("beach target")), broadcast("Beach Up"),
+        if_(lt(v("beach level"), 4), setv("banner", join("beach", v("beach level"))), broadcast("Banner"),
+            *sfx("Beach Up"), *say("clean", "happy"))),
+]
+
+end_checks = [
+    if_(and_(eq(v("use hearts"), 1), lt(v("lives"), 1)),
+        if_else(eq(v("mode"), "story"), [setv("result", "fail")], [setv("result", "over")])),
+    if_(and_(eq(v("has timer"), 1), lt(v("time left"), 0.01)),
+        setv("time left", 0),
+        if_(eq(v("mode"), "story"), setv("result", "fail")),
+        if_(eq(v("mode"), "time"), setv("result", "timeup")),
+        if_(eq(v("mode"), "versus"),
+            if_else(gt(v("score"), v("score 2")), [setv("result", "p1win")],
+                    [if_else(lt(v("score"), v("score 2")), [setv("result", "p2win")], [setv("result", "draw")])]))),
+    if_(and_(eq(v("mode"), "story"), lt(v("level"), 5)),
+        if_(not_(lt(v("score"), v("goal"))), setv("result", "clear"), setv("banner", "cleanall"), broadcast("Banner"))),
+    if_(and_(boss_level(), lt(v("boss health"), 1)),
+        setv("result", "clear"), setv("boss beaten", 1), setv("banner", "bossdown"), broadcast("Banner"),
+        broadcast("Boss Down")),
 ]
 
 stage.script(
     when_recv("Start Game"),
-    setv("score", 0),
-    difficulty_setup(1, 5, 1.5, 0.002, 2.0, 1.1, 0, 7, 6),
-    difficulty_setup(2, 3, 2.2, 0.003, 1.5, 0.8, 0, 8, 9),
-    difficulty_setup(3, 3, 3.0, 0.004, 1.1, 0.55, 2, 9, 12),
+    setv("score", 0), setv("score 2", 0), setv("combo", 0), setv("mult", 1), setv("combo 2", 0), setv("mult 2", 1),
+    setv("slow timer", 0), setv("magnet timer", 0), setv("shield", 0), setv("time scale", 1),
+    setv("storm", 0), setv("storm timer", STORM_EVERY), setv("storm left", 0), setv("beach level", 0),
+    setv("badge cooldown", 0), setv("paused", 0), setv("quiz on", 0), setv("result", ""), setv("coins earned", 0),
+    setv("boss health", 100), setv("boss angry", 0), setv("tut event", ""),
+    setv("bin", "recycle"), setv("slot 1", "reuse"), setv("slot 2", "reduce"), setv("slot 3", "compost"),
+    setv("bin 2", "reuse"),
+    *mode_setup,
     setv("lives", v("max lives")),
-    setv("bin", "recycle"), setv("slot 1", "reuse"), setv("slot 2", "reduce"),
     setv("fall speed", v("base speed")), setv("spawn delay", v("base delay")),
-    setv("combo", 0), setv("mult", 1), setv("slow timer", 0), setv("magnet timer", 0), setv("shield", 0),
-    setv("time scale", 1), setv("storm", 0), setv("storm timer", STORM_EVERY), setv("storm left", 0),
-    setv("beach level", 0), setv("badge cooldown", 0), setv("paused", 0),
-    backdrop("Beach 0"), setv("last time", timer()),
+    backdrop(item("places", v("place"))), setv("last time", timer()),
     *sfx("Start"),
     *go_screen("playing"),
-    repeat_until(lt(v("lives"), 1),
+    if_else(eq(v("mode"), "story"), [setv("banner", join("level", v("level")))], [setv("banner", "go")]),
+    if_(not_(eq(v("mode"), "tutorial")), broadcast("Banner")),
+    if_(eq(v("mode"), "tutorial"), broadcast("Tutorial Run")),
+    if_(boss_level(), *say("boss", "scared")),
+    repeat_until(not_(eq(v("result"), "")),
                  setv("dt", sub(timer(), v("last time"))), setv("last time", timer()),
                  if_(gt(v("dt"), 0.2), setv("dt", 0.2)),
                  if_(running(),
-                     setv("fall speed", add(v("base speed"), mul(v("score"), v("speed ramp")))),
-                     setv("spawn delay", sub(v("base delay"), mul(v("score"), 0.002))),
+                     setv("fall speed", add(v("base speed"), mul(add(v("score"), v("score 2")), v("speed ramp")))),
+                     setv("spawn delay", sub(v("base delay"), mul(add(v("score"), v("score 2")), 0.002))),
+                     if_(boss_level(), setv("spawn delay", sub(v("base delay"), mul(sub(100, v("boss health")), 0.007)))),
                      if_(lt(v("spawn delay"), v("min delay")), setv("spawn delay", v("min delay"))),
                      if_else(gt(v("slow timer"), 0),
                              [changev("slow timer", sub(0, v("dt"))), setv("time scale", 0.5)],
                              [setv("time scale", 1)]),
                      if_(gt(v("magnet timer"), 0), changev("magnet timer", sub(0, v("dt")))),
-                     storm_logic,
+                     if_(eq(v("storms"), 1), storm_logic),
+                     if_(eq(v("has timer"), 1), changev("time left", sub(0, v("dt")))),
                      *beach_logic,
                      if_else(gt(v("badge cooldown"), 0), [changev("badge cooldown", sub(0, v("dt")))],
-                             [call("check badges")])),
+                             [call("check badges")]),
+                     *end_checks),
                  wait(0)),
-    setv("screen", "gameover"), setv("paused", 0), setv("storm", 0),
-    if_else(gt(v("score"), item("best scores", v("difficulty"))),
-            [replace_item("best scores", v("difficulty"), v("score")), setv("new best?", 1), *sfx("New Best")],
-            [setv("new best?", 0), *sfx("Game Over")]),
-    setv("best", item("best scores", v("difficulty"))),
+    if_(eq(v("result"), "tutdone"),
+        setv("tutorial done", 1), *go_screen("menu"), setv("banner", "tutdone"), broadcast("Banner"), stop_this()),
+    if_(eq(v("result"), "quit"),
+        if_(eq(v("mode"), "zen"), changev("coins", floor_(div(v("score"), 10)))), *go_screen("menu"), stop_this()),
+    # show the last banner for a moment, frozen
+    setv("paused", 1), wait(1), setv("paused", 0),
+    setv("coins earned", floor_(div(add(v("score"), v("score 2")), 10))),
+    if_(eq(v("result"), "clear"),
+        setv("stars earned", 1),
+        if_(gt(v("lives"), 1), setv("stars earned", 2)),
+        if_(gt(v("lives"), 2), setv("stars earned", 3)),
+        if_(gt(v("stars earned"), item("stars", v("level"))), replace_item("stars", v("level"), v("stars earned"))),
+        changev("coins earned", mul(10, v("stars earned"))),
+        if_(eq(v("level"), 5), changev("coins earned", 50))),
+    changev("coins", v("coins earned")),
+    setv("new best?", 0),
+    if_(mode_is("endless", "time", "coop"),
+        if_(eq(v("mode"), "endless"), setv("best", v("difficulty"))),
+        if_(eq(v("mode"), "time"), setv("best", 4)),
+        if_(eq(v("mode"), "coop"), setv("best", 5)),
+        if_(gt(v("score"), item("best scores", v("best"))),
+            replace_item("best scores", v("best"), v("score")), setv("new best?", 1)),
+        setv("best", item("best scores", v("best")))),
+    if_else(or_(eq(v("new best?"), 1), eq(v("result"), "clear")),
+            [*sfx("New Best")], [*sfx("Game Over")]),
     setv("fact", rand(1, GEO["facts"])),
+    setv("screen", "gameover"), setv("storm", 0),
     broadcast("Update Screen"),
     repeat(N_BADGES, call("check badges")),
     comment="The game itself. Every frame (unless paused): speed up with the score, count down power-ups "
-            "(timers are in seconds: 'dt' = time since the last frame), "
-            "run the Trash Storm, clean the beach as the score grows and check for new badges. "
-            "When all hearts are gone it saves the best score and shows GAME OVER.")
+            "(timers are in seconds: 'dt' = time since the last frame), run storms, clean the place, check "
+            "badges and see if the game is over ('result'). Then it pays coins and shows the results.")
 
+stars_total = add(add(add(add(item("stars", 1), item("stars", 2)), item("stars", 3)), item("stars", 4)), item("stars", 5))
 BADGE_RULES = [
-    gt(v("total sorted"), 0),                                # 1 first catch
-    gt(v("score"), 99),                                      # 2 100 club
-    gt(v("score"), 499),                                     # 3 500 club
-    gt(v("combo"), 19),                                      # 4 combo king
-    eq(v("storm won"), 1),                                   # 5 storm chaser
-    not_(list_has("power used", 0)),                         # 6 power player
-    gt(v("b3 dodged"), 9),                                   # 7 B3 hero
-    eq(v("beach level"), 4),                                 # 8 clean beach
-    and_(eq(v("difficulty"), 3), gt(v("score"), 299)),       # 9 hard survivor
-    not_(list_has("pedia", 0)),                              # 10 collector
+    gt(v("total sorted"), 0),                                          # 1 first catch
+    gt(v("score"), 99),                                                # 2 100 club
+    gt(v("score"), 499),                                               # 3 500 club
+    or_(gt(v("combo"), 19), gt(v("combo 2"), 19)),                     # 4 combo king
+    eq(v("storm won"), 1),                                             # 5 storm chaser
+    not_(list_has("power used", 0)),                                   # 6 power player
+    gt(v("b3 dodged"), 9),                                             # 7 B3 hero
+    and_(eq(v("beach level"), 4), or_(is_screen("playing"), is_screen("gameover"))),   # 8 clean beach
+    and_(and_(eq(v("mode"), "endless"), eq(v("difficulty"), 3)), gt(v("score"), 299)),  # 9 hard survivor
+    not_(list_has("pedia", 0)),                                        # 10 collector
+    eq(stars_total, 15),                                               # 11 star hunter
+    eq(v("boss beaten"), 1),                                           # 12 boss beater
+    and_(eq(v("mode"), "coop"), gt(v("score"), 299)),                  # 13 teamwork
+    gt(v("quiz right"), 4),                                            # 14 quiz whiz
+    gt(v("compost sorted"), 24),                                       # 15 compost champ
 ]
 stage.script(
     define("check badges"),
@@ -576,6 +713,65 @@ stage.script(
           broadcast("Badge Unlocked"), stop_this())
       for i, rule in enumerate(BADGE_RULES, start=1)],
     comment="Gives at most one new badge at a time (the game waits 2.5 s before checking again).")
+
+# ---- quiz after a storm
+stage.script(
+    when_recv("Quiz Start"),
+    if_(mode_is("endless", "story", "coop"),
+        setv("quiz n", rand(1, len(GEO["quiz_answers"]))), setv("quiz pick", 0), setv("quiz on", 1), setv("paused", 1),
+        broadcast("Quiz Show")),
+    comment="After each Trash Storm the game pauses for a quick 3-answer quiz.")
+stage.script(
+    when_recv("Quiz Answer"),
+    if_else(eq(v("quiz pick"), item("quiz answers", v("quiz n"))),
+            [changev("score", 50), changev("quiz right", 1), setv("banner", "correct"), *sfx("Combo Up")],
+            [setv("banner", "wrongans"), *sfx("Locked")]),
+    broadcast("Banner"), broadcast("Quiz Reveal"),
+    wait(1.4),
+    setv("quiz on", 0), setv("paused", 0), setv("last time", timer()), broadcast("Quiz End"))
+
+# ---- the tutorial (Penyu teaches you)
+
+
+def tut_step(bubble_pc, bubble_mobile=None):
+    if bubble_mobile is None:
+        return [setv("tut event", ""), *say(bubble_pc, "talk")]
+    return [setv("tut event", ""),
+            if_else(eq(v("mobile"), 1), say(bubble_mobile, "talk"), say(bubble_pc, "talk"))]
+
+
+def tut_spawn(kind):
+    return [setv("tut kind", kind), setv("tut catch", ""), broadcast("Spawn One")]
+
+
+def tut_catch(bubble, kind, good):
+    """show a bubble, drop one item, repeat until the player does the right thing"""
+    return [*tut_step(bubble), setv("tut catch", ""),
+            repeat_until(eq(v("tut catch"), good),
+                         wait(1), *tut_spawn(kind),
+                         wait_until(not_(eq(v("tut catch"), ""))),
+                         if_(not_(eq(v("tut catch"), good)), *say("retry", "sad"), wait(1.5), *say(bubble, "talk")))]
+
+
+stage.script(
+    when_recv("Tutorial Run"),
+    wait(0.5),
+    *tut_step("t1"), wait_until(eq(v("tut event"), "next")),
+    *tut_step("t2p", "t2m"), setv("tut x", of("x position", "Bin")),
+    wait_until(gt(abs_(sub(of("x position", "Bin"), v("tut x"))), 40)), *say("great", "happy"), wait(1),
+    *tut_catch("t3", 1, "correct"), *say("great", "happy"), wait(1),
+    *tut_step("t4p", "t4m"), setv("tut event", ""),
+    wait_until(or_(eq(v("tut event"), "swapped"), eq(v("tut event"), "mini"))),
+    *say("great", "happy"), wait(1),
+    setv("bin", "recycle"), setv("slot 1", "reuse"), setv("slot 2", "reduce"), setv("slot 3", "compost"),
+    *tut_catch("t5", 13, "correct"), *say("great", "happy"), wait(1),
+    *tut_step("t6p", "t6m"), wait_until(eq(v("tut event"), "mini")), *say("great", "happy"), wait(1),
+    *tut_catch("t7", 17, "b3dodged"), *say("great", "happy"), wait(1),
+    *tut_catch("t8", POWER_FIRST + 3, "power"), wait(1.2),
+    *tut_step("t9"), wait_until(eq(v("tut event"), "next")),
+    setv("result", "tutdone"),
+    comment="TUTORIAL: Penyu explains each control and waits until you've tried it. Items are dropped "
+            "one at a time with the 'Spawn One' message.")
 stage.costumes = costumes_for("Stage")
 stage.sounds = [sound("Music")]
 
@@ -584,14 +780,20 @@ sfxspr = Target("SFX")
 sfxspr.script(when_recv("Play SFX"), play(v("sfx")),
               comment="Other sprites set 'sfx' to a sound name and broadcast Play SFX.")
 sfxspr.script(when_recv("Click"), play("Click"))
+sfxspr.script(when_recv("Volume"), set_volume(mul(v("sfx level"), 20)))
 sfxspr.costumes = costumes_for("SFX")
 sfxspr.sounds = [sound(s) for s in ["Click", "Start", "Game Over", "New Best", "Power Up", "Shield Break", "Dodge",
                                     "Storm Warning", "Combo Up", "Beach Up", "Pause", "Locked", "Swap"]]
 
 # ------------------------------------------------------------- Trash
 trash = Target("Trash")
-for n in ["clone?", "deco?", "kind", "key", "category", "fall", "phase", "checked?", "roll", "new mult", "pitch"]:
+for n in ["clone?", "deco?", "kind", "key", "category", "fall", "phase", "checked?", "roll", "new mult", "pitch",
+          "catcher", "d1", "d2", "target bin", "m"]:
     trash.var(n, 0)
+bin_x = of("x position", "Bin")
+bin2_x = of("x position", "Bin 2")
+tags_shown = or_(and_(eq(v("mode"), "endless"), eq(v("difficulty"), 1)), mode_is("zen", "tutorial"))
+versus_p2 = and_(eq(v("mode"), "versus"), eq(v("catcher"), 2))
 
 
 def spawn(deco):
@@ -602,52 +804,80 @@ def fade_and_delete(dy):
     return [front(), repeat(12, changey(dy), change_effect("ghost", 8)), delete_clone()]
 
 
-def hurt(sound_name, popup):
+def hurt(sound_name, popup, miss=False):
+    penalty = [] if miss else [
+        if_(mode_is("time", "versus"),
+            if_else(versus_p2, [changev("score 2", -10), if_(lt(v("score 2"), 0), setv("score 2", 0))],
+                    [changev("score", -10), if_(lt(v("score"), 0), setv("score", 0))]),
+            setv("popup", "minus10"))]
     return [setv("tip", v("key")), broadcast("Show Tip"), point(90), set_effect("brightness", 0),
             if_else(eq(v("shield"), 1),
                     [setv("shield", 0), setv("banner", "saved"), broadcast("Banner"), *sfx("Shield Break"),
                      costume(L("block"))],
-                    [changev("lives", -1), setv("combo", 0), setv("mult", 1),
-                     if_(eq(v("storm"), 1), setv("storm hurt", 1)),
-                     broadcast("Ouch"), play(sound_name), costume(popup)])] + fade_and_delete(1)
+                    [if_else(versus_p2, [setv("combo 2", 0), setv("mult 2", 1)], [setv("combo", 0), setv("mult", 1)]),
+                     setv("popup", popup),
+                     if_(eq(v("use hearts"), 1), changev("lives", -1), if_(eq(v("storm"), 1), setv("storm hurt", 1))),
+                     *penalty,
+                     if_(not_(eq(v("mode"), "tutorial")), broadcast("Ouch")),
+                     play(sound_name), costume(v("popup"))])] + fade_and_delete(1)
 
 
 def correct():
-    return [changev("combo", 1), changev("total sorted", 1),
-            setv("new mult", add(1, mathop("floor", div(v("combo"), 5)))),
+    return [if_else(versus_p2,
+                    [changev("combo 2", 1), setv("new mult", add(1, floor_(div(v("combo 2"), 5))))],
+                    [changev("combo", 1), setv("new mult", add(1, floor_(div(v("combo"), 5))))]),
             if_(gt(v("new mult"), 5), setv("new mult", 5)),
-            if_(gt(v("new mult"), v("mult")),
-                setv("mult", v("new mult")), setv("banner", join("combo", v("mult"))), broadcast("Banner"),
-                *sfx("Combo Up")),
-            changev("score", mul(10, v("mult"))),
+            if_else(versus_p2, [setv("m", v("mult 2")), setv("mult 2", v("new mult"))],
+                    [setv("m", v("mult")), setv("mult", v("new mult"))]),
+            if_(gt(v("new mult"), v("m")),
+                setv("banner", join("combo", v("new mult"))), broadcast("Banner"), *sfx("Combo Up"),
+                *say("awesome", "happy")),
+            if_else(versus_p2, [changev("score 2", mul(10, v("new mult")))], [changev("score", mul(10, v("new mult")))]),
+            changev("total sorted", 1),
+            if_(eq(v("category"), "compost"), changev("compost sorted", 1)),
             replace_item("pedia", v("kind"), 1),
-            setv("fx x", xpos()), setv("fx y", ypos()), broadcast("Sparkle"), broadcast("Caught"),
-            setv("pitch", mul(12, v("combo"))), if_(gt(v("pitch"), 240), setv("pitch", 240)),
-            sound_effect("PITCH", v("pitch")), play("Correct"),
-            costume(join("plus", mul(10, v("mult")))), point(90), set_effect("ghost", 0)] + fade_and_delete(2)
+            if_(boss_level(), changev("boss health", -4), broadcast("Boss Hit")),
+            setv("tut catch", "correct"),
+            setv("fx x", xpos()), setv("fx y", ypos()), broadcast("Sparkle"),
+            if_else(eq(v("catcher"), 2), [broadcast("Caught 2")], [broadcast("Caught")]),
+            setv("pitch", mul(12, v("new mult"))), sound_effect("PITCH", mul(v("pitch"), 4)), play("Correct"),
+            costume(join("plus", mul(10, v("new mult")))), point(90), set_effect("ghost", 0)] + fade_and_delete(2)
 
 
-bin_x = of("x position", "Bin")
+trash.var("popup", "wrong")
 trash.script(when_flag(), hide(), setv("clone?", 0), rot_style("all around"), point(90))
+trash.script(when_recv("Volume"), set_volume(mul(v("sfx level"), 20)))
 trash.script(
     when_recv("Update Screen"),
     if_else(eq(v("clone?"), 0),
             [if_else(is_screen("playing"),
-                     [wait(0.8),
-                      repeat_until(not_(is_screen("playing")),
-                                   wait_until(running()),
-                                   setv("roll", rand(1, 100)),
-                                   if_else(lt(v("roll"), 6), [setv("kind", rand(16, 19))],
-                                           [if_else(lt(v("roll"), add(6, v("hazard chance"))),
-                                                    [setv("kind", rand(13, 15))], [setv("kind", rand(1, 12))])]),
-                                   spawn(0),
-                                   wait(div(div(v("spawn delay"), v("time scale")), add(1, v("storm")))))],
+                     [if_(not_(eq(v("mode"), "tutorial")),
+                          wait(0.8),
+                          repeat_until(not_(is_screen("playing")),
+                                       wait_until(running()),
+                                       setv("roll", rand(1, 100)),
+                                       if_else(lt(v("roll"), 6), [setv("kind", rand(POWER_FIRST, POWER_FIRST + 3))],
+                                               [if_else(lt(v("roll"), add(6, v("hazard chance"))),
+                                                        [setv("kind", rand(N_NORMAL + 1, N_CARDS))],
+                                                        [setv("kind", rand(1, N_NORMAL))])]),
+                                       if_(boss_level(), goto(add(of("x position", "Boss"), rand(-24, 24)), BOSS_Y - 26)),
+                                       spawn(0),
+                                       wait(div(div(v("spawn delay"), v("time scale")), add(1, v("storm"))))))],
                      [if_(not_(is_screen("gameover")),
-                          forever(setv("kind", rand(1, 12)), spawn(1), wait(div(rand(6, 12), 10))))])],
+                          forever(setv("kind", rand(1, N_NORMAL)), spawn(1), wait(div(rand(6, 12), 10))))])],
             [if_else(eq(v("deco?"), 1), [if_(is_screen("playing"), delete_clone())], [delete_clone()])]),
-    comment="The hidden Trash sprite is a spawner. In a game: about 5% power-ups, a few % B3 waste "
-            "(more on harder levels), the rest normal trash; 2x faster during a Trash Storm. "
-            "On the menus it drops see-through trash for decoration.")
+    comment="The hidden Trash sprite is a spawner. About 5% power-ups, a few % B3 waste (more on harder "
+            "levels), the rest normal trash; 2x faster during a Trash Storm. The boss drops trash from its "
+            "ship. On the menus it drops see-through trash for decoration.")
+trash.script(
+    when_recv("Spawn One"),
+    if_(eq(v("clone?"), 0),
+        setv("kind", v("tut kind")),
+        setv("tut x", add(bin_x, mul(sub(mul(rand(0, 1), 2), 1), rand(70, 110)))),
+        if_(gt(v("tut x"), 190), setv("tut x", sub(v("tut x"), 220))),
+        if_(lt(v("tut x"), -190), setv("tut x", add(v("tut x"), 220))),
+        spawn(0)),
+    comment="Tutorial: drop exactly one chosen item a little away from the bin.")
 trash.script(
     when_clone(),
     setv("key", item("item keys", v("kind"))),
@@ -658,9 +888,10 @@ trash.script(
              setv("fall", div(rand(8, 16), 10)), show(),
              repeat_until(lt(ypos(), -175), changey(sub(0, v("fall")))),
              delete_clone()],
-            [if_else(and_(eq(v("difficulty"), 1), lt(v("kind"), 16)),
+            [if_else(and_(tags_shown, lt(v("kind"), POWER_FIRST)),
                      [costume(join(join(v("key"), " tag"), v("lang sfx")))], [costume(v("key"))]),
-             goto(rand(-205, 205), SPAWN_Y),
+             if_(not_(boss_level()),
+                 if_else(eq(v("mode"), "tutorial"), [goto(v("tut x"), SPAWN_Y)], [goto(rand(-205, 205), SPAWN_Y)])),
              setv("fall", mul(v("fall speed"), div(rand(90, 110), 100))),
              if_(eq(v("category"), "power"), setv("fall", mul(v("fall"), 0.75))),
              setv("phase", rand(0, 359)), setv("checked?", 0), show(),
@@ -674,32 +905,44 @@ trash.script(
                          if_else(eq(v("category"), "b3"),
                                  [if_else(lt(xpos(), bin_x), [changex(-2.5)], [changex(2.5)])],
                                  [changex(mul(sub(bin_x, xpos()), 0.08))])),
-                     if_(and_(gt(v("difficulty"), 1), not_(eq(v("category"), "power"))),
+                     if_(and_(not_(tags_shown), not_(eq(v("category"), "power"))),
                          point(add(90, mul(7, mathop("sin", add(v("phase"), mul(ypos(), 4))))))),
                      if_(eq(v("category"), "b3"),
                          set_effect("brightness", mul(30, mod(round_(mul(timer(), 5)), 2)))),
                      if_(and_(eq(v("checked?"), 0), lt(ypos(), CATCH_Y)),
                          setv("checked?", 1),
-                         if_(lt(mathop("abs", sub(xpos(), bin_x)), CATCH_W),
+                         setv("d1", abs_(sub(xpos(), bin_x))),
+                         if_else(two_players(), [setv("d2", abs_(sub(xpos(), bin2_x)))], [setv("d2", 999)]),
+                         if_else(lt(v("d2"), v("d1")),
+                                 [setv("catcher", 2), setv("d1", v("d2")), setv("target bin", v("bin 2"))],
+                                 [setv("catcher", 1), setv("target bin", v("bin"))]),
+                         if_(lt(v("d1"), CATCH_W),
                              if_else(eq(v("category"), "power"),
-                                     [setv("power", v("key")), setv("power index", sub(v("kind"), 15)),
+                                     [setv("power", v("key")), setv("power index", sub(v("kind"), N_CARDS)),
+                                      setv("tut catch", "power"),
                                       broadcast("Power Up"), setv("fx x", xpos()), setv("fx y", ypos()),
                                       broadcast("Sparkle"), delete_clone()],
                                      [if_else(eq(v("category"), "b3"),
-                                              [replace_item("pedia", v("kind"), 1)] + hurt("B3 Alarm", "wrong"),
-                                              [if_else(eq(v("category"), v("bin")), correct(),
-                                                       hurt("Wrong", "wrong"))])]))),
+                                              [replace_item("pedia", v("kind"), 1), setv("tut catch", "b3caught"),
+                                               *say("b3", "scared")] + hurt("B3 Alarm", "wrong"),
+                                              [if_else(eq(v("category"), v("target bin")), correct(),
+                                                       [setv("tut catch", "wrong"), *say("oops", "sad")]
+                                                       + hurt("Wrong", "wrong"))])]))),
                      if_(lt(ypos(), GROUND_Y),
+                         setv("catcher", 1),
                          if_else(eq(v("category"), "power"),
-                                 [delete_clone()],
+                                 [setv("tut catch", "powermiss"), delete_clone()],
                                  [if_else(eq(v("category"), "b3"),
                                           [replace_item("pedia", v("kind"), 1), changev("b3 dodged", 1),
-                                           changev("score", 5), *sfx("Dodge"), point(90),
+                                           setv("tut catch", "b3dodged"),
+                                           if_(not_(eq(v("mode"), "versus")), changev("score", 5)),
+                                           *sfx("Dodge"), point(90),
                                            set_effect("brightness", 0), costume(L("safe"))] + fade_and_delete(1),
-                                          hurt("Miss", L("miss")))]))))]),
-    comment="One piece of falling trash. Right bin: combo + points. Wrong bin, B3 waste in a bin or trash "
-            "on the ground: lose a heart (unless you have a SHIELD). B3 waste that reaches the ground = +5. "
-            "Power-ups: catch them with any bin.")
+                                          [setv("tut catch", "miss"), *say("miss", "sad")]
+                                          + hurt("Miss", L("miss"), miss=True))]))))]),
+    comment="One piece of falling trash. It checks which bin is under it (2 bins in 2-player modes). "
+            "Right bin: combo + points (and damages the boss). Wrong bin / B3 caught / dropped: lose a heart, "
+            "or points in Time Attack and Versus. B3 waste on the ground = +5. Power-ups: any bin.")
 trash.costumes = costumes_for("Trash")
 trash.sounds = [sound(s) for s in ["Correct", "Wrong", "Miss", "B3 Alarm"]]
 
@@ -711,76 +954,132 @@ sparkle.script(
     when_recv("Sparkle"),
     if_(eq(v("clone?"), 0),
         goto(v("fx x"), v("fx y")),
-        repeat(8, point(rand(0, 359)), costume(join("star", rand(1, 2))),
+        repeat(8, point(rand(0, 359)), costume(join(item("spark names", v("spark")), rand(1, 2))),
                setv("clone?", 1), create_clone(), setv("clone?", 0))),
-    comment="Little stars that fly out when you sort something right.")
+    comment="Little stars that fly out when you sort something right (colour from the SHOP).")
 sparkle.script(when_clone(), front(), show(),
                repeat(10, move(4), change_effect("ghost", 10)), delete_clone())
 sparkle.costumes = costumes_for("Sparkle")
 sparkle.sounds = []
 
-# ------------------------------------------------------------- Bin
+# ------------------------------------------------------------- Bins
 binspr = Target("Bin")
 binspr.var("temp", "")
-for n in ["held next", "held 1", "held 2", "held pause", "squash"]:
+for n in ["held next", "held 1", "held 2", "held 3", "held pause", "squash"]:
     binspr.var(n, 0)
 
 
 def bound(slot):
-    """is the key stored in 'keybinds' item <slot> pressed?"""
     return key(item("keybinds", slot))
 
 
-def tap_action(a, b, held, message):
-    return if_else(or_(bound(a), bound(b)),
-                   [if_(eq(v(held), 0), broadcast(message)), setv(held, 1)],
-                   [setv(held, 0)])
+def tap_action(a, b, held, message, extra=None):
+    cond = or_(bound(a), bound(b)) if extra is None else or_(or_(bound(a), bound(b)), extra)
+    return if_else(cond, [if_(eq(v(held), 0), broadcast(message)), setv(held, 1)], [setv(held, 0)])
 
 
-def swap_script(slot):
-    return [when_recv(f"Swap {slot}"),
-            if_(running(),
-                setv("temp", v("bin")), setv("bin", v(f"slot {slot}")), setv(f"slot {slot}", v("temp")),
-                *sfx("Swap"), set_size(85), repeat(5, change_size(3)))]
+def bin_costume(bin_var, squash_var):
+    skin = item("skin sfx", v("skin"))
+    return if_else(gt(v(squash_var), 0),
+                   [changev(squash_var, -1), costume(L(join(join(v(bin_var), skin), " squash")))],
+                   [costume(L(join(v(bin_var), skin)))])
+
+
+def next_in_order(var):
+    return setv(var, item("bin order", add(mod(item_num("bin order", v(var)), 4), 1)))
 
 
 binspr.script(when_flag(), hide(), rot_style("don't rotate"))
 binspr.script(
     when_recv("Update Screen"),
     if_else(is_screen("playing"),
-            [costume(L(v("bin"))), set_size(100), goto(0, BIN_Y), show(), setv("squash", 0),
-             setv("held next", 1), setv("held 1", 1), setv("held 2", 1), setv("held pause", 1),
+            [set_size(100), if_else(two_players(), [goto(-100, BIN_Y)], [goto(0, BIN_Y)]), show(), setv("squash", 0),
+             setv("held next", 1), setv("held 1", 1), setv("held 2", 1), setv("held 3", 1), setv("held pause", 1),
              repeat_until(not_(is_screen("playing")),
-                          tap_action(11, 12, "held pause", "Toggle Pause"),
+                          tap_action(13, 14, "held pause", "Toggle Pause"),
                           if_(running(),
-                              if_(or_(or_(bound(1), bound(2)), or_(eq(v("pad left"), 1), eq(v("drag dir"), -1))),
-                                  changex(sub(0, v("bin speed")))),
-                              if_(or_(or_(bound(3), bound(4)), or_(eq(v("pad right"), 1), eq(v("drag dir"), 1))),
-                                  changex(v("bin speed"))),
+                              if_else(two_players(),
+                                      [if_(key("a"), changex(sub(0, v("bin speed")))),
+                                       if_(key("d"), changex(v("bin speed"))),
+                                       if_else(key("w"), [if_(eq(v("held next"), 0), next_in_order("bin"),
+                                                              *sfx("Swap")), setv("held next", 1)],
+                                               [setv("held next", 0)])],
+                                      [if_(or_(or_(bound(1), bound(2)),
+                                               or_(eq(v("pad left"), 1), eq(v("drag dir"), -1))),
+                                           changex(sub(0, v("bin speed")))),
+                                       if_(or_(or_(bound(3), bound(4)),
+                                               or_(eq(v("pad right"), 1), eq(v("drag dir"), 1))),
+                                           changex(v("bin speed"))),
+                                       tap_action(5, 6, "held next", "Swap Next"),
+                                       tap_action(7, 8, "held 1", "Swap 1"),
+                                       tap_action(9, 10, "held 2", "Swap 2"),
+                                       tap_action(11, 12, "held 3", "Swap 3")]),
                               if_(lt(xpos(), -196), setx(-196)),
-                              if_(gt(xpos(), 196), setx(196)),
-                              tap_action(5, 6, "held next", "Swap Next"),
-                              tap_action(7, 8, "held 1", "Swap 1"),
-                              tap_action(9, 10, "held 2", "Swap 2")),
-                          if_else(gt(v("squash"), 0),
-                                  [changev("squash", -1), costume(L(join(v("bin"), " squash")))],
-                                  [costume(L(v("bin")))]))],
+                              if_(gt(xpos(), 196), setx(196))),
+                          bin_costume("bin", "squash"))],
             [hide()]),
-    comment="The player's bin. The keys come from the 'keybinds' list (CONTROLS screen): items 1-2 left, "
-            "3-4 right, 5-6 next bin, 7-8 swap mini 1, 9-10 swap mini 2, 11-12 pause. On MOBILE the touch "
-            "buttons set 'pad left' / 'pad right' / 'drag dir'.")
-binspr.script(*swap_script(1), comment="Swap: the main bin and mini bin 1 trade places.")
-binspr.script(*swap_script(2), comment="Swap: the main bin and mini bin 2 trade places.")
+    comment="Player 1's bin. In 1-player games the keys come from the 'keybinds' list (CONTROLS): "
+            "1-2 left, 3-4 right, 5-6 next bin, 7-12 swap mini 1/2/3, 13-14 pause. In 2-player games P1 uses "
+            "A / D to move and W to change bin.")
+
+
+def swap_script(slot):
+    return [when_recv(f"Swap {slot}"),
+            if_(and_(running(), not_(two_players())),
+                setv("temp", v("bin")), setv("bin", v(f"slot {slot}")), setv(f"slot {slot}", v("temp")),
+                setv("tut event", "mini"), *sfx("Swap"), set_size(85), repeat(5, change_size(3)))]
+
+
+for s_ in (1, 2, 3):
+    binspr.script(*swap_script(s_), comment="The main bin and this mini bin trade places." if s_ == 1 else None)
 binspr.script(
     when_recv("Swap Next"),
-    if_(running(),
-        setv("temp", v("bin")), setv("bin", v("slot 1")), setv("slot 1", v("slot 2")), setv("slot 2", v("temp")),
+    if_(and_(running(), not_(two_players())),
+        setv("temp", v("bin")), setv("bin", v("slot 1")), setv("slot 1", v("slot 2")), setv("slot 2", v("slot 3")),
+        setv("slot 3", v("temp")), setv("tut event", "swapped"),
         *sfx("Swap"), set_size(85), repeat(5, change_size(3))),
-    comment="Next bin: mini bin 1 becomes the main bin, mini bin 2 moves to slot 1, and the old main bin "
-            "goes to slot 2.")
-binspr.script(when_recv("Caught"), setv("squash", 4), comment="Squash a little when trash lands in the bin.")
+    comment="Next bin: every bin moves one place along (main <- mini 1 <- mini 2 <- mini 3 <- main).")
+binspr.script(when_recv("Caught"), setv("squash", 4))
 binspr.costumes = costumes_for("Bin")
 binspr.sounds = []
+
+bin2 = Target("Bin 2")
+for n in ["held next", "squash"]:
+    bin2.var(n, 0)
+bin2.script(when_flag(), hide(), rot_style("don't rotate"))
+bin2.script(
+    when_recv("Update Screen"),
+    if_else(and_(is_screen("playing"), two_players()),
+            [goto(100, BIN_Y), show(), setv("squash", 0), setv("held next", 1),
+             repeat_until(not_(is_screen("playing")),
+                          if_(running(),
+                              if_(key("left arrow"), changex(sub(0, v("bin speed")))),
+                              if_(key("right arrow"), changex(v("bin speed"))),
+                              if_else(key("up arrow"), [if_(eq(v("held next"), 0), next_in_order("bin 2"), *sfx("Swap")),
+                                                        setv("held next", 1)], [setv("held next", 0)]),
+                              if_(lt(xpos(), -196), setx(-196)),
+                              if_(gt(xpos(), 196), setx(196))),
+                          bin_costume("bin 2", "squash"))],
+            [hide()]),
+    comment="Player 2's bin (2-player games): arrow keys to move, up arrow to change bin.")
+bin2.script(when_recv("Caught 2"), setv("squash", 4))
+bin2.costumes = costumes_for("Bin 2")
+bin2.sounds = []
+
+ptag = Target("Player Tag")
+ptag.var("clone?", 0)
+ptag.var("who", 1)
+ptag.script(when_flag(), hide(), setv("clone?", 0))
+ptag.script(
+    when_recv("Update Screen"),
+    if_else(eq(v("clone?"), 1), [delete_clone()],
+            [if_(and_(is_screen("playing"), two_players()), *make_clone_with(who=1), *make_clone_with(who=2))]))
+ptag.script(
+    when_clone(),
+    costume(join("p", v("who"))), show(),
+    forever(if_else(eq(v("who"), 1), [goto(add(bin_x, 52), -150)], [goto(add(bin2_x, 52), -150)])))
+ptag.costumes = costumes_for("Player Tag")
+ptag.sounds = []
 
 # ------------------------------------------------------------- Aura (shield bubble / magnet glow)
 aura = Target("Aura")
@@ -793,23 +1092,23 @@ aura.script(
                           if_else(eq(v("shield"), 1), [costume("shield"), show()],
                                   [if_else(gt(v("magnet timer"), 0), [costume("magnet"), show()], [hide()])]))],
             [hide()]),
-    comment="Shows a bubble around the bin while you have a SHIELD, or a pink ring while the MAGNET works.")
+    comment="Bubble around the bin while you have a SHIELD, pink ring while the MAGNET works.")
 aura.costumes = costumes_for("Aura")
 aura.sounds = []
 
-# ------------------------------------------------------------- Mini bins
+# ------------------------------------------------------------- Mini bins (3)
 minis = []
-for slot in (1, 2):
+for slot in (1, 2, 3):
     t = Target(f"Mini Bin {slot}")
     x, y = GEO[f"slot{slot}_xy"]
     t.script(when_flag(), hide())
     t.script(
         when_recv("Update Screen"),
-        if_else(is_screen("playing"),
+        if_else(and_(is_screen("playing"), not_(two_players())),
                 [goto(round(x), round(y)), set_size(100), show(),
                  repeat_until(not_(is_screen("playing")), costume(L(v(f"slot {slot}"))))],
                 [if_(not_(is_screen("gameover")), hide())]),
-        comment=f"Small picture of the bin waiting in slot {slot}. Click / tap it to swap.")
+        comment=f"Small picture of the bin waiting in slot {slot}. Click / tap it to swap." if slot == 1 else None)
     t.script(when_clicked(), if_(and_(is_screen("playing"), running()), broadcast(f"Swap {slot}")))
     for m in (f"Swap {slot}", "Swap Next"):
         t.script(when_recv(m), set_effect("brightness", 40), repeat(5, change_effect("brightness", -8)))
@@ -817,31 +1116,49 @@ for slot in (1, 2):
     t.sounds = []
     minis.append(t)
 
-# ------------------------------------------------------------- HUD
+# ------------------------------------------------------------- HUD + labels
 hud = Target("HUD")
 SX1, SX2, SY1, SY2 = GEO["swap_pad"]
 hud.script(when_flag(), hide(), goto(0, 0))
 hud.script(
     when_recv("Update Screen"),
     if_else(is_screen("playing"),
-            [if_else(eq(v("mobile"), 1),
-                     [costume(L(join(join("hud", v("difficulty")), "m")))],
-                     [costume(L(join(join("hud", v("difficulty")), "p")))]),
+            [if_else(two_players(), [costume(L("hud2p"))],
+                     [if_else(eq(v("use hearts"), 1),
+                              [if_else(eq(v("mobile"), 1), [costume(L("hudm"))], [costume(L("hudp"))])],
+                              [if_else(eq(v("mobile"), 1), [costume(L("hudm_nh"))], [costume(L("hudp_nh"))])])]),
              goto(0, 0), show()],
             [if_(not_(is_screen("gameover")), hide())]),
-    comment="Top bar: score, hearts and the mini bins. PC shows key hints, MOBILE shows a big SWAP button.")
+    comment="Top bar. PC shows key hints, MOBILE shows a big SWAP button, 2 players get their own bar.")
 hud.script(
     when_clicked(),
-    if_(and_(and_(is_screen("playing"), running()),
+    if_(and_(and_(and_(is_screen("playing"), running()), not_(two_players())),
              and_(and_(gt(mouse_x(), SX1), lt(mouse_x(), SX2)), and_(gt(mouse_y(), SY1), lt(mouse_y(), SY2)))),
-        broadcast("Swap Next")),
-    comment="Tapping the SWAP button in the top bar changes to the next bin.")
-hud.script(when_recv("Ouch"), repeat(2, changex(3), wait(0.03), changex(-6), wait(0.03), changex(3)), goto(0, 0),
-           comment="Shake when you make a mistake.")
+        broadcast("Swap Next")))
+hud.script(when_recv("Ouch"), repeat(2, changex(3), wait(0.03), changex(-6), wait(0.03), changex(3)), goto(0, 0))
 hud.costumes = costumes_for("HUD")
 hud.sounds = []
 
-# ------------------------------------------------------------- Hearts
+hudlabel = Target("HUD Label")
+lx, ly = GEO["hud_label_xy"]
+hudlabel.script(when_flag(), hide())
+hudlabel.script(
+    when_recv("Update Screen"),
+    if_else(or_(is_screen("playing"), is_screen("gameover")),
+            [goto(lx, ly), show(),
+             if_(eq(v("mode"), "endless"),
+                 if_(eq(v("difficulty"), 1), costume(L("easy"))), if_(eq(v("difficulty"), 2), costume(L("medium"))),
+                 if_(eq(v("difficulty"), 3), costume(L("hard")))),
+             if_(eq(v("mode"), "zen"), costume(L("zen"))),
+             if_(eq(v("mode"), "tutorial"), costume(L("tutorial"))),
+             if_(mode_is("time", "story"), costume(L("time"))),
+             if_(eq(v("mode"), "coop"), hide()),
+             if_(eq(v("mode"), "versus"), costume(L("time2p")), goto(0, 171))],
+            [hide()]),
+    comment="Little label under the score: difficulty, ZEN, or TIME (the seconds are Digit clones).")
+hudlabel.costumes = costumes_for("HUD Label")
+hudlabel.sounds = []
+
 hearts = Target("Hearts")
 
 
@@ -852,35 +1169,35 @@ def heart_costume():
 
 
 hx, hy = GEO["hearts_xy"]
+h2x, h2y = GEO["hearts_xy_2p"]
+hearts.var("home x", 0)
 hearts.script(when_flag(), hide())
 hearts.script(
     when_recv("Update Screen"),
-    if_else(is_screen("playing"),
-            [goto(round(hx), round(hy)), show(),
+    if_else(and_(is_screen("playing"), eq(v("use hearts"), 1)),
+            [if_else(two_players(), [setv("home x", round(h2x)), goto(round(h2x), round(h2y))],
+                     [setv("home x", round(hx)), goto(round(hx), round(hy))]),
+             show(),
              repeat_until(not_(is_screen("playing")), heart_costume())],
-            [if_else(is_screen("gameover"), [heart_costume()], [hide()])]))
+            [if_else(and_(is_screen("gameover"), eq(v("use hearts"), 1)), [heart_costume()], [hide()])]))
 hearts.script(when_recv("Ouch"),
-              repeat(2, changex(4), wait(0.03), changex(-8), wait(0.03), changex(4)),
-              goto(round(hx), round(hy)))
+              repeat(2, changex(4), wait(0.03), changex(-8), wait(0.03), changex(4)), setx(v("home x")))
 hearts.costumes = costumes_for("Hearts")
 hearts.sounds = []
 
-# ------------------------------------------------------------- Combo label
 combo = Target("Combo")
-cx, cy = GEO["combo_xy"]
+cx_, cy_ = GEO["combo_xy"]
 combo.script(when_flag(), hide())
 combo.script(
     when_recv("Update Screen"),
-    if_else(is_screen("playing"),
-            [goto(round(cx), round(cy)),
+    if_else(and_(is_screen("playing"), not_(two_players())),
+            [goto(round(cx_), round(cy_)),
              repeat_until(not_(is_screen("playing")),
                           if_else(gt(v("mult"), 1), [costume(L(join("combo", v("mult")))), show()], [hide()]))],
-            [hide()]),
-    comment="Shows COMBO x2 ... x5 under the hearts.")
+            [hide()]))
 combo.costumes = costumes_for("Combo")
 combo.sounds = []
 
-# ------------------------------------------------------------- Status icons (active power-ups)
 status = Target("Status")
 status.var("clone?", 0)
 status.var("kind", "")
@@ -907,232 +1224,167 @@ status.script(
 status.costumes = costumes_for("Status")
 status.sounds = []
 
+cleanbar = Target("Clean Bar")
+cleanbar.var("fill", 0)
+cleanbar.script(when_flag(), hide())
+cleanbar.script(
+    when_recv("Update Screen"),
+    if_else(and_(is_screen("playing"), and_(not_(boss_level()), not_(eq(v("mode"), "tutorial")))),
+            [goto(180, 101), show(),
+             repeat_until(not_(is_screen("playing")),
+                          setv("fill", round_(div(mul(20, add(v("score"), v("score 2"))), v("goal")))),
+                          if_(gt(v("fill"), 20), setv("fill", 20)),
+                          costume(join("clean", v("fill"))))],
+            [hide()]),
+    comment="How clean the place is (fills up as you score). In STORY mode a full bar = level clear.")
+cleanbar.costumes = costumes_for("Clean Bar")
+cleanbar.sounds = []
+
+# ------------------------------------------------------------- Boss
+boss = Target("Boss")
+boss.var("phase", 0)
+boss.var("frame", 0)
+boss.script(when_flag(), hide())
+boss.script(
+    when_recv("Update Screen"),
+    if_else(and_(is_screen("playing"), boss_level()),
+            [goto(0, BOSS_Y), set_effect("ghost", 0), show(), setv("phase", 0),
+             repeat_until(or_(not_(is_screen("playing")), lt(v("boss health"), 1)),
+                          if_(running(),
+                              changev("phase", add(1.6, mul(1.4, v("boss angry")))),
+                              setx(mul(150, mathop("sin", v("phase")))),
+                              changev("frame", 1),
+                              if_(and_(lt(v("boss health"), 51), eq(v("boss angry"), 0)),
+                                  setv("boss angry", 1), changev("hazard chance", 6), setv("banner", "angry"),
+                                  broadcast("Banner"))),
+                          if_else(eq(v("boss angry"), 1),
+                                  [costume(join("angry", add(1, mod(floor_(div(v("frame"), 8)), 2))))],
+                                  [costume(join("normal", add(1, mod(floor_(div(v("frame"), 8)), 2))))]))],
+            [hide()]),
+    comment="STORY level 5: the polluter ship sails back and forth dropping trash. Every right catch "
+            "takes 4 off its health; at half health it gets angry (faster, more B3 waste).")
+boss.script(when_recv("Boss Hit"), costume("hit"), wait(0.06))
+boss.script(when_recv("Boss Down"), costume("down"), repeat(30, changey(-2), change_effect("ghost", 3)), hide())
+boss.costumes = costumes_for("Boss")
+boss.sounds = []
+
+bossbar = Target("Boss Bar")
+bossbar.script(when_flag(), hide())
+bossbar.script(
+    when_recv("Update Screen"),
+    if_else(and_(is_screen("playing"), boss_level()),
+            [goto(-90, 100), show(),
+             repeat_until(not_(is_screen("playing")),
+                          if_else(gt(v("boss health"), 0),
+                                  [costume(L(join("bar", mathop("ceiling", div(v("boss health"), 5)))))],
+                                  [costume(L("bar0"))]))],
+            [hide()]))
+bossbar.costumes = costumes_for("Boss Bar")
+bossbar.sounds = []
+
 # ------------------------------------------------------------- Pause button
 pausebtn = Target("Pause Btn")
 pausebtn.var("look", "pause")
 px, py = GEO["pause_xy"]
+p2x, p2y = GEO["pause_xy_2p"]
 pausebtn.script(when_flag(), hide())
 pausebtn.script(
     when_recv("Update Screen"),
     if_else(is_screen("playing"),
-            [goto(px, py), show(),
+            [if_else(two_players(), [goto(round(p2x), round(p2y))], [goto(round(px), round(py))]), show(),
              repeat_until(not_(is_screen("playing")),
                           if_else(eq(v("paused"), 1), [setv("look", "play")], [setv("look", "pause")]),
                           if_else(touching_mouse(), [costume(join(v("look"), "_hover"))], [costume(v("look"))]))],
-            [hide()]),
-    comment="II button in the top bar (works with a mouse or a finger).")
+            [hide()]))
 pausebtn.script(when_clicked(), broadcast("Toggle Pause"))
 pausebtn.costumes = costumes_for("Pause Btn")
 pausebtn.sounds = []
 
-# ------------------------------------------------------------- Title
-title = Target("Title")
-title.script(when_flag(), hide())
-title.script(
+# ------------------------------------------------------------- Penyu the turtle + speech bubble
+penyu = Target("Penyu")
+penyu.var("face", "idle")
+penyu.var("blink", 0)
+penyu.script(when_flag(), hide(), setv("face", "idle"))
+penyu.script(
+    when_flag(),
+    forever(changev("blink", 1),
+            if_else(and_(eq(v("face"), "idle"), gt(mod(v("blink"), 90), 84)),
+                    [costume(join("blink ", item("hat names", v("hat"))))],
+                    [costume(join(join(v("face"), " "), item("hat names", v("hat"))))])),
+    comment="Penyu's face + the hat you bought in the SHOP.")
+penyu.script(
     when_recv("Update Screen"),
+    setv("face", "idle"),
     if_else(is_screen("menu"),
-            [costume(L("logo")), goto(0, 118), show(),
-             repeat_until(not_(is_screen("menu")), sety(add(118, mul(4, mathop("sin", mul(timer(), 180))))))],
-            [if_else(or_(is_screen("difficulty"), is_screen("device")),
-                     [if_else(is_screen("device"), [costume(L("device"))], [costume(L("difficulty"))]),
-                      goto(0, 140), show()],
+            [goto(-190, -118), set_size(100), show()],
+            [if_else(is_screen("playing"),
+                     [if_else(eq(v("mode"), "tutorial"), [goto(-178, -10), set_size(200)], [goto(-214, 8), set_size(100)]),
+                      show()],
                      [hide()])]))
-title.costumes = costumes_for("Title")
-title.start = {"visible": True, "x": 0, "y": 118}
-title.sounds = []
-
-# ------------------------------------------------------------- Panel
-panel = Target("Panel")
-PANELS = [("howto", "howto", 18), ("howto2", "howto2", 18), ("controls pc", "controls_pc", 18),
-          ("controls mobile", "controls_mobile", 18), ("pedia", "pedia", 18), ("badges", "badges", 18),
-          ("credits", "credits", 35)]
-panel_logic = [hide()]
-for scr, cos, y in PANELS:
-    panel_logic = [if_else(is_screen(scr), [costume(L(cos)), goto(0, y), show()], panel_logic)]
-panel_logic = [if_else(is_screen("gameover"),
-                       [if_else(eq(v("new best?"), 1),
-                                [costume(L(join(join("gameover", v("difficulty")), "best")))],
-                                [costume(L(join("gameover", v("difficulty"))))]),
-                        goto(0, GEO["go_y"]), show()],
-                       panel_logic)]
-panel.script(when_flag(), hide())
-panel.script(when_recv("Update Screen"), *panel_logic,
-             comment="Big boards: How To Play (2 pages), Controls, Collection, Credits and Game Over.")
-panel.script(when_recv("Pause Changed"),
-             if_(is_screen("playing"),
-                 if_else(eq(v("paused"), 1), [costume(L("paused")), goto(0, 18), show()], [hide()])),
-             comment="The PAUSED board.")
-panel.costumes = costumes_for("Panel")
-panel.sounds = []
-
-# ------------------------------------------------------------- Trash-o-pedia cards
-card = Target("Card")
-for n in ["clone?", "idx", "look"]:
-    card.var(n, 0)
-card.script(when_flag(), hide(), setv("clone?", 0))
-card.script(
-    when_recv("Update Screen"),
-    if_else(eq(v("clone?"), 1),
-            [delete_clone()],
-            [if_(is_screen("pedia"),
-                 *[blk for i, (x, y) in enumerate(GEO["card_xy"], start=1)
-                   for blk in [goto(round(x), round(y))] + make_clone_with(idx=i)])]),
-    comment="The Trash-o-pedia: one card per kind of trash. A card unlocks the first time you sort it right "
-            "(B3 cards unlock when you meet them).")
-card.script(
-    when_clone(),
-    show(),
-    forever(if_else(eq(item("pedia", v("idx")), 1), [setv("look", join("card", v("idx")))], [setv("look", "locked")]),
-            if_else(touching_mouse(), [costume(join(v("look"), "_hover"))], [costume(v("look"))])))
-card.script(
+penyu.script(when_recv("Penyu Say"), setv("face", v("penyu mood")),
+             if_(not_(eq(v("mode"), "tutorial")), wait(1.6), setv("face", "idle")))
+penyu.script(
     when_clicked(),
-    if_(eq(v("clone?"), 1),
-        if_else(eq(item("pedia", v("idx")), 1),
-                [setv("card", v("idx")), broadcast("Show Card"), broadcast("Click")],
-                [*sfx("Locked")])))
-card.costumes = costumes_for("Card")
-card.sounds = []
+    if_else(and_(is_screen("playing"), eq(v("mode"), "tutorial")),
+            [setv("tut event", "next")],
+            [if_(is_screen("menu"),
+                 if_else(eq(v("tutorial done"), 0), say("menuhi", "talk"), say("menu2", "happy")))]),
+    comment="Click Penyu: on the menu he talks, in the tutorial he goes to the next step.")
+penyu.costumes = costumes_for("Penyu")
+penyu.sounds = []
 
-cardinfo = Target("Card Info")
-cardinfo.script(when_flag(), hide())
-cardinfo.script(when_recv("Show Card"), costume(L(join("info", v("card")))), goto(0, 10), show())
-cardinfo.script(when_clicked(), hide(), broadcast("Click"))
-cardinfo.script(when_recv("Update Screen"), hide())
-cardinfo.costumes = costumes_for("Card Info")
-cardinfo.sounds = []
+bubble = Target("Bubble")
+bubble.var("last", -9)
+bubble.script(when_flag(), hide())
+bubble.script(
+    when_recv("Penyu Say"),
+    if_(or_(eq(v("mode"), "tutorial"), gt(sub(timer(), v("last")), 1.2)),
+        setv("last", timer()),
+        costume(L(v("penyu says"))),
+        goto(add(of("x position", "Penyu"), mul(20, div(of("size", "Penyu"), 100))),
+             add(of("y position", "Penyu"), mul(18, div(of("size", "Penyu"), 100)))),
+        set_effect("ghost", 10), show(),
+        if_(not_(and_(is_screen("playing"), eq(v("mode"), "tutorial"))), wait(1.8), hide())),
+    comment="Penyu's speech bubble (in the tutorial it stays until the next step).")
+bubble.script(when_recv("Update Screen"), hide())
+bubble.script(when_clicked(), if_(and_(is_screen("playing"), eq(v("mode"), "tutorial")), setv("tut event", "next")))
+bubble.costumes = costumes_for("Bubble")
+bubble.sounds = []
 
-# ------------------------------------------------------------- Badge icons
-badgeicon = Target("Badge Icon")
-badgeicon.var("clone?", 0)
-badgeicon.var("idx", 0)
-badgeicon.script(when_flag(), hide(), setv("clone?", 0))
-badgeicon.script(
-    when_recv("Update Screen"),
-    if_else(eq(v("clone?"), 1),
-            [delete_clone()],
-            [if_(is_screen("badges"),
-                 *[blk for i, (x, y) in enumerate(GEO["badge_icon_xy"], start=1)
-                   for blk in [goto(round(x), round(y))] + make_clone_with(idx=i)])]))
-badgeicon.script(when_clone(),
-                 if_else(eq(item("badges", v("idx")), 1), [costume(join("badge", v("idx")))],
-                         [costume("badge_locked")]),
-                 show())
-badgeicon.costumes = costumes_for("Badge Icon")
-badgeicon.sounds = []
+# ------------------------------------------------------------- Dirt overlay, storm, birds, fish
+dirt = Target("Dirt")
+dirt.script(when_flag(), hide())
+for m in ("Update Screen", "Beach Up"):
+    dirt.script(
+        when_recv(m),
+        if_else(and_(or_(is_screen("playing"), is_screen("gameover")), lt(v("beach level"), 4)),
+                [costume(join(join("dirt", v("place")), join("_", v("beach level")))), goto(0, 0), show()],
+                [hide()]),
+        comment="Smog + litter on top of the background. It fades away as you clean (beach level 0-4)."
+        if m == "Update Screen" else None)
+dirt.costumes = costumes_for("Dirt")
+dirt.sounds = []
 
-# ------------------------------------------------------------- Digit
-digit = Target("Digit")
-for n in ["clone?", "position", "shows", "value", "index"]:
-    digit.var(n, 0)
-
-
-def digit_row(kind, positions):
-    x0, y0 = positions[0]
-    step = positions[1][0] - positions[0][0]
-    return [setv("shows", kind), setv("position", 1), goto(round(x0), round(y0)),
-            repeat(5, setv("clone?", 1), create_clone(), setv("clone?", 0),
-                   changev("position", 1), changex(step))]
-
-
-digit.script(when_flag(), hide(), setv("clone?", 0))
-digit.script(
-    when_recv("Update Screen"),
-    if_else(eq(v("clone?"), 1),
-            [delete_clone()],
-            [if_(or_(is_screen("playing"), is_screen("gameover")), digit_row(1, GEO["score_digits"])),
-             if_(is_screen("gameover"),
-                 digit_row(1, GEO["go_score_digits"]) + digit_row(2, GEO["go_best_digits"]))]),
-    comment="Pixel-font numbers. Each clone shows one digit of the score (or best score).")
-digit.script(
-    when_clone(),
-    show(),
-    forever(
-        if_else(eq(v("shows"), 1), [setv("value", v("score"))], [setv("value", v("best"))]),
-        setv("index", sub(v("position"), sub(5, length(v("value"))))),
-        if_else(lt(v("index"), 1), [costume("d0")], [costume(join("d", letter(v("index"), v("value"))))])))
-digit.costumes = costumes_for("Digit")
-digit.sounds = []
-
-# ------------------------------------------------------------- Game over extras
-beachbadge = Target("Beach Badge")
-bbx, bby = GEO["beach_badge_xy"]
-beachbadge.script(when_flag(), hide())
-beachbadge.script(when_recv("Update Screen"),
-                  if_else(is_screen("gameover"),
-                          [costume(L(join("beach", v("beach level")))), goto(bbx, round(bby)), show()], [hide()]),
-                  comment="How clean you made the beach.")
-beachbadge.costumes = costumes_for("Beach Badge")
-beachbadge.sounds = []
-
-fact = Target("Fact")
-fact.script(when_flag(), hide())
-fact.script(when_recv("Update Screen"),
-            if_else(is_screen("gameover"), [costume(L(join("fact", v("fact")))), goto(0, -140), show()], [hide()]),
-            comment="A random 'Did you know?' fact after every game.")
-fact.costumes = costumes_for("Fact")
-fact.sounds = []
-
-# ------------------------------------------------------------- Tip / Banner / Badge pop / Flash
-tip = Target("Tip")
-tip.script(when_flag(), hide())
-tip.script(
-    when_recv("Show Tip"),
-    costume(L(join("tip ", v("tip")))), goto(0, 48), set_effect("ghost", 0), show(),
-    wait(1.8), repeat(10, change_effect("ghost", 10)), hide(),
-    comment="When you make a mistake this tells you where that trash really goes.")
-tip.script(when_recv("Update Screen"), if_(not_(is_screen("playing")), hide()))
-tip.costumes = costumes_for("Tip")
-tip.sounds = []
-
-bannerspr = Target("Banner")
-bannerspr.script(when_flag(), hide())
-bannerspr.script(
-    when_recv("Banner"),
-    costume(L(v("banner"))), goto(0, -8), set_size(60), set_effect("ghost", 0), show(),
-    repeat(4, change_size(10)), wait(1.1), repeat(8, change_effect("ghost", 12.5)), hide(),
-    comment="Big messages: COMBO, TRASH STORM, BEACH CLEAN, power-ups ... ('banner' = costume name).")
-bannerspr.script(when_recv("Update Screen"), hide())
-bannerspr.costumes = costumes_for("Banner")
-bannerspr.sounds = []
-
-badgepop = Target("Badge Pop")
-badgepop.script(when_flag(), hide())
-badgepop.script(
-    when_recv("Badge Unlocked"),
-    costume(L(join("pop", v("badge")))), goto(0, 96), set_effect("ghost", 100), show(), play("Badge"),
-    repeat(5, change_effect("ghost", -20)), wait(2.2), repeat(5, change_effect("ghost", 20)), hide(),
-    comment="'BADGE UNLOCKED!' message.")
-badgepop.costumes = costumes_for("Badge Pop")
-badgepop.sounds = [sound("Badge")]
-
-flash = Target("Flash")
-flash.script(when_flag(), hide())
-flash.script(when_recv("Ouch"), goto(0, 0), set_effect("ghost", 50), show(),
-             repeat(6, change_effect("ghost", 8.4)), hide(), comment="Red flash when you lose a heart.")
-flash.costumes = costumes_for("Flash")
-flash.sounds = []
-
-# ------------------------------------------------------------- Storm overlay
 storm = Target("Storm")
 storm.script(when_flag(), hide())
+storm.script(when_recv("Volume"), set_volume(mul(v("sfx level"), 20)))
 storm.script(
     when_recv("Storm Start"),
     goto(0, 0), show(), play("Thunder"),
     repeat_until(or_(eq(v("storm"), 0), not_(is_screen("playing"))),
                  if_(running(), next_costume()), wait(0.1)),
-    hide(),
-    comment="Dark sky and rain during a Trash Storm.")
+    hide())
 storm.script(when_recv("Update Screen"), hide())
 storm.costumes = costumes_for("Storm")
 storm.sounds = [sound("Thunder")]
 
-# ------------------------------------------------------------- Birds and fish (clean beach life)
-critters = []
 
-
-def nature_allowed(min_level):
-    return or_(not_(or_(is_screen("playing"), is_screen("gameover"))),
+def nature_allowed(min_level, water=False):
+    base = or_(not_(or_(is_screen("playing"), is_screen("gameover"))),
                and_(is_screen("playing"), and_(running(), gt(v("beach level"), min_level - 1))))
+    if water:
+        return and_(base, or_(or_(eq(v("place"), 1), eq(v("place"), 2)), eq(v("place"), 5)))
+    return base
 
 
 bird = Target("Bird")
@@ -1144,10 +1396,8 @@ bird.script(
     if_else(eq(v("clone?"), 1),
             [delete_clone()],
             [forever(wait(rand(2, 5)),
-                     if_(nature_allowed(2),
-                         setv("dir", sub(mul(rand(0, 1), 2), 1)),
-                         *make_clone_with()))]),
-    comment="Birds come back when the beach is 50% clean (and always on the menus).")
+                     if_(nature_allowed(2), setv("dir", sub(mul(rand(0, 1), 2), 1)), *make_clone_with()))]),
+    comment="Birds come back when a place is 50% clean (and always on the menus).")
 bird.script(
     when_clone(),
     goto(mul(-250, v("dir")), rand(30, 110)), point(mul(90, v("dir"))), show(),
@@ -1166,10 +1416,8 @@ fish.script(
     if_else(eq(v("clone?"), 1),
             [delete_clone()],
             [forever(wait(rand(3, 7)),
-                     if_(nature_allowed(4),
-                         setv("dir", sub(mul(rand(0, 1), 2), 1)),
-                         *make_clone_with()))]),
-    comment="Fish jump out of the sea when the beach is 100% clean (and on the menus).")
+                     if_(nature_allowed(4, water=True), setv("dir", sub(mul(rand(0, 1), 2), 1)), *make_clone_with()))]),
+    comment="Fish jump when a place with water is 100% clean (and on the menus).")
 fish.script(
     when_clone(),
     goto(rand(-200, 200), -48), point(mul(90, v("dir"))), setv("vy", div(rand(55, 75), 10)), show(),
@@ -1178,6 +1426,368 @@ fish.script(
     delete_clone())
 fish.costumes = costumes_for("Fish")
 fish.sounds = []
+
+# ------------------------------------------------------------- Title
+title = Target("Title")
+title.script(when_flag(), hide())
+title.script(
+    when_recv("Update Screen"),
+    if_else(is_screen("menu"),
+            [costume(L("logo")), goto(0, 116), show(),
+             repeat_until(not_(is_screen("menu")), sety(add(116, mul(3, mathop("sin", mul(timer(), 180))))))],
+            [if_else(any_of(is_screen("difficulty"), is_screen("device"), is_screen("mode"), is_screen("twop")),
+                     [costume(L(v("screen"))), goto(0, 140), show()],
+                     [hide()])]))
+title.costumes = costumes_for("Title")
+title.start = {"visible": True, "x": 0, "y": 116}
+title.sounds = []
+
+# ------------------------------------------------------------- Panel (big boards)
+panel = Target("Panel")
+panel.var("look", "")
+PANELS = [("howto", 18), ("howto2", 18), ("howto3", 18), ("pedia", 18), ("badges", 18), ("map", 18),
+          ("settings", 18), ("shop", 18), ("credits", 35)]
+panel_logic = [hide()]
+for scr, y in PANELS:
+    panel_logic = [if_else(is_screen(scr), [costume(L(scr)), goto(0, y), show()], panel_logic)]
+for scr, cos in (("controls pc", "controls_pc"), ("controls mobile", "controls_mobile")):
+    panel_logic = [if_else(is_screen(scr), [costume(L(cos)), goto(0, 18), show()], panel_logic)]
+best_sfx = if_else(eq(v("new best?"), 1), [setv("look", join(v("look"), "best"))], [])
+panel_logic = [if_else(
+    is_screen("gameover"),
+    [if_(eq(v("result"), "over"),
+         if_else(eq(v("mode"), "coop"), [setv("look", "gameover4")], [setv("look", join("gameover", v("difficulty")))]),
+         best_sfx),
+     if_(eq(v("result"), "timeup"), setv("look", "timeup"), best_sfx),
+     if_(eq(v("result"), "clear"), setv("look", join("clear", v("level")))),
+     if_(eq(v("result"), "fail"), setv("look", join("fail", v("level")))),
+     if_(any_of(eq(v("result"), "p1win"), eq(v("result"), "p2win"), eq(v("result"), "draw")), setv("look", v("result"))),
+     costume(L(v("look"))), goto(0, GEO["go_y"]), show()],
+    panel_logic)]
+panel.script(when_flag(), hide())
+panel.script(when_recv("Update Screen"), *panel_logic,
+             comment="Big boards: How To Play (3 pages), Controls, Collection, Story map, Settings, Shop, "
+                     "Credits and all the result screens.")
+panel.script(when_recv("Pause Changed"),
+             if_(and_(is_screen("playing"), eq(v("quiz on"), 0)),
+                 if_else(eq(v("paused"), 1), [costume(L("paused")), goto(0, 18), show()], [hide()])))
+panel.costumes = costumes_for("Panel")
+panel.sounds = []
+
+# ------------------------------------------------------------- Story map nodes
+mapnode = Target("Map Node")
+for n in ["clone?", "lv", "state"]:
+    mapnode.var(n, 0)
+mapnode.script(when_flag(), hide(), setv("clone?", 0))
+mapnode.script(
+    when_recv("Update Screen"),
+    if_else(eq(v("clone?"), 1), [delete_clone()],
+            [if_(is_screen("map"),
+                 *[blk for i, (x, y) in enumerate(GEO["map_nodes"], start=1)
+                   for blk in [goto(x, y)] + make_clone_with(lv=i)])]),
+    comment="STORY map: a level is open when the one before it has at least 1 star.")
+mapnode.script(
+    when_clone(),
+    if_else(and_(gt(v("lv"), 1), eq(item("stars", sub(v("lv"), 1)), 0)),
+            [setv("state", "locked")], [setv("state", item("stars", v("lv")))]),
+    costume(L(join(join("node", v("lv")), join("_", v("state"))))), show(),
+    forever(if_else(and_(touching_mouse(), not_(eq(v("state"), "locked"))),
+                    [set_effect("brightness", 20)], [set_effect("brightness", 0)])))
+mapnode.script(
+    when_clicked(),
+    if_(eq(v("clone?"), 1),
+        if_else(eq(v("state"), "locked"), sfx("Locked"),
+                [broadcast("Click"), setv("level", v("lv")), setv("mode", "story"), broadcast("Start Game")])))
+mapnode.costumes = costumes_for("Map Node")
+mapnode.sounds = []
+
+# ------------------------------------------------------------- Trash-o-pedia cards + info
+card = Target("Card")
+for n in ["clone?", "idx", "look"]:
+    card.var(n, 0)
+card.script(when_flag(), hide(), setv("clone?", 0))
+card.script(
+    when_recv("Update Screen"),
+    if_else(eq(v("clone?"), 1), [delete_clone()],
+            [if_(is_screen("pedia"),
+                 *[blk for i, (x, y) in enumerate(GEO["card_xy"], start=1)
+                   for blk in [goto(round(x), round(y))] + make_clone_with(idx=i)])]),
+    comment="The Trash-o-pedia: a card unlocks the first time you sort that trash right "
+            "(B3 cards unlock when you meet them).")
+card.script(
+    when_clone(), show(),
+    forever(if_else(eq(item("pedia", v("idx")), 1), [setv("look", join("card", v("idx")))], [setv("look", "locked")]),
+            if_else(touching_mouse(), [costume(join(v("look"), "_hover"))], [costume(v("look"))])))
+card.script(
+    when_clicked(),
+    if_(eq(v("clone?"), 1),
+        if_else(eq(item("pedia", v("idx")), 1), [setv("card", v("idx")), broadcast("Show Card"), broadcast("Click")],
+                [*sfx("Locked")])))
+card.costumes = costumes_for("Card")
+card.sounds = []
+
+cardinfo = Target("Card Info")
+cardinfo.script(when_flag(), hide())
+cardinfo.script(when_recv("Show Card"), costume(L(join("info", v("card")))), goto(0, 10), show())
+cardinfo.script(when_clicked(), hide(), broadcast("Click"))
+cardinfo.script(when_recv("Update Screen"), hide())
+cardinfo.costumes = costumes_for("Card Info")
+cardinfo.sounds = []
+
+badgeicon = Target("Badge Icon")
+badgeicon.var("clone?", 0)
+badgeicon.var("idx", 0)
+badgeicon.script(when_flag(), hide(), setv("clone?", 0))
+badgeicon.script(
+    when_recv("Update Screen"),
+    if_else(eq(v("clone?"), 1), [delete_clone()],
+            [if_(is_screen("badges"),
+                 *[blk for i, (x, y) in enumerate(GEO["badge_icon_xy"], start=1)
+                   for blk in [goto(round(x), round(y))] + make_clone_with(idx=i)])]))
+badgeicon.script(when_clone(),
+                 if_else(eq(item("badges", v("idx")), 1), [costume(join("badge", v("idx")))], [costume("badge_locked")]),
+                 show())
+badgeicon.costumes = costumes_for("Badge Icon")
+badgeicon.sounds = []
+
+# ------------------------------------------------------------- Shop
+shop = Target("Shop Item")
+for n in ["clone?", "cat", "idx", "name", "price", "owned", "state"]:
+    shop.var(n, 0)
+shop.script(when_flag(), hide(), setv("clone?", 0))
+shop_clones = []
+for cat, spots in GEO["shop"].items():
+    for i, (x, y) in enumerate(spots, start=1):
+        shop_clones += [goto(x, y)] + make_clone_with(cat=cat, idx=i)
+shop.script(
+    when_recv("Update Screen"),
+    if_else(eq(v("clone?"), 1), [delete_clone()], [if_(is_screen("shop"), *shop_clones)]),
+    comment="SHOP: bin skins, hats for Penyu and sparkle colours. Coins come from playing (1 per 10 points).")
+
+
+def per_cat(fn):
+    return [if_(eq(v("cat"), c), *fn(c)) for c in ("skin", "hat", "spark")]
+
+
+shop.script(
+    when_clone(), show(),
+    forever(*per_cat(lambda c: [setv("name", item(f"{c} names", v("idx"))), setv("price", item(f"{c} price", v("idx"))),
+                                setv("owned", item(f"{c} owned", v("idx"))),
+                                if_else(eq(v(c), v("idx")), [setv("state", "using")],
+                                        [if_else(eq(v("owned"), 1), [setv("state", "owned")], [setv("state", "buy")])])]),
+            costume(L(join(join(join(v("cat"), "_"), v("name")), join("_", v("state"))))),
+            if_else(touching_mouse(), [set_effect("brightness", 15)], [set_effect("brightness", 0)])))
+shop.script(
+    when_clicked(),
+    if_(eq(v("clone?"), 1),
+        if_else(eq(v("owned"), 1),
+                [*per_cat(lambda c: [setv(c, v("idx"))]), broadcast("Click")],
+                [if_else(not_(lt(v("coins"), v("price"))),
+                         [changev("coins", sub(0, v("price"))),
+                          *per_cat(lambda c: [replace_item(f"{c} owned", v("idx"), 1), setv(c, v("idx"))]),
+                          setv("banner", "bought"), broadcast("Banner"), *sfx("Power Up")],
+                         [setv("banner", "nocoins"), broadcast("Banner"), *sfx("Locked")])])))
+shop.costumes = costumes_for("Shop Item")
+shop.sounds = []
+
+volbar = Target("Vol Bar")
+volbar.var("clone?", 0)
+volbar.var("which", "")
+volbar.script(when_flag(), hide(), setv("clone?", 0))
+volbar.script(
+    when_recv("Update Screen"),
+    if_else(eq(v("clone?"), 1), [delete_clone()],
+            [if_(is_screen("settings"), goto(110, 60), *make_clone_with(which="music"),
+                 goto(110, 10), *make_clone_with(which="sfx"))]))
+volbar.script(when_clone(), show(),
+              forever(if_else(eq(v("which"), "music"), [costume(join("vol", v("music level")))],
+                              [costume(join("vol", v("sfx level")))])))
+volbar.costumes = costumes_for("Vol Bar")
+volbar.sounds = []
+
+# ------------------------------------------------------------- Coins, impact counter, stars
+coin = Target("Coin")
+cgx, cgy = GEO["coin_gain_xy"]
+coin.script(when_flag(), hide())
+coin.script(
+    when_recv("Update Screen"),
+    if_else(or_(is_screen("menu"), is_screen("shop")), [costume("coin"), goto(146, 162), show()],
+            [if_else(is_screen("gameover"), [costume("coingain"), goto(cgx, round(cgy)), show()], [hide()])]))
+coin.costumes = costumes_for("Coin")
+coin.sounds = []
+
+impact = Target("Impact")
+impact.script(when_flag(), hide())
+impact.script(when_recv("Update Screen"),
+              if_else(is_screen("menu"), [costume(L("label")), goto(8, -110), show()], [hide()]),
+              comment="'Trash sorted' counter on the menu (all the trash you ever sorted).")
+impact.costumes = costumes_for("Impact")
+impact.sounds = []
+
+stars = Target("Stars")
+sx_, sy_ = GEO["go_stars_xy"]
+stars.script(when_flag(), hide())
+stars.script(when_recv("Update Screen"),
+             if_else(and_(is_screen("gameover"), eq(v("result"), "clear")),
+                     [costume(join("stars", v("stars earned"))), goto(round(sx_), round(sy_)), show()], [hide()]))
+stars.costumes = costumes_for("Stars")
+stars.sounds = []
+
+# ------------------------------------------------------------- Digit
+digit = Target("Digit")
+for n in ["clone?", "position", "shows", "value", "index", "ndig"]:
+    digit.var(n, 0)
+
+
+def digit_row(kind, positions):
+    x0, y0 = positions[0]
+    step = positions[1][0] - positions[0][0]
+    n = len(positions)
+    return [setv("shows", kind), setv("ndig", n), setv("position", 1), goto(round(x0), round(y0)),
+            repeat(n, setv("clone?", 1), create_clone(), setv("clone?", 0), changev("position", 1), changex(step))]
+
+
+menu_impact = [(24 + 16 * i, -110) for i in range(5)]
+menu_coins = [(164 + 16 * i, 162) for i in range(5)]
+hud_rows = [digit_row(1, GEO["score_digits"]),
+            if_(eq(v("mode"), "versus"), *digit_row(7, GEO["score2_digits"])),
+            if_(eq(v("has timer"), 1),
+                if_else(eq(v("mode"), "versus"), digit_row(6, GEO["time_digits_2p"]), digit_row(6, GEO["time_digits"])))]
+digit.script(when_flag(), hide(), setv("clone?", 0))
+digit.script(when_recv("Update Screen"), if_else(eq(v("clone?"), 1), [delete_clone()], [call("make digits")]))
+digit.script(
+    define("make digits"),
+    *[blk for blk in [
+            if_(is_screen("menu"), *digit_row(3, menu_impact), *digit_row(4, menu_coins)),
+             if_(is_screen("shop"), *digit_row(4, menu_coins)),
+             if_(or_(is_screen("playing"), is_screen("gameover")), *[b for r in hud_rows for b in (r if isinstance(r, list) else [r])]),
+             if_(is_screen("gameover"),
+                 *digit_row(1, GEO["go_score_digits"]),
+                 if_(or_(eq(v("result"), "over"), eq(v("result"), "timeup")), *digit_row(2, GEO["go_best_digits"])),
+                 if_(any_of(eq(v("result"), "p1win"), eq(v("result"), "p2win"), eq(v("result"), "draw")),
+                     *digit_row(7, GEO["go_best_digits"])),
+                 if_(and_(eq(v("result"), "fail"), lt(v("level"), 5)), *digit_row(8, GEO["go_best_digits"])),
+                 *digit_row(5, GEO["coin_gain_digits"]))]],
+    comment="(Runs without screen refresh, so every digit appears at once.) Pixel-font numbers. Each clone shows one digit of: 1 score, 2 best, 3 trash sorted, 4 coins, "
+            "5 coins earned, 6 time left, 7 player 2 score, 8 story goal.")
+digit.script(
+    when_clone(),
+    show(),
+    forever(
+        if_(eq(v("shows"), 1), setv("value", v("score"))),
+        if_(eq(v("shows"), 2), setv("value", v("best"))),
+        if_(eq(v("shows"), 3), setv("value", v("total sorted"))),
+        if_(eq(v("shows"), 4), setv("value", v("coins"))),
+        if_(eq(v("shows"), 5), setv("value", v("coins earned"))),
+        if_(eq(v("shows"), 6), setv("value", mathop("ceiling", v("time left")))),
+        if_(eq(v("shows"), 7), setv("value", v("score 2"))),
+        if_(eq(v("shows"), 8), setv("value", v("goal"))),
+        setv("index", sub(v("position"), sub(v("ndig"), length(v("value"))))),
+        if_else(or_(eq(v("shows"), 4), eq(v("shows"), 5)),
+                [if_else(lt(v("index"), 1), [costume("g0")], [costume(join("g", letter(v("index"), v("value"))))])],
+                [if_else(lt(v("index"), 1), [costume("d0")], [costume(join("d", letter(v("index"), v("value"))))])])))
+digit.costumes = costumes_for("Digit")
+digit.sounds = []
+
+# ------------------------------------------------------------- Game over extras
+beachbadge = Target("Beach Badge")
+bbx, bby = GEO["beach_badge_xy"]
+beachbadge.script(when_flag(), hide())
+beachbadge.script(when_recv("Update Screen"),
+                  if_else(and_(is_screen("gameover"), not_(eq(v("mode"), "versus"))),
+                          [costume(L(join("beach", v("beach level")))), goto(bbx, round(bby)), show()], [hide()]))
+beachbadge.costumes = costumes_for("Beach Badge")
+beachbadge.sounds = []
+
+fact = Target("Fact")
+fact.script(when_flag(), hide())
+fact.script(when_recv("Update Screen"),
+            if_else(is_screen("gameover"), [costume(L(join("fact", v("fact")))), goto(0, -140), show()], [hide()]),
+            comment="A random 'Did you know?' fact after every game.")
+fact.costumes = costumes_for("Fact")
+fact.sounds = []
+
+# ------------------------------------------------------------- Tip / Banner / Badge pop / Flash
+tip = Target("Tip")
+tip.script(when_flag(), hide())
+tip.script(
+    when_recv("Show Tip"),
+    costume(L(join("tip ", v("tip")))), goto(0, 36), set_effect("ghost", 0), show(),
+    wait(1.8), repeat(10, change_effect("ghost", 10)), hide(),
+    comment="When you make a mistake this tells you where that trash really goes.")
+tip.script(when_recv("Update Screen"), if_(not_(is_screen("playing")), hide()))
+tip.costumes = costumes_for("Tip")
+tip.sounds = []
+
+bannerspr = Target("Banner")
+bannerspr.script(when_flag(), hide())
+bannerspr.script(
+    when_recv("Banner"),
+    costume(L(v("banner"))), goto(0, -20), set_size(60), set_effect("ghost", 0), show(),
+    repeat(4, change_size(10)), wait(1.1), repeat(8, change_effect("ghost", 12.5)), hide(),
+    comment="Big messages ('banner' = costume name).")
+bannerspr.script(when_recv("Update Screen"), hide())
+bannerspr.costumes = costumes_for("Banner")
+bannerspr.sounds = []
+
+badgepop = Target("Badge Pop")
+badgepop.script(when_flag(), hide())
+badgepop.script(when_recv("Volume"), set_volume(mul(v("sfx level"), 20)))
+badgepop.script(
+    when_recv("Badge Unlocked"),
+    costume(L(join("pop", v("badge")))), if_else(is_screen("playing"), [goto(0, 88)], [goto(0, 150)]),
+    set_effect("ghost", 100), show(), play("Badge"),
+    repeat(5, change_effect("ghost", -20)), wait(2.2), repeat(5, change_effect("ghost", 20)), hide())
+badgepop.costumes = costumes_for("Badge Pop")
+badgepop.sounds = [sound("Badge")]
+
+flash = Target("Flash")
+flash.script(when_flag(), hide())
+flash.script(when_recv("Ouch"), goto(0, 0), set_effect("ghost", 50), show(),
+             repeat(6, change_effect("ghost", 8.4)), hide())
+flash.costumes = costumes_for("Flash")
+flash.sounds = []
+
+# ------------------------------------------------------------- Quiz
+quiz = Target("Quiz")
+qx, qy = GEO["quiz_xy"]
+quiz.script(when_flag(), hide())
+quiz.script(when_recv("Quiz Show"), costume(L(join("q", v("quiz n")))), goto(qx, qy), show(),
+            comment="QUICK QUIZ after a storm: click an answer or press 1 / 2 / 3.")
+quiz.script(when_recv("Quiz End"), hide())
+quiz.script(when_recv("Update Screen"), hide())
+quiz.costumes = costumes_for("Quiz")
+quiz.sounds = []
+
+answer = Target("Answer")
+answer.var("clone?", 0)
+answer.var("idx", 0)
+answer.script(when_flag(), hide(), setv("clone?", 0))
+answer.script(
+    when_recv("Quiz Show"),
+    if_(eq(v("clone?"), 0),
+        *[blk for i, y in enumerate(GEO["answer_y"], start=1) for blk in [goto(0, y)] + make_clone_with(idx=i)]))
+answer.script(
+    when_clone(), clear_effects(), show(),
+    forever(if_else(and_(touching_mouse(), eq(v("quiz pick"), 0)),
+                    [costume(L(join(join(join(join("q", v("quiz n")), "a"), v("idx")), "_hover")))],
+                    [costume(L(join(join(join("q", v("quiz n")), "a"), v("idx"))))])))
+answer.script(when_clicked(),
+              if_(and_(eq(v("clone?"), 1), eq(v("quiz pick"), 0)), setv("quiz pick", v("idx")), broadcast("Quiz Answer")))
+for k in ("1", "2", "3"):
+    answer.script(when_key(k),
+                  if_(and_(and_(eq(v("clone?"), 0), eq(v("quiz on"), 1)), eq(v("quiz pick"), 0)),
+                      setv("quiz pick", int(k)), broadcast("Quiz Answer")))
+answer.script(
+    when_recv("Quiz Reveal"),
+    if_(eq(v("clone?"), 1),
+        if_else(eq(v("idx"), item("quiz answers", v("quiz n"))), [set_effect("color", -55)],
+                [if_else(eq(v("idx"), v("quiz pick")), [set_effect("color", 80)], [set_effect("ghost", 60)])])),
+    comment="Green = the right answer, red = your wrong pick.")
+answer.script(when_recv("Quiz End"), if_(eq(v("clone?"), 1), delete_clone()))
+answer.script(when_recv("Update Screen"), if_(eq(v("clone?"), 1), delete_clone()))
+answer.costumes = costumes_for("Answer")
+answer.sounds = []
 
 # ------------------------------------------------------------- Button
 button = Target("Button")
@@ -1199,37 +1809,58 @@ def tab_look(bid, screen):
                if_else(is_screen(screen), [setv("look", bid + "_on")], [setv("look", bid + "_off")]))
 
 
+def start(mode):
+    return [setv("mode", mode), broadcast("Start Game")]
+
+
 button.script(when_flag(), hide(), setv("clone?", 0), setv("button id", ""))
 button.script(
     when_recv("Update Screen"),
     if_else(eq(v("clone?"), 1),
             [delete_clone()],
-            [if_(is_screen("menu"), make_btn("play", 0, 34), make_btn("howto", 0, -10),
-                 make_btn("collection", 0, -54), make_btn("controls", 0, -98), make_btn("credits", 0, -142)),
+            [if_(is_screen("menu"), make_btn("play", 0, 52), make_btn("howto", -80, 8), make_btn("collection", 80, 8),
+                 make_btn("shop", -80, -32), make_btn("controls", 80, -32), make_btn("settings", -80, -72),
+                 make_btn("credits", 80, -72)),
              if_(is_screen("device"), make_btn("pc", 0, 62), make_btn("mobile", 0, -8), make_btn("back", 0, -125)),
+             if_(is_screen("mode"), make_btn("mode_tutorial", -105, 80), make_btn("mode_story", 105, 80),
+                 make_btn("mode_endless", -105, 22), make_btn("mode_time", 105, 22), make_btn("mode_zen", -105, -36),
+                 make_btn("mode_twop", 105, -36), make_btn("back", 0, -125)),
+             if_(is_screen("twop"), make_btn("coop", 0, 62), make_btn("versus", 0, -8), make_btn("back", 0, -125)),
              if_(is_screen("difficulty"), make_btn("easy", 0, 72), make_btn("medium", 0, 10),
                  make_btn("hard", 0, -52), make_btn("back", 0, -125)),
+             if_(is_screen("map"), make_btn("back", 0, -156)),
              if_(is_screen("howto"), make_btn("back", -70, -156), make_btn("page2", 110, -156)),
-             if_(is_screen("howto2"), make_btn("back", -70, -156), make_btn("page1", 110, -156)),
+             if_(is_screen("howto2"), make_btn("back", -70, -156), make_btn("page3", 110, -156)),
+             if_(is_screen("howto3"), make_btn("back", -70, -156), make_btn("page1", 110, -156)),
              if_(is_screen("credits"), make_btn("back", 0, -118)),
              if_(or_(is_screen("controls pc"), is_screen("controls mobile")),
                  make_btn("tab_pc", -80, 110), make_btn("tab_mobile", 80, 110),
-                 make_btn("reset", 0, -110), make_btn("back", 0, -156)),
+                 make_btn("reset", 0, -112), make_btn("back", 0, -156)),
              if_(is_screen("controls mobile"),
                  make_btn("opt1", 100, 66), make_btn("opt2", 100, 32), make_btn("opt3", 100, -2),
                  make_btn("opt4", 100, -36)),
              if_(or_(is_screen("pedia"), is_screen("badges")),
                  make_btn("tab_pedia", -95, 110), make_btn("tab_badges", 95, 110), make_btn("back", 0, -156)),
-             if_(is_screen("gameover"), make_btn("retry", -105, -84), make_btn("menu", 105, -84))]),
+             if_(is_screen("settings"), make_btn("mus_minus", 40, 60), make_btn("mus_plus", 180, 60),
+                 make_btn("sfx_minus", 40, 10), make_btn("sfx_plus", 180, 10), make_btn("langbtn", 110, -40),
+                 make_btn("back", 0, -156)),
+             if_(is_screen("shop"), make_btn("back", 0, -156)),
+             if_(is_screen("gameover"),
+                 if_(any_of(eq(v("result"), "over"), eq(v("result"), "timeup"), eq(v("result"), "p1win"),
+                            eq(v("result"), "p2win"), eq(v("result"), "draw")),
+                     make_btn("retry", -105, -84), make_btn("menu", 105, -84)),
+                 if_(eq(v("result"), "clear"),
+                     if_else(lt(v("level"), 5), make_btn("next", -105, -84), make_btn("menu", -105, -84)),
+                     make_btn("map", 105, -84)),
+                 if_(eq(v("result"), "fail"), make_btn("retry", -105, -84), make_btn("map", 105, -84)))]),
     comment="Every button is a clone of this sprite. 'button id' tells each clone which button it is.")
 button.script(
     when_recv("Pause Changed"),
     if_else(eq(v("clone?"), 1),
-            [if_(or_(or_(eq(v("button id"), "resume"), eq(v("button id"), "restart")), eq(v("button id"), "quit")),
+            [if_(any_of(eq(v("button id"), "resume"), eq(v("button id"), "restart"), eq(v("button id"), "quit")),
                  delete_clone())],
-            [if_(and_(is_screen("playing"), eq(v("paused"), 1)),
-                 make_btn("resume", 0, 40), make_btn("restart", 0, -6), make_btn("quit", 0, -52))]),
-    comment="Buttons on the PAUSED board.")
+            [if_(and_(and_(is_screen("playing"), eq(v("paused"), 1)), eq(v("quiz on"), 0)),
+                 make_btn("resume", 0, 40), make_btn("restart", 0, -6), make_btn("quit", 0, -52))]))
 button.script(
     when_clone(),
     show(),
@@ -1240,36 +1871,62 @@ button.script(
             if_(eq(v("button id"), "opt2"), setv("look", join("opt2_", v("pad size")))),
             if_(eq(v("button id"), "opt3"), setv("look", join("opt3_", v("pad spot")))),
             if_(eq(v("button id"), "opt4"), setv("look", join("opt4_", v("swap spot")))),
-            if_else(touching_mouse(),
-                    [costume(L(join(v("look"), "_hover")))],
-                    [costume(L(v("look")))])),
-    comment="Tabs light up on their own screen; the MOBILE option buttons show the current choice; "
-            "everything uses the chosen language.")
+            if_(or_(eq(v("button id"), "mus_minus"), eq(v("button id"), "sfx_minus")), setv("look", "vol_minus")),
+            if_(or_(eq(v("button id"), "mus_plus"), eq(v("button id"), "sfx_plus")), setv("look", "vol_plus")),
+            if_(and_(eq(v("button id"), "mode_twop"), eq(v("mobile"), 1)), setv("look", "mode_twop_locked")),
+            if_else(touching_mouse(), [costume(L(join(v("look"), "_hover")))], [costume(L(v("look")))])))
+
+
+def clamp_change(var, d, lo, hi):
+    return [changev(var, d), if_(lt(v(var), lo), setv(var, lo)), if_(gt(v(var), hi), setv(var, hi)), broadcast("Volume")]
+
+
 button.script(
     when_clicked(),
     broadcast("Click"),
     on_btn("play", *go_screen("device")),
-    on_btn("pc", setv("mobile", 0), *go_screen("difficulty")),
-    on_btn("mobile", setv("mobile", 1), *go_screen("difficulty")),
+    on_btn("pc", setv("mobile", 0), *go_screen("mode")),
+    on_btn("mobile", setv("mobile", 1), *go_screen("mode")),
+    on_btn("mode_tutorial", *start("tutorial")),
+    on_btn("mode_story", *go_screen("map")),
+    on_btn("mode_endless", *go_screen("difficulty")),
+    on_btn("mode_time", *start("time")),
+    on_btn("mode_zen", *start("zen")),
+    on_btn("mode_twop", if_else(eq(v("mobile"), 1), [setv("banner", "pconly"), broadcast("Banner")], go_screen("twop"))),
+    on_btn("coop", *start("coop")),
+    on_btn("versus", *start("versus")),
+    on_btn("easy", setv("difficulty", 1), *start("endless")),
+    on_btn("medium", setv("difficulty", 2), *start("endless")),
+    on_btn("hard", setv("difficulty", 3), *start("endless")),
+    on_btn("back", if_else(or_(is_screen("difficulty"), is_screen("twop")), go_screen("mode"),
+                           [if_else(is_screen("mode"), go_screen("device"),
+                                    [if_else(is_screen("map"), go_screen("mode"), go_screen("menu"))])])),
     on_btn("howto", *go_screen("howto")),
     on_btn("page2", *go_screen("howto2")),
+    on_btn("page3", *go_screen("howto3")),
     on_btn("page1", *go_screen("howto")),
     on_btn("collection", *go_screen("pedia")),
     on_btn("tab_pedia", *go_screen("pedia")),
     on_btn("tab_badges", *go_screen("badges")),
+    on_btn("shop", *go_screen("shop")),
+    on_btn("settings", *go_screen("settings")),
     on_btn("credits", *go_screen("credits")),
-    on_btn("back", if_else(is_screen("difficulty"), go_screen("device"), go_screen("menu"))),
-    on_btn("menu", *go_screen("menu")),
-    on_btn("easy", setv("difficulty", 1), broadcast("Start Game")),
-    on_btn("medium", setv("difficulty", 2), broadcast("Start Game")),
-    on_btn("hard", setv("difficulty", 3), broadcast("Start Game")),
-    on_btn("retry", broadcast("Start Game")),
-    on_btn("resume", setv("paused", 0), broadcast("Pause Changed")),
-    on_btn("restart", setv("paused", 0), broadcast("Pause Changed"), broadcast("Start Game")),
-    on_btn("quit", setv("paused", 0), broadcast("Pause Changed"), *go_screen("menu")),
     on_btn("controls", *go_screen("controls pc")),
     on_btn("tab_pc", *go_screen("controls pc")),
     on_btn("tab_mobile", *go_screen("controls mobile")),
+    on_btn("menu", *go_screen("menu")),
+    on_btn("map", *go_screen("map")),
+    on_btn("retry", broadcast("Start Game")),
+    on_btn("next", changev("level", 1), broadcast("Start Game")),
+    on_btn("resume", setv("paused", 0), broadcast("Pause Changed")),
+    on_btn("restart", setv("paused", 0), broadcast("Pause Changed"), broadcast("Start Game")),
+    on_btn("quit", setv("paused", 0), broadcast("Pause Changed"), setv("result", "quit")),
+    on_btn("mus_minus", *clamp_change("music level", -1, 0, 5)),
+    on_btn("mus_plus", *clamp_change("music level", 1, 0, 5)),
+    on_btn("sfx_minus", *clamp_change("sfx level", -1, 0, 5)),
+    on_btn("sfx_plus", *clamp_change("sfx level", 1, 0, 5)),
+    on_btn("langbtn", if_else(eq(v("lang"), "en"), [setv("lang", "id"), setv("lang sfx", "@id")],
+                              [setv("lang", "en"), setv("lang sfx", "")]), broadcast("Update Screen")),
     on_btn("opt1", setv("move style", add(mod(v("move style"), 3), 1))),
     on_btn("opt2", setv("pad size", add(mod(v("pad size"), 3), 1))),
     on_btn("opt3", setv("pad spot", add(mod(v("pad spot"), 3), 1))),
@@ -1287,8 +1944,7 @@ music = Target("Music")
 music.script(when_flag(), goto(210, -155), hide(),
              forever(if_else(eq(v("music"), 1), [costume("on")], [costume("off")])))
 music.script(when_recv("Update Screen"), if_else(is_screen("playing"), [hide()], [show()]))
-music.script(when_clicked(), setv("music", sub(1, v("music"))), broadcast("Click"),
-             comment="Turns the music on / off.")
+music.script(when_clicked(), setv("music", sub(1, v("music"))), broadcast("Click"))
 music.costumes = costumes_for("Music")
 music.sounds = []
 
@@ -1322,7 +1978,7 @@ touch.script(
     if_else(eq(v("clone?"), 1),
             [delete_clone()],
             [setv("pad left", 0), setv("pad right", 0), setv("pad swap", 0), setv("drag dir", 0),
-             if_(and_(is_screen("playing"), eq(v("mobile"), 1)),
+             if_(and_(and_(is_screen("playing"), eq(v("mobile"), 1)), not_(two_players())),
                  setv("spot index", add(mul(sub(v("pad spot"), 1), 3), v("pad size"))),
                  if_(not_(eq(v("move style"), 3)),
                      make_pad("left", "pad lx", "pad y"), make_pad("right", "pad rx", "pad y")),
@@ -1335,9 +1991,7 @@ touch.script(
                                   if_(gt(mouse_x(), add(bin_x, 8)), setv("drag dir", 1)),
                                   if_(lt(mouse_x(), sub(bin_x, 8)), setv("drag dir", -1)))),
                  setv("drag dir", 0))]),
-    comment="MOBILE only. Makes the touch buttons (as clones) where CONTROLS says: 'pad spot' and "
-            "'pad size' pick a position from the pad lists. 'move style' 1 = arrows + drag, 2 = arrows, "
-            "3 = drag. Drag: keep your finger on the sky/grass and the bin slides to it.")
+    comment="MOBILE only. Touch buttons where CONTROLS says; drag = keep your finger on the sky/grass.")
 touch.script(
     when_clone(),
     show(),
@@ -1357,26 +2011,25 @@ touch.sounds = []
 keybox = Target("Key Box")
 for n in ["clone?", "slot", "kind", "look", "found", "i", "j", "old", "wait time"]:
     keybox.var(n, 0)
-
 keybox.script(when_flag(), hide(), setv("clone?", 0), setv("waiting for key", 0))
+keybox.script(when_recv("Update Screen"),
+              if_else(eq(v("clone?"), 1), [delete_clone()], [setv("waiting for key", 0), call("make boxes")]))
 keybox.script(
-    when_recv("Update Screen"),
-    if_else(eq(v("clone?"), 1),
-            [delete_clone()],
-            [setv("waiting for key", 0),
+    define("make boxes"),
+    *[blk for blk in [
              if_(is_screen("controls pc"),
                  setv("slot", 1),
-                 repeat(12,
+                 repeat(14,
                         setv("kind", "box"),
                         goto(add(40, mul(100, mod(sub(v("slot"), 1), 2))),
-                             sub(66, mul(26, mathop("floor", div(sub(v("slot"), 1), 2))))),
+                             sub(70, mul(24, floor_(div(sub(v("slot"), 1), 2))))),
                         setv("clone?", 1), create_clone(), setv("clone?", 0),
                         changev("slot", 1))),
-             if_(and_(or_(is_screen("playing"), is_screen("gameover")), eq(v("mobile"), 0)),
+             if_(and_(and_(or_(is_screen("playing"), is_screen("gameover")), eq(v("mobile"), 0)), not_(two_players())),
                  *[blk for slot, (x, y) in GEO["hud_keys"].items()
-                   for blk in [setv("slot", int(slot)), goto(round(x), round(y))] + make_clone_with(kind="hud")])]),
+                   for blk in [setv("slot", int(slot)), goto(round(x), round(y))] + make_clone_with(kind="hud")])]],
     comment="CONTROLS screen: one clickable box per key slot (2 per action). In a PC game it also shows "
-            "the current keys in the top bar.")
+            "your keys in the top bar.")
 keybox.script(
     when_clone(),
     show(),
@@ -1392,8 +2045,7 @@ keybox.script(
         broadcast("Click"),
         if_else(eq(v("waiting for key"), v("slot")),
                 [setv("waiting for key", 0)],
-                [setv("waiting for key", v("slot")), broadcast("Capture Key")])),
-    comment="Click a box: it says PRESS KEY. Click it again to cancel.")
+                [setv("waiting for key", v("slot")), broadcast("Capture Key")])))
 keybox.script(
     when_recv("Capture Key"),
     if_(eq(v("clone?"), 0),
@@ -1404,8 +2056,7 @@ keybox.script(
         if_(and_(gt(v("waiting for key"), 0), key("any")),
             call("save the pressed key"),
             wait_until(not_(key("any")))),
-        setv("waiting for key", 0)),
-    comment="Waits (up to 8 seconds) for you to press a key, then saves it.")
+        setv("waiting for key", 0)))
 keybox.script(
     define("save the pressed key"),
     setv("found", ""),
@@ -1429,10 +2080,10 @@ keybox.sounds = []
 # =====================================================================
 #  Assemble project.json
 # =====================================================================
-# bottom layer first
-SPRITES = [storm, bird, fish, trash, sparkle, binspr, aura, touch, hud, hearts, minis[0], minis[1], combo, status,
-           pausebtn, title, panel, card, badgeicon, keybox, digit, beachbadge, fact, tip, bannerspr, badgepop, flash,
-           cardinfo, button, music, lang, sfxspr]
+SPRITES = [dirt, storm, bird, fish, bubble, penyu, trash, sparkle, boss, binspr, bin2, ptag, aura, touch, hud,
+           hudlabel, hearts, minis[0], minis[1], minis[2], combo, status, cleanbar, bossbar, pausebtn, title, panel,
+           mapnode, card, badgeicon, shop, volbar, coin, impact, stars, keybox, digit, beachbadge, fact, tip,
+           bannerspr, badgepop, flash, quiz, answer, cardinfo, button, music, lang, sfxspr]
 
 
 def target_json(t, layer):
@@ -1452,8 +2103,7 @@ def target_json(t, layer):
         "layerOrder": layer,
     }
     if t.is_stage:
-        d.update({"tempo": 60, "videoTransparency": 50, "videoState": "on", "textToSpeechLanguage": None,
-                  "currentCostume": 4})
+        d.update({"tempo": 60, "videoTransparency": 50, "videoState": "on", "textToSpeechLanguage": None})
     else:
         d.update({"visible": False, "x": 0, "y": 0, "size": 100, "direction": 90, "draggable": False,
                   "rotationStyle": "don't rotate"})
