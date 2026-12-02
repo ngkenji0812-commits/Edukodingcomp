@@ -145,7 +145,7 @@ In real life some items can go in more than one "R", so these groups are just th
 
 ## Credits
 
-Made by **Rocky**, **7.6**, **SMP Negeri 1**.
+Made by **Hizkia Kenji Ng**, **7K**, **SMP Negeri 3**.
 
 ## Rebuilding the .sb3 (optional)
 

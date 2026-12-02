@@ -1831,9 +1831,11 @@ def make_credits():
     paste_c(img, text(T("MADE BY", "DIBUAT OLEH"), 2, HINT, None), W / 2, 104)
     rocky = [rgba(c) for c in [(255, 250, 200), (255, 235, 150), (255, 220, 110), (255, 205, 80),
                                (250, 185, 60), (240, 165, 45), (220, 140, 35), (200, 120, 30)]]
-    paste_c(img, text("Rocky", 8, grad=rocky, outline=K, shadow=SHADOW), W / 2, 128)
-    paste_c(img, text("7.6", 4, WHITE, K), W / 2, 216)
-    paste_c(img, text("SMP Negeri 1", 4, WHITE, K), W / 2, 262)
+    name = text("Hizkia Kenji Ng", 5, grad=rocky, outline=K, shadow=SHADOW)
+    assert name.width <= W - 40, name.width
+    paste_c(img, name, W / 2, 146)
+    paste_c(img, text("7K", 4, WHITE, K), W / 2, 216)
+    paste_c(img, text("SMP Negeri 3", 4, WHITE, K), W / 2, 262)
     for x, key in zip([W / 2 - 165, W / 2 - 55, W / 2 + 55, W / 2 + 165], BINS):
         paste_c(img, up(CANS[key], 3), x, 326)
     save("Panel", "credits", img, lang=True)
