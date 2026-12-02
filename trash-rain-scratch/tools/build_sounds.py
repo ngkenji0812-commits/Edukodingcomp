@@ -101,6 +101,41 @@ def sfx():
     fan = cat(*[env(pulse(hz(n), 0.09, 0.25), release=0.015) for n in ["G5", "C6", "E6", "G6"]],
               env(pulse(hz("C7"), 0.35, 0.25), decay=0.2))
     write("New Best", fan, 0.3)
+    # ---- sounds for power-ups, B3 items, storms, badges ...
+    write("Power Up", cat(*[env(pulse(hz(n), 0.055, 0.25), release=0.01) for n in ["C6", "E6", "G6", "C7", "E7"]],
+                          env(pulse(hz("G7"), 0.18, 0.125), decay=0.08)), 0.3)
+    d = 0.35
+    shatter = noise(d) * np.exp(-np.arange(int(d * RATE)) / RATE / 0.06)
+    shatter = shatter - np.convolve(shatter, np.ones(6) / 6, mode="same")          # keep the hiss, drop the rumble
+    write("Shield Break", env(shatter * 1.6 + pulse(np.geomspace(1400, 300, int(d * RATE)), d, 0.25) * 0.3,
+                              release=0.05), 0.45)
+    alarm = cat(*[env(pulse(f, 0.09, 0.5), release=0.01) for f in [880, 660, 880, 660]])
+    write("B3 Alarm", alarm, 0.32)
+    d = 0.14
+    write("Dodge", env(tri(np.geomspace(300, 900, int(d * RATE)), d), release=0.04), 0.45)
+    d = 1.0
+    t = t_axis(d)
+    siren = 650 + 250 * np.sin(2 * np.pi * 2 * t - np.pi / 2)
+    write("Storm Warning", env(pulse(siren, d, 0.5) * 0.6 + tri(siren / 2, d) * 0.4, release=0.08), 0.3)
+    d = 1.4
+    rumble = noise(d)
+    for _ in range(3):
+        rumble = np.convolve(rumble, np.ones(40) / 40, mode="same")
+    rumble = rumble / np.abs(rumble).max()
+    crack = noise(0.15) * np.exp(-np.arange(int(0.15 * RATE)) / RATE / 0.03)
+    rumble[: len(crack)] += crack * 0.6
+    write("Thunder", env(rumble * np.exp(-t_axis(d) / 0.6), attack=0.002, release=0.2), 0.7)
+    write("Badge", cat(*[env(pulse(hz(n), 0.1, 0.25) * 0.7 + tri(hz(n), 0.1) * 0.3, release=0.015)
+                         for n in ["G5", "B5", "D6"]],
+                       env(pulse(hz("G6"), 0.4, 0.25) * 0.7 + tri(hz("G6"), 0.4) * 0.3, decay=0.2)), 0.3)
+    write("Combo Up", cat(env(pulse(hz("E6"), 0.06, 0.25), release=0.01),
+                          env(pulse(hz("A6"), 0.16, 0.25), decay=0.08)), 0.28)
+    write("Beach Up", cat(*[env(tri(hz(n), 0.12) * 0.8 + pulse(hz(n) * 2, 0.12, 0.125) * 0.15, release=0.02)
+                            for n in ["C6", "E6", "G6"]],
+                          env(tri(hz("C7"), 0.5) * 0.8 + pulse(hz("C7") * 2, 0.5, 0.125) * 0.15, decay=0.25)), 0.5)
+    d = 0.1
+    write("Pause", env(pulse(np.geomspace(900, 500, int(d * RATE)), d, 0.25), release=0.02), 0.3)
+    write("Locked", env(pulse(140, 0.12, 0.5), release=0.04), 0.3)
 
 
 def music():
