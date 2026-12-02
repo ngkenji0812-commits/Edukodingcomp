@@ -113,6 +113,9 @@ def key(k): return Blk("sensing_keypressed", {"KEY_OPTION": Menu("sensing_keyopt
 def touching_mouse(): return Blk("sensing_touchingobject", {"TOUCHINGOBJECTMENU": Menu("sensing_touchingobjectmenu", "TOUCHINGOBJECTMENU", "_mouse_")}, boolean=True)
 def of(prop, sprite): return Blk("sensing_of", {"OBJECT": Menu("sensing_of_object_menu", "OBJECT", sprite)}, {"PROPERTY": (prop, None)})
 def timer(): return Blk("sensing_timer")
+def mouse_down(): return Blk("sensing_mousedown", boolean=True)
+def mouse_x(): return Blk("sensing_mousex")
+def mouse_y(): return Blk("sensing_mousey")
 
 # --- operators
 def add(a, b): return Blk("operator_add", {"NUM1": (NUM, a), "NUM2": (NUM, b)})
@@ -361,7 +364,7 @@ for name, val in [("screen", "menu"), ("score", 0), ("lives", 3), ("max lives", 
                   ("bin", "recycle"), ("slot 1", "reuse"), ("slot 2", "reduce"), ("fall speed", 2),
                   ("spawn delay", 1.5), ("wind", 0), ("tip", 1), ("music", 1), ("best", 0),
                   ("new best?", 0), ("base speed", 2), ("speed ramp", 0.003), ("base delay", 1.5),
-                  ("min delay", 0.8), ("bin speed", 7)]:
+                  ("min delay", 0.8), ("bin speed", 7), ("mobile", 0), ("touch dir", 0)]:
     stage.var(name, val)
 stage.list("trash names", [it["name"] for it in ITEMS])
 stage.list("trash bins", [it["bin"] for it in ITEMS])
@@ -506,13 +509,15 @@ binspr.script(
     if_else(is_screen("playing"),
             [costume(v("bin")), set_size(100), goto(0, BIN_Y), show(),
              repeat_until(not_(is_screen("playing")),
-                          if_(or_(key("left arrow"), key("a")), changex(sub(0, v("bin speed")))),
-                          if_(or_(key("right arrow"), key("d")), changex(v("bin speed"))),
+                          if_(or_(or_(key("left arrow"), key("a")), eq(v("touch dir"), -1)),
+                              changex(sub(0, v("bin speed")))),
+                          if_(or_(or_(key("right arrow"), key("d")), eq(v("touch dir"), 1)),
+                              changex(v("bin speed"))),
                           if_(lt(xpos(), -196), setx(-196)),
                           if_(gt(xpos(), 196), setx(196)),
                           costume(v("bin")))],
             [hide()]),
-    comment="The player's bin. Move with the arrow keys or A / D.")
+    comment="The player's bin. Move with the arrow keys or A / D (or the touch arrows in MOBILE mode).")
 for k, slot in [("1", 1), ("z", 1), ("2", 2), ("x", 2)]:
     binspr.script(when_key(k), if_(is_screen("playing"), broadcast(f"Swap {slot}")))
 binspr.script(*swap_script(1), comment="Swap: the main bin and mini bin 1 trade places.")
@@ -534,7 +539,7 @@ for slot in (1, 2):
                 [if_(not_(is_screen("gameover")), hide())]),
         comment=f"Small picture of the bin waiting in slot {slot}. Click it (or press {slot}) to swap.")
     t.script(when_clicked(), if_(is_screen("playing"), broadcast(f"Swap {slot}")))
-    t.script(when_recv(f"Swap {slot}"), set_size(125), repeat(5, change_size(-5)))
+    t.script(when_recv(f"Swap {slot}"), set_effect("brightness", 40), repeat(5, change_effect("brightness", -8)))
     t.costumes = costumes_for(f"Mini Bin {slot}")
     t.sounds = []
     minis.append(t)
@@ -581,13 +586,13 @@ title.script(when_flag(), hide())
 title.script(
     when_recv("Update Screen"),
     if_else(is_screen("menu"),
-            [costume("logo"), goto(0, 95), show(),
-             repeat_until(not_(is_screen("menu")), sety(add(95, mul(4, mathop("sin", mul(timer(), 180))))))],
+            [costume("logo"), goto(0, 102), show(),
+             repeat_until(not_(is_screen("menu")), sety(add(102, mul(4, mathop("sin", mul(timer(), 180))))))],
             [if_else(is_screen("difficulty"),
                      [costume("difficulty"), goto(0, 140), show()],
                      [hide()])]))
 title.costumes = costumes_for("Title")
-title.start = {"visible": True, "x": 0, "y": 95}     # so the editor shows the logo before the flag is clicked
+title.start = {"visible": True, "x": 0, "y": 102}     # so the editor shows the logo before the flag is clicked
 title.sounds = []
 
 # ------------------------------------------------------------- Panel
@@ -660,6 +665,7 @@ tip.sounds = []
 button = Target("Button")
 button.var("button id", "")
 button.var("clone?", 0)
+button.var("look", "")
 
 
 def make_btn(bid, x, y):
@@ -675,7 +681,8 @@ button.script(
     when_recv("Update Screen"),
     if_else(eq(v("clone?"), 1),
             [delete_clone()],
-            [if_(is_screen("menu"), make_btn("play", 0, -5), make_btn("howto", 0, -55), make_btn("credits", 0, -105)),
+            [if_(is_screen("menu"), make_btn("play", 0, 12), make_btn("howto", 0, -35), make_btn("credits", 0, -82),
+                 make_btn("mobile", 0, -129)),
              if_(is_screen("difficulty"), make_btn("easy", 0, 72), make_btn("medium", 0, 10),
                  make_btn("hard", 0, -52), make_btn("back", 0, -125)),
              if_(is_screen("howto"), make_btn("back", 0, -156)),
@@ -684,10 +691,13 @@ button.script(
     comment="Every button is a clone of this sprite. 'button id' tells each clone which button it is.")
 button.script(
     when_clone(),
-    costume(v("button id")), show(),
-    forever(if_else(touching_mouse(),
-                    [costume(join(v("button id"), "_hover"))],
-                    [costume(v("button id"))])))
+    show(),
+    forever(setv("look", v("button id")),
+            if_(eq(v("button id"), "mobile"), setv("look", join("mobile", v("mobile")))),
+            if_else(touching_mouse(),
+                    [costume(join(v("look"), "_hover"))],
+                    [costume(v("look"))])),
+    comment="The MOBILE button shows ON or OFF depending on the 'mobile' variable.")
 button.script(
     when_clicked(),
     broadcast("Click"),
@@ -700,6 +710,7 @@ button.script(
     on_btn("medium", setv("difficulty", 2), broadcast("Start Game")),
     on_btn("hard", setv("difficulty", 3), broadcast("Start Game")),
     on_btn("retry", broadcast("Start Game")),
+    on_btn("mobile", setv("mobile", sub(1, v("mobile")))),
     comment="What happens when you click a button.")
 button.costumes = costumes_for("Button")
 button.sounds = []
@@ -714,11 +725,36 @@ music.script(when_clicked(), setv("music", sub(1, v("music"))), broadcast("Click
 music.costumes = costumes_for("Music")
 music.sounds = []
 
+# ------------------------------------------------------------- Touch Controls
+touch = Target("Touch Controls")
+touch.script(when_flag(), hide(), setv("touch dir", 0))
+touch.script(
+    when_recv("Update Screen"),
+    setv("touch dir", 0),
+    if_else(and_(is_screen("playing"), eq(v("mobile"), 1)),
+            [goto(0, 0), costume("arrows"), show(),
+             repeat_until(not_(is_screen("playing")),
+                          setv("touch dir", 0),
+                          if_(mouse_down(),
+                              if_else(touching_mouse(),
+                                      [if_else(lt(mouse_x(), 0), [setv("touch dir", -1)], [setv("touch dir", 1)])],
+                                      [if_(lt(mouse_y(), 100),
+                                           if_(gt(mouse_x(), add(of("x position", "Bin"), 8)), setv("touch dir", 1)),
+                                           if_(lt(mouse_x(), sub(of("x position", "Bin"), 8)), setv("touch dir", -1)))])),
+                          if_else(eq(v("touch dir"), -1), [costume("arrows_left")],
+                                  [if_else(eq(v("touch dir"), 1), [costume("arrows_right")], [costume("arrows")])])),
+             setv("touch dir", 0)],
+            [hide()]),
+    comment="MOBILE mode only. Hold an arrow button to move the bin, or touch anywhere in the sky / grass "
+            "and the bin slides to your finger. Sets 'touch dir' to -1 (left), 0 or 1 (right) for the Bin.")
+touch.costumes = costumes_for("Touch Controls")
+touch.sounds = []
+
 # =====================================================================
 #  Assemble project.json
 # =====================================================================
 # bottom layer first
-SPRITES = [trash, binspr, hud, hearts, minis[0], minis[1], title, panel, digit, tip, button, music]
+SPRITES = [trash, binspr, touch, hud, hearts, minis[0], minis[1], title, panel, digit, tip, button, music]
 
 
 def target_json(t, layer):

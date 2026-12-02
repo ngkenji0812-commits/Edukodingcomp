@@ -550,16 +550,23 @@ def make_bins():
     GEO["bin_half_w"] = 23 * S / 4
 
 
+SLOT_FILL = (40, 52, 96, 255)
+
+
 def make_slots():
+    # The costume fills the whole inside of the slot box in the top bar, so a
+    # finger tap anywhere in the box counts as a click (good for phones).
     for key, can in CANS.items():
         c = up(can, 3)
         lab = text(BIN_TEXT[key], 2, BIN_COL[key], K)
-        W = max(c.width, lab.width)
-        img = Image.new("RGBA", (W, c.height + 2 + lab.height), (0, 0, 0, 0))
-        paste(img, c, (W - c.width) // 2, 0)
-        paste(img, lab, (W - lab.width) // 2, c.height + 2)
+        img = Image.new("RGBA", (128, 106), SLOT_FILL)
+        paste(img, c, (128 - c.width) // 2, 0)
+        paste(img, lab, (128 - lab.width) // 2, c.height + 2)
+        arr = np.asarray(img).copy()
+        arr[0:16, 0:12] = 0          # leave a gap so the "1" / "2" key badge in the top bar shows through
+        img = Image.fromarray(arr, "RGBA")
         for spr in ("Mini Bin 1", "Mini Bin 2"):
-            save(spr, key, img)
+            save(spr, key, img, 64, 54)
 
 
 # ----------------------------------------------------------------- HUD
@@ -597,7 +604,7 @@ def make_hud():
     paste(base, up(arrows, 2), 586, 84)
     boxes = [(676, 6), (818, 6)]
     for i, (bx, by) in enumerate(boxes):
-        frame = up(rrect(68, 57, (40, 52, 96, 255), K, inner=(70, 90, 150, 255), cut=2), 2)
+        frame = up(rrect(68, 57, SLOT_FILL, K, inner=(70, 90, 150, 255), cut=2), 2)
         paste(base, frame, bx, by)
         badge = up(rrect(10, 10, GOLD, K, cut=1), 2)
         paste(base, badge, bx - 6, by - 2)
@@ -654,6 +661,8 @@ BTN = {
     "back": ("< BACK", (115, 125, 150)),
     "retry": ("PLAY AGAIN", (60, 170, 70)),
     "menu": ("MAIN MENU", (60, 125, 225)),
+    "mobile0": ("MOBILE: OFF", (115, 125, 150)),
+    "mobile1": ("MOBILE: ON", (30, 165, 150)),
 }
 DIFF_BTN = {
     "easy": ("EASY", "SLOW + NAME TAGS + 5 HEARTS", (60, 170, 70)),
@@ -774,7 +783,8 @@ def make_howto():
             x += 32
         paste(img, text(desc, 2, WHITE, None), x + 22, y + 8)
         y += 38
-    paste(img, text("(you can also click the mini bins at the top)", 2, (180, 190, 220, 255), None), 120, y + 2)
+    paste(img, up(PHONE, 1), 124, y - 2)
+    paste(img, text("MOBILE mode: hold the arrows, tap mini bins", 2, (150, 230, 220, 255), None), 146, y + 2)
     y += 28
     heart = grid([
         ".KKK.KKK.",
@@ -907,6 +917,48 @@ def make_tips():
         save("Tip", "tip " + name, img)
 
 
+PHONE = up(grid([
+    ".KKKKK.",
+    "KGGGGGK",
+    "KGWWWGK",
+    "KGWWWGK",
+    "KGWWWGK",
+    "KGWWWGK",
+    "KGWWWGK",
+    "KGGGGGK",
+    "KGGKGGK",
+    ".KKKKK.",
+], pal(G=(150, 160, 180), W=(140, 210, 255))), 2)
+
+
+def make_touch_arrows():
+    """Big on-screen arrow buttons for phones / tablets (whole-stage costume)."""
+    arrow = grid([
+        "....KK......",
+        "...KWK......",
+        "..KWWKKKKKK.",
+        ".KWWWWWWWWWK",
+        "KWWWWWWWWWWK",
+        "KWWWWWWWWWWK",
+        ".KWWWWWWWWWK",
+        "..KWWKKKKKK.",
+        "...KWK......",
+        "....KK......",
+    ], pal(W=(255, 255, 255)))
+
+    def pad(pressed):
+        fill = (90, 200, 255, 200) if pressed else (20, 26, 50, 150)
+        b = rrect(30, 26, fill, K, inner=(255, 255, 255, 110), cut=2)
+        b.alpha_composite(arrow, (9, 8))
+        return up(b, 4)
+
+    for name, lp, rp in (("arrows", False, False), ("arrows_left", True, False), ("arrows_right", False, True)):
+        img = Image.new("RGBA", (960, 720), (0, 0, 0, 0))
+        paste(img, pad(lp), 10, 606)
+        paste(img, ImageOps.mirror(pad(rp)), 830, 606)
+        save("Touch Controls", name, img, 480, 360)
+
+
 def make_music_icon():
     spk = [
         "....K......",
@@ -951,6 +1003,7 @@ def main():
     make_trash()
     make_tips()
     make_music_icon()
+    make_touch_arrows()
     GEO["items"] = [{"name": n, "tag": t, "bin": b} for n, t, b, _ in ITEMS]
     with open(os.path.join(OUT, "manifest.json"), "w") as f:
         json.dump({"costumes": manifest, "geo": GEO}, f, indent=1)

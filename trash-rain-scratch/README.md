@@ -24,6 +24,16 @@ the sky and you catch each piece with the right bin.
 - **Wrong bin, or trash hits the ground:** you lose 1 heart. A tip then tells you which bin it belongs in.
 - **M** turns the music on or off. You can also click the speaker button.
 
+### Playing on a phone or tablet (MOBILE mode)
+
+On the main menu, tap **MOBILE: OFF** so it says **MOBILE: ON**. Then start a game:
+
+- **Move:** hold the big ◀ ▶ buttons in the bottom corners, or keep your finger anywhere
+  on the sky/grass and the bin slides to it.
+- **Swap:** tap a mini bin box in the top bar.
+
+![Mobile mode](screenshots/mobile-mode.png)
+
 | Difficulty | Hearts | Trash speed | Extra |
 |---|---|---|---|
 | Easy   | 5 | slow       | each piece of trash shows its name |
