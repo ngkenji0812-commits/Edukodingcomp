@@ -21,23 +21,48 @@ Press **PLAY**, choose **PC** or **MOBILE**, then choose a difficulty.
 
 ### PC (keyboard)
 
+Default keys:
+
 | Key | What it does |
 |---|---|
 | **← →** or **A / D** | Move the bin |
-| **SPACE** (or **W** / **↑**) | Change to the next bin |
+| **SPACE** or **W** | Change to the next bin |
 | **1** or **Z** | Swap with mini bin 1 |
 | **2** or **X** | Swap with mini bin 2 |
 | **M** | Music on / off |
 
-You can also click a mini bin in the top bar.
+You can also click a mini bin in the top bar. The top bar always shows the keys you're using.
 
 ### MOBILE (touch)
 
-- **Move:** hold the big ◀ ▶ buttons in the bottom corners, or keep your finger anywhere
-  on the sky/grass and the bin slides to it.
-- **Change bin:** tap the big **SWAP** button in the top bar (same as SPACE), or tap a mini bin.
+- **Move:** hold the ◀ ▶ buttons, or keep your finger anywhere on the sky/grass and the bin slides to it.
+- **Change bin:** tap the big **SWAP** button in the top bar, or tap a mini bin.
 
 ![Mobile mode](screenshots/mobile-mode.png)
+
+### Changing the controls (CONTROLS on the main menu)
+
+**PC KEYS tab:** every action has two key boxes. Click a box (it turns gold and says
+PRESS KEY), then press the key you want. You can use any letter, number, SPACE or arrow key.
+If that key was already used by another box, the two boxes swap, so one key never does two jobs.
+Click a gold box again to cancel. **RESET** puts the default keys back.
+
+![Controls - PC keys](screenshots/controls-pc.png)
+
+**MOBILE tab:** tap a button to switch to its next choice:
+
+| Setting | Choices |
+|---|---|
+| Move with | Arrows + drag / Arrows only / Drag only |
+| Button size | Small / Normal / Big |
+| Button spot | Corners / Left side (both arrows on the left) / Right side |
+| Swap button | Top bar / Top + bottom (adds a SWAP button next to the arrows) |
+
+![Controls - mobile](screenshots/controls-mobile.png)
+![Custom mobile layout](screenshots/mobile-custom.png)
+
+Your settings are kept when you click the green flag again, and they're saved with the
+project if you save it in Scratch. M only turns the music on/off if M isn't used as a game key.
 
 ### Rules
 

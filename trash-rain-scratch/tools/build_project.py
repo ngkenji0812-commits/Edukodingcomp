@@ -140,6 +140,26 @@ def setv(name, val): return Blk("data_setvariableto", {"VALUE": (TXT, val)}, {"V
 def changev(name, val): return Blk("data_changevariableby", {"VALUE": (NUM, val)}, {"VARIABLE": ("var", name)})
 def item(lst, i): return Blk("data_itemoflist", {"INDEX": (NUM, i)}, {"LIST": ("list", lst)})
 def replace_item(lst, i, val): return Blk("data_replaceitemoflist", {"INDEX": (NUM, i), "ITEM": (TXT, val)}, {"LIST": ("list", lst)})
+def add_to(lst, val): return Blk("data_addtolist", {"ITEM": (TXT, val)}, {"LIST": ("list", lst)})
+def delete_all(lst): return Blk("data_deletealloflist", fields={"LIST": ("list", lst)})
+def list_has(lst, val): return Blk("data_listcontainsitem", {"ITEM": (TXT, val)}, {"LIST": ("list", lst)}, boolean=True)
+def length_of(lst): return Blk("data_lengthoflist", fields={"LIST": ("list", lst)})
+def mod(a, b): return Blk("operator_mod", {"NUM1": (NUM, a), "NUM2": (NUM, b)})
+
+
+class Proto:  # custom block prototype ("My Blocks"), no inputs
+    def __init__(self, name, warp):
+        self.name, self.warp = name, warp
+
+
+def define(name, warp=True):
+    """'define <name>' hat. warp=True is 'Run without screen refresh'."""
+    return Blk("procedures_definition", {"custom_block": Proto(name, warp)})
+
+
+def call(name, warp=True):
+    return Blk("procedures_call", mutation={"tagName": "mutation", "children": [], "proccode": name,
+                                            "argumentids": "[]", "warp": "true" if warp else "false"})
 
 
 # =====================================================================
@@ -206,6 +226,14 @@ def ser_input(t, parent_id, kind_val):
         return [2, ser_stack(t, kind_val, parent_id)] if kind_val else None
     if isinstance(kind_val, Msg):
         return [1, [11, kind_val.name, msg_id(kind_val.name)]]
+    if isinstance(kind_val, Proto):
+        sid = new_id(t)
+        t.blocks[sid] = {"opcode": "procedures_prototype", "next": None, "parent": parent_id, "inputs": {},
+                         "fields": {}, "shadow": True, "topLevel": False,
+                         "mutation": {"tagName": "mutation", "children": [], "proccode": kind_val.name,
+                                      "argumentids": "[]", "argumentnames": "[]", "argumentdefaults": "[]",
+                                      "warp": "true" if kind_val.warp else "false"}}
+        return [1, sid]
     if isinstance(kind_val, Menu):
         sid = new_id(t)
         t.blocks[sid] = {"opcode": kind_val.opcode, "next": None, "parent": parent_id, "inputs": {},
@@ -258,7 +286,8 @@ def ser_block(t, b, parent_id, top=False):
 
 
 def default_menu(m):
-    return {"looks_costume": FIRST_COSTUME.get("cur", ""), "sound_sounds_menu": "", "looks_backdrops": "Sky"}.get(m.opcode, "")
+    return {"looks_costume": FIRST_COSTUME.get("cur", ""), "sound_sounds_menu": "", "looks_backdrops": "Sky",
+            "sensing_keyoptions": "space"}.get(m.opcode, "")
 
 
 FIRST_COSTUME = {}
@@ -364,11 +393,17 @@ for name, val in [("screen", "menu"), ("score", 0), ("lives", 3), ("max lives", 
                   ("bin", "recycle"), ("slot 1", "reuse"), ("slot 2", "reduce"), ("fall speed", 2),
                   ("spawn delay", 1.5), ("wind", 0), ("tip", 1), ("music", 1), ("best", 0),
                   ("new best?", 0), ("base speed", 2), ("speed ramp", 0.003), ("base delay", 1.5),
-                  ("min delay", 0.8), ("bin speed", 7), ("mobile", 0), ("touch dir", 0)]:
+                  ("min delay", 0.8), ("bin speed", 7), ("mobile", 0), ("waiting for key", 0),
+                  ("move style", 1), ("pad size", 2), ("pad spot", 1), ("swap spot", 1),
+                  ("pad left", 0), ("pad right", 0), ("pad swap", 0), ("drag dir", 0)]:
     stage.var(name, val)
 stage.list("trash names", [it["name"] for it in ITEMS])
 stage.list("trash bins", [it["bin"] for it in ITEMS])
 stage.list("best scores", [0, 0, 0])
+stage.list("keybinds", GEO["default_keys"])       # 2 keys each: left, right, next bin, swap 1, swap 2
+stage.list("key names", GEO["key_names"])          # every key the CONTROLS screen can use
+for lname, vals in GEO["pads"].items():           # where the touch buttons go (spot x size)
+    stage.list(lname, [round(x, 1) for x in vals])
 
 stage.script(
     when_flag(),
@@ -382,7 +417,10 @@ stage.script(
     when_flag(),
     forever(set_volume(mul(v("music"), 60))),
     comment="Music on/off (press M or click the speaker button).")
-stage.script(when_key("m"), setv("music", sub(1, v("music"))))
+stage.script(when_key("m"),
+             if_(and_(eq(v("waiting for key"), 0), not_(list_has("keybinds", "m"))),
+                 setv("music", sub(1, v("music")))),
+             comment="M = music on/off (unless you gave M to a game action in CONTROLS).")
 stage.script(when_recv("Click"), play("Click"))
 
 
@@ -494,6 +532,20 @@ trash.sounds = [sound(s) for s in ["Correct", "Wrong", "Miss"]]
 # ------------------------------------------------------------- Bin
 binspr = Target("Bin")
 binspr.var("temp", "")
+for n in ["held next", "held 1", "held 2"]:
+    binspr.var(n, 0)
+
+
+def bound(slot):
+    """is the key stored in 'keybinds' item <slot> pressed?"""
+    return key(item("keybinds", slot))
+
+
+def tap_action(a, b, held, message):
+    # fire once per key press (not every frame while held)
+    return if_else(or_(bound(a), bound(b)),
+                   [if_(eq(v(held), 0), broadcast(message)), setv(held, 1)],
+                   [setv(held, 0)])
 
 
 def swap_script(slot):
@@ -508,21 +560,22 @@ binspr.script(
     when_recv("Update Screen"),
     if_else(is_screen("playing"),
             [costume(v("bin")), set_size(100), goto(0, BIN_Y), show(),
+             setv("held next", 1), setv("held 1", 1), setv("held 2", 1),
              repeat_until(not_(is_screen("playing")),
-                          if_(or_(or_(key("left arrow"), key("a")), eq(v("touch dir"), -1)),
+                          if_(or_(or_(bound(1), bound(2)), or_(eq(v("pad left"), 1), eq(v("drag dir"), -1))),
                               changex(sub(0, v("bin speed")))),
-                          if_(or_(or_(key("right arrow"), key("d")), eq(v("touch dir"), 1)),
+                          if_(or_(or_(bound(3), bound(4)), or_(eq(v("pad right"), 1), eq(v("drag dir"), 1))),
                               changex(v("bin speed"))),
                           if_(lt(xpos(), -196), setx(-196)),
                           if_(gt(xpos(), 196), setx(196)),
+                          tap_action(5, 6, "held next", "Swap Next"),
+                          tap_action(7, 8, "held 1", "Swap 1"),
+                          tap_action(9, 10, "held 2", "Swap 2"),
                           costume(v("bin")))],
             [hide()]),
-    comment="The player's bin. Move with the arrow keys or A / D (or the touch arrows in MOBILE mode).")
-for k, slot in [("1", 1), ("z", 1), ("2", 2), ("x", 2)]:
-    binspr.script(when_key(k), if_(is_screen("playing"), broadcast(f"Swap {slot}")))
-for k in ["space", "w", "up arrow"]:
-    binspr.script(when_key(k), if_(is_screen("playing"), broadcast("Swap Next")),
-                  comment="Change-bin key: SPACE (or W / up arrow) switches to the next bin." if k == "space" else None)
+    comment="The player's bin. The keys come from the 'keybinds' list, which you can change on the "
+            "CONTROLS screen: items 1-2 move left, 3-4 move right, 5-6 next bin, 7-8 swap mini 1, "
+            "9-10 swap mini 2. On MOBILE the touch buttons set 'pad left' / 'pad right' / 'drag dir'.")
 binspr.script(*swap_script(1), comment="Swap: the main bin and mini bin 1 trade places.")
 binspr.script(*swap_script(2), comment="Swap: the main bin and mini bin 2 trade places.")
 binspr.script(
@@ -607,14 +660,14 @@ title.script(when_flag(), hide())
 title.script(
     when_recv("Update Screen"),
     if_else(is_screen("menu"),
-            [costume("logo"), goto(0, 95), show(),
-             repeat_until(not_(is_screen("menu")), sety(add(95, mul(4, mathop("sin", mul(timer(), 180))))))],
+            [costume("logo"), goto(0, 102), show(),
+             repeat_until(not_(is_screen("menu")), sety(add(102, mul(4, mathop("sin", mul(timer(), 180))))))],
             [if_else(or_(is_screen("difficulty"), is_screen("device")),
                      [if_else(is_screen("device"), [costume("device")], [costume("difficulty")]),
                       goto(0, 140), show()],
                      [hide()])]))
 title.costumes = costumes_for("Title")
-title.start = {"visible": True, "x": 0, "y": 95}     # so the editor shows the logo before the flag is clicked
+title.start = {"visible": True, "x": 0, "y": 102}     # so the editor shows the logo before the flag is clicked
 title.sounds = []
 
 # ------------------------------------------------------------- Panel
@@ -624,6 +677,10 @@ panel.script(
     when_recv("Update Screen"),
     if_else(is_screen("howto"),
             [costume("howto"), goto(0, 18), show()],
+            [if_else(is_screen("controls pc"),
+                     [costume("controls_pc"), goto(0, 18), show()],
+                     [if_else(is_screen("controls mobile"),
+                              [costume("controls_mobile"), goto(0, 18), show()],
             [if_else(is_screen("credits"),
                      [costume("credits"), goto(0, 35), show()],
                      [if_else(is_screen("gameover"),
@@ -631,8 +688,8 @@ panel.script(
                                        [costume(join(join("gameover", v("difficulty")), "best"))],
                                        [costume(join("gameover", v("difficulty")))]),
                                goto(0, GEO["go_y"]), show()],
-                              [hide()])])]),
-    comment="Big boards: How To Play, Credits and Game Over.")
+                              [hide()])])])])]),
+    comment="Big boards: How To Play, Controls, Credits and Game Over.")
 panel.costumes = costumes_for("Panel")
 panel.sounds = []
 
@@ -687,6 +744,7 @@ tip.sounds = []
 button = Target("Button")
 button.var("button id", "")
 button.var("clone?", 0)
+button.var("look", "")
 
 
 def make_btn(bid, x, y):
@@ -702,7 +760,14 @@ button.script(
     when_recv("Update Screen"),
     if_else(eq(v("clone?"), 1),
             [delete_clone()],
-            [if_(is_screen("menu"), make_btn("play", 0, -5), make_btn("howto", 0, -55), make_btn("credits", 0, -105)),
+            [if_(is_screen("menu"), make_btn("play", 0, 12), make_btn("howto", 0, -35),
+                 make_btn("controls", 0, -82), make_btn("credits", 0, -129)),
+             if_(or_(is_screen("controls pc"), is_screen("controls mobile")),
+                 make_btn("tab_pc", -80, 110), make_btn("tab_mobile", 80, 110),
+                 make_btn("reset", 0, -108), make_btn("back", 0, -156)),
+             if_(is_screen("controls mobile"),
+                 make_btn("opt1", 100, 66), make_btn("opt2", 100, 32), make_btn("opt3", 100, -2),
+                 make_btn("opt4", 100, -36)),
              if_(is_screen("device"), make_btn("pc", 0, 62), make_btn("mobile", 0, -8), make_btn("back", 0, -125)),
              if_(is_screen("difficulty"), make_btn("easy", 0, 72), make_btn("medium", 0, 10),
                  make_btn("hard", 0, -52), make_btn("back", 0, -125)),
@@ -713,9 +778,19 @@ button.script(
 button.script(
     when_clone(),
     show(),
-    forever(if_else(touching_mouse(),
-                    [costume(join(v("button id"), "_hover"))],
-                    [costume(v("button id"))])))
+    forever(setv("look", v("button id")),
+            if_(eq(v("button id"), "tab_pc"),
+                if_else(is_screen("controls pc"), [setv("look", "tab_pc_on")], [setv("look", "tab_pc_off")])),
+            if_(eq(v("button id"), "tab_mobile"),
+                if_else(is_screen("controls mobile"), [setv("look", "tab_mobile_on")], [setv("look", "tab_mobile_off")])),
+            if_(eq(v("button id"), "opt1"), setv("look", join("opt1_", v("move style")))),
+            if_(eq(v("button id"), "opt2"), setv("look", join("opt2_", v("pad size")))),
+            if_(eq(v("button id"), "opt3"), setv("look", join("opt3_", v("pad spot")))),
+            if_(eq(v("button id"), "opt4"), setv("look", join("opt4_", v("swap spot")))),
+            if_else(touching_mouse(),
+                    [costume(join(v("look"), "_hover"))],
+                    [costume(v("look"))])),
+    comment="Tabs light up on their own screen; the MOBILE option buttons show the current choice.")
 button.script(
     when_clicked(),
     broadcast("Click"),
@@ -730,6 +805,17 @@ button.script(
     on_btn("medium", setv("difficulty", 2), broadcast("Start Game")),
     on_btn("hard", setv("difficulty", 3), broadcast("Start Game")),
     on_btn("retry", broadcast("Start Game")),
+    on_btn("controls", *go_screen("controls pc")),
+    on_btn("tab_pc", *go_screen("controls pc")),
+    on_btn("tab_mobile", *go_screen("controls mobile")),
+    on_btn("opt1", setv("move style", add(mod(v("move style"), 3), 1))),
+    on_btn("opt2", setv("pad size", add(mod(v("pad size"), 3), 1))),
+    on_btn("opt3", setv("pad spot", add(mod(v("pad spot"), 3), 1))),
+    on_btn("opt4", setv("swap spot", add(mod(v("swap spot"), 2), 1))),
+    on_btn("reset",
+           if_else(is_screen("controls pc"),
+                   [setv("waiting for key", 0), delete_all("keybinds")] + [add_to("keybinds", k) for k in GEO["default_keys"]],
+                   [setv("move style", 1), setv("pad size", 2), setv("pad spot", 1), setv("swap spot", 1)])),
     comment="What happens when you click a button.")
 button.costumes = costumes_for("Button")
 button.sounds = []
@@ -746,34 +832,134 @@ music.sounds = []
 
 # ------------------------------------------------------------- Touch Controls
 touch = Target("Touch Controls")
-touch.script(when_flag(), hide(), setv("touch dir", 0))
+for n in ["clone?", "kind", "pressed", "spot index"]:
+    touch.var(n, 0)
+
+
+def make_pad(kind, xlist, ylist):
+    return [setv("kind", kind), goto(item(xlist, v("spot index")), item(ylist, v("spot index"))),
+            setv("clone?", 1), create_clone(), setv("clone?", 0)]
+
+
+touch.script(when_flag(), hide(), setv("clone?", 0))
 touch.script(
     when_recv("Update Screen"),
-    setv("touch dir", 0),
-    if_else(and_(is_screen("playing"), eq(v("mobile"), 1)),
-            [goto(0, 0), costume("arrows"), show(),
-             repeat_until(not_(is_screen("playing")),
-                          setv("touch dir", 0),
-                          if_(mouse_down(),
-                              if_else(touching_mouse(),
-                                      [if_else(lt(mouse_x(), 0), [setv("touch dir", -1)], [setv("touch dir", 1)])],
-                                      [if_(lt(mouse_y(), 100),
-                                           if_(gt(mouse_x(), add(of("x position", "Bin"), 8)), setv("touch dir", 1)),
-                                           if_(lt(mouse_x(), sub(of("x position", "Bin"), 8)), setv("touch dir", -1)))])),
-                          if_else(eq(v("touch dir"), -1), [costume("arrows_left")],
-                                  [if_else(eq(v("touch dir"), 1), [costume("arrows_right")], [costume("arrows")])])),
-             setv("touch dir", 0)],
-            [hide()]),
-    comment="MOBILE mode only. Hold an arrow button to move the bin, or touch anywhere in the sky / grass "
-            "and the bin slides to your finger. Sets 'touch dir' to -1 (left), 0 or 1 (right) for the Bin.")
+    if_else(eq(v("clone?"), 1),
+            [delete_clone()],
+            [setv("pad left", 0), setv("pad right", 0), setv("pad swap", 0), setv("drag dir", 0),
+             if_(and_(is_screen("playing"), eq(v("mobile"), 1)),
+                 setv("spot index", add(mul(sub(v("pad spot"), 1), 3), v("pad size"))),
+                 if_(not_(eq(v("move style"), 3)),
+                     make_pad("left", "pad lx", "pad y"), make_pad("right", "pad rx", "pad y")),
+                 if_(eq(v("swap spot"), 2), make_pad("swap", "pad sx", "pad sy")),
+                 repeat_until(not_(is_screen("playing")),
+                              setv("drag dir", 0),
+                              if_(and_(and_(not_(eq(v("move style"), 2)), mouse_down()),
+                                       and_(lt(mouse_y(), 100),
+                                            eq(add(add(v("pad left"), v("pad right")), v("pad swap")), 0))),
+                                  if_(gt(mouse_x(), add(of("x position", "Bin"), 8)), setv("drag dir", 1)),
+                                  if_(lt(mouse_x(), sub(of("x position", "Bin"), 8)), setv("drag dir", -1)))),
+                 setv("drag dir", 0))]),
+    comment="MOBILE only. Makes the touch buttons (as clones) where CONTROLS says: 'pad spot' and "
+            "'pad size' pick a position from the pad lists. 'move style' 1 = arrows + drag, 2 = arrows, "
+            "3 = drag. Drag: keep your finger on the sky/grass and the bin slides to it.")
+touch.script(
+    when_clone(),
+    show(),
+    forever(if_else(and_(mouse_down(), touching_mouse()), [setv("pressed", 1)], [setv("pressed", 0)]),
+            if_(eq(v("kind"), "left"), setv("pad left", v("pressed"))),
+            if_(eq(v("kind"), "right"), setv("pad right", v("pressed"))),
+            if_(eq(v("kind"), "swap"), setv("pad swap", v("pressed"))),
+            if_else(eq(v("pressed"), 1),
+                    [costume(join(join(v("kind"), v("pad size")), "_on"))],
+                    [costume(join(v("kind"), v("pad size")))])))
+touch.script(when_clicked(), if_(and_(eq(v("clone?"), 1), eq(v("kind"), "swap")), broadcast("Swap Next")))
 touch.costumes = costumes_for("Touch Controls")
 touch.sounds = []
+
+# ------------------------------------------------------------- Key Box (CONTROLS screen + key hints)
+keybox = Target("Key Box")
+for n in ["clone?", "slot", "kind", "look", "found", "i", "j", "old", "wait time"]:
+    keybox.var(n, 0)
+
+
+def make_keybox(kind, x, y):
+    return [setv("kind", kind), goto(x, y), setv("clone?", 1), create_clone(), setv("clone?", 0)]
+
+
+keybox.script(when_flag(), hide(), setv("clone?", 0), setv("waiting for key", 0))
+keybox.script(
+    when_recv("Update Screen"),
+    if_else(eq(v("clone?"), 1),
+            [delete_clone()],
+            [setv("waiting for key", 0),
+             if_(is_screen("controls pc"),
+                 setv("slot", 1),
+                 repeat(10,
+                        setv("kind", "box"),
+                        goto(add(40, mul(100, mod(sub(v("slot"), 1), 2))),
+                             sub(64, mul(28, mathop("floor", div(sub(v("slot"), 1), 2))))),
+                        setv("clone?", 1), create_clone(), setv("clone?", 0),
+                        changev("slot", 1))),
+             if_(and_(or_(is_screen("playing"), is_screen("gameover")), eq(v("mobile"), 0)),
+                 *[blk for slot, (x, y) in GEO["hud_keys"].items()
+                   for blk in [setv("slot", int(slot))] + make_keybox("hud", round(x), round(y))])]),
+    comment="CONTROLS screen: one clickable box per key slot (2 per action). In a PC game it also shows "
+            "the current keys in the top bar.")
+keybox.script(
+    when_clone(),
+    show(),
+    forever(if_else(eq(v("kind"), "hud"),
+                    [costume(join("hud_", item("keybinds", v("slot"))))],
+                    [if_else(eq(v("waiting for key"), v("slot")),
+                             [setv("look", "key_wait")],
+                             [setv("look", join("key_", item("keybinds", v("slot"))))]),
+                     if_else(touching_mouse(), [costume(join(v("look"), "_hover"))], [costume(v("look"))])])))
+keybox.script(
+    when_clicked(),
+    if_(and_(eq(v("clone?"), 1), eq(v("kind"), "box")),
+        broadcast("Click"),
+        if_else(eq(v("waiting for key"), v("slot")),
+                [setv("waiting for key", 0)],
+                [setv("waiting for key", v("slot")), broadcast("Capture Key")])),
+    comment="Click a box: it says PRESS KEY. Click it again to cancel.")
+keybox.script(
+    when_recv("Capture Key"),
+    if_(eq(v("clone?"), 0),
+        wait_until(not_(key("any"))),
+        setv("wait time", 0),
+        repeat_until(or_(or_(key("any"), eq(v("waiting for key"), 0)), gt(v("wait time"), 240)),
+                     changev("wait time", 1)),
+        if_(and_(gt(v("waiting for key"), 0), key("any")),
+            call("save the pressed key"),
+            wait_until(not_(key("any")))),
+        setv("waiting for key", 0)),
+    comment="Waits (up to 8 seconds) for you to press a key, then saves it.")
+keybox.script(
+    define("save the pressed key"),
+    setv("found", ""),
+    setv("i", 1),
+    repeat(length_of("key names"),
+           if_(and_(eq(v("found"), ""), key(item("key names", v("i")))), setv("found", item("key names", v("i")))),
+           changev("i", 1)),
+    if_(not_(eq(v("found"), "")),
+        setv("old", item("keybinds", v("waiting for key"))),
+        setv("j", 1),
+        repeat(length_of("keybinds"),
+               if_(eq(item("keybinds", v("j")), v("found")), replace_item("keybinds", v("j"), v("old"))),
+               changev("j", 1)),
+        replace_item("keybinds", v("waiting for key"), v("found")),
+        broadcast("Click")),
+    comment="Runs without screen refresh, so it checks all 41 keys instantly. If another action "
+            "already used that key, the two swap so no key does two jobs.")
+keybox.costumes = costumes_for("Key Box")
+keybox.sounds = []
 
 # =====================================================================
 #  Assemble project.json
 # =====================================================================
 # bottom layer first
-SPRITES = [trash, binspr, touch, hud, hearts, minis[0], minis[1], title, panel, digit, tip, button, music]
+SPRITES = [trash, binspr, touch, hud, hearts, minis[0], minis[1], title, panel, keybox, digit, tip, button, music]
 
 
 def target_json(t, layer):

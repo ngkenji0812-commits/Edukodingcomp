@@ -608,12 +608,10 @@ def make_hud():
     # PC look: key hints
     pc = base.copy()
     paste_c(pc, text("SWAP", 2, WHITE), 612, 14)
-    paste_c(pc, keycap("SPACE"), 612, 40)
-    paste_c(pc, up(arrows, 2), 612, 80)
-    for i, (bx, by) in enumerate(boxes):
-        badge = up(rrect(10, 10, GOLD, K, cut=1), 2)
-        paste(pc, badge, bx - 6, by - 2)
-        paste(pc, text(str(i + 1), 2, K, None), bx - 6 + 2, by - 2 + 2)
+    paste_c(pc, up(arrows, 2), 612, 84)
+    # the real key names are drawn on top by the "Key Box" sprite (they follow CONTROLS)
+    GEO["hud_keys"] = {"5": stage_xy(612, 56), "7": stage_xy(boxes[0][0] + 6, boxes[0][1] + 10),
+                       "9": stage_xy(boxes[1][0] + 6, boxes[1][1] + 10)}
     # MOBILE look: a big SWAP button you can tap (stage x 40..92, y 121..175)
     mob = base.copy()
     teal = (30, 165, 150, 255)
@@ -674,6 +672,7 @@ BTN = {
     "back": ("< BACK", (115, 125, 150)),
     "retry": ("PLAY AGAIN", (60, 170, 70)),
     "menu": ("MAIN MENU", (60, 125, 225)),
+    "controls": ("CONTROLS", (150, 90, 200)),
 }
 DEVICE_BTN = {
     "pc": ("PC", "KEYBOARD: ARROWS + SPACE", (60, 125, 225)),
@@ -813,7 +812,7 @@ def make_howto():
         (["SPACE"], ["W"], "Change to the next bin"),
         (["1", "2"], ["Z", "X"], "Swap with mini bin 1 / 2"),
     ]
-    y = 118
+    y = 114
     for k1, k2, desc in rows:
         x = 120
         for k in k1:
@@ -827,10 +826,12 @@ def make_howto():
             paste(img, cap, x, y)
             x += cap.width + 4
         paste(img, text(desc, 2, WHITE, None), max(x + 22, 338), y + 8)
-        y += 34
+        y += 32
     paste(img, up(PHONE, 1), 124, y - 2)
     paste(img, text("MOBILE: hold the arrows, tap SWAP or a mini bin", 2, (150, 230, 220, 255), None), 146, y + 2)
-    y += 26
+    y += 22
+    paste(img, text("Change keys + touch buttons in CONTROLS", 2, (215, 170, 255, 255), None), 146, y + 2)
+    y += 24
     heart = grid([
         ".KKK.KKK.",
         "KRWRKRRRK",
@@ -844,10 +845,10 @@ def make_howto():
     paste(img, up(heart, 2), 120, y)
     paste(img, text("Wrong bin or trash hits the ground = -1 heart", 2, (255, 150, 160, 255), None), 146, y)
     # three columns with the item guide
-    colw, gap, x0, y0 = 288, 8, 20, 272
+    colw, gap, x0, y0 = 288, 8, 20, 284
     for ci, key in enumerate(["recycle", "reuse", "reduce"]):
         cx = x0 + ci * (colw + gap)
-        col = up(rrect(colw // 4, 79, (20, 26, 50, 230), K, cut=2), 4)
+        col = up(rrect(colw // 4, 76, (20, 26, 50, 230), K, cut=2), 4)
         paste(img, col, cx, y0)
         head = up(rrect(colw // 4 - 2, 11, BIN_DARK[key], K, hi=BIN_COL[key], cut=2), 4)
         paste(img, head, cx + 4, y0 + 4)
@@ -976,32 +977,185 @@ PHONE = up(grid([
 ], pal(G=(150, 160, 180), W=(140, 210, 255))), 2)
 
 
-def make_touch_arrows():
-    """Big on-screen arrow buttons for phones / tablets (whole-stage costume)."""
-    arrow = grid([
-        "....KK......",
-        "...KWK......",
-        "..KWWKKKKKK.",
-        ".KWWWWWWWWWK",
-        "KWWWWWWWWWWK",
-        "KWWWWWWWWWWK",
-        ".KWWWWWWWWWK",
-        "..KWWKKKKKK.",
-        "...KWK......",
-        "....KK......",
-    ], pal(W=(255, 255, 255)))
+ARROW_PAD = grid([
+    "....KK......",
+    "...KWK......",
+    "..KWWKKKKKK.",
+    ".KWWWWWWWWWK",
+    "KWWWWWWWWWWK",
+    "KWWWWWWWWWWK",
+    ".KWWWWWWWWWK",
+    "..KWWKKKKKK.",
+    "...KWK......",
+    "....KK......",
+], pal(W=(255, 255, 255)))
+SWAP_ICON = grid([
+    "..K.....",
+    ".KWK....",
+    "KWWWWWWK",
+    ".KWK....",
+    "..K..K..",
+    "....KWK.",
+    "KWWWWWWK",
+    "....KWK.",
+    ".....K..",
+], pal(W=(255, 255, 255)))
+PAD_SIZES = {1: (24, 21), 2: (30, 26), 3: (38, 33)}          # art px (x4 = image, x2 = stage)
+MOBILE_OPTIONS = {
+    1: ("MOVE WITH", ["ARROWS + DRAG", "ARROWS ONLY", "DRAG ONLY"]),
+    2: ("BUTTON SIZE", ["SMALL", "NORMAL", "BIG"]),
+    3: ("BUTTON SPOT", ["CORNERS", "LEFT SIDE", "RIGHT SIDE"]),
+    4: ("SWAP BUTTON", ["TOP BAR", "TOP + BOTTOM"]),
+}
 
-    def pad(pressed):
-        fill = (90, 200, 255, 200) if pressed else (20, 26, 50, 150)
-        b = rrect(30, 26, fill, K, inner=(255, 255, 255, 110), cut=2)
-        b.alpha_composite(arrow, (9, 8))
-        return up(b, 4)
 
-    for name, lp, rp in (("arrows", False, False), ("arrows_left", True, False), ("arrows_right", False, True)):
-        img = Image.new("RGBA", (960, 720), (0, 0, 0, 0))
-        paste(img, pad(lp), 10, 606)
-        paste(img, ImageOps.mirror(pad(rp)), 830, 606)
-        save("Touch Controls", name, img, 480, 360)
+def make_touch_pads():
+    """On-screen buttons for MOBILE: left, right and an optional bottom SWAP, in 3 sizes."""
+    for size, (w, h) in PAD_SIZES.items():
+        for pressed in (False, True):
+            suffix = "_on" if pressed else ""
+            fill = (90, 200, 255, 200) if pressed else (20, 26, 50, 150)
+            b = rrect(w, h, fill, K, inner=(255, 255, 255, 110), cut=2)
+            b.alpha_composite(ARROW_PAD, ((w - 12) // 2, (h - 10) // 2))
+            save("Touch Controls", f"left{size}{suffix}", up(b, 4))
+            save("Touch Controls", f"right{size}{suffix}", ImageOps.mirror(up(b, 4)))
+            tfill = (110, 230, 210, 220) if pressed else (30, 165, 150, 170)
+            sb = up(rrect(w, h, tfill, K, inner=(255, 255, 255, 110), cut=2), 4)
+            word = text("SWAP", 2, WHITE, None, shadow=(10, 60, 55, 255))
+            icon = up(SWAP_ICON, 4)
+            top = (sb.height - (icon.height + 6 + word.height)) // 2
+            paste_c(sb, icon, sb.width / 2, top)
+            paste_c(sb, word, sb.width / 2, top + icon.height + 6)
+            save("Touch Controls", f"swap{size}{suffix}", sb)
+    # where every pad goes for each (spot, size): index = (spot - 1) * 3 + size
+    m = 6
+    lx, rx, py, sx, sy = [], [], [], [], []
+    for spot in (1, 2, 3):
+        for size in (1, 2, 3):
+            w, h = PAD_SIZES[size][0] * 2, PAD_SIZES[size][1] * 2
+            y = -180 + m + h / 2
+            if spot == 1:          # corners, extra SWAP above the right arrow
+                l, r = -240 + m + w / 2, 240 - m - w / 2
+                s_x, s_y = r, y + h + 6
+            elif spot == 2:        # both arrows on the left, SWAP bottom-right
+                l = -240 + m + w / 2
+                r = l + w + 6
+                s_x, s_y = 240 - m - w / 2, y
+            else:                  # both arrows on the right, SWAP bottom-left
+                r = 240 - m - w / 2
+                l = r - w - 6
+                s_x, s_y = -240 + m + w / 2, y
+            lx.append(l); rx.append(r); py.append(y); sx.append(s_x); sy.append(s_y)
+    GEO["pads"] = {"pad lx": lx, "pad rx": rx, "pad y": py, "pad sx": sx, "pad sy": sy}
+
+
+KEY_NAMES = list("abcdefghijklmnopqrstuvwxyz") + list("0123456789") + \
+    ["space", "left arrow", "right arrow", "up arrow", "down arrow"]
+DEFAULT_KEYS = ["left arrow", "a", "right arrow", "d", "space", "w", "1", "z", "2", "x"]
+KEY_ACTIONS = ["MOVE LEFT", "MOVE RIGHT", "NEXT BIN", "SWAP MINI 1", "SWAP MINI 2"]
+
+
+def arrow_icon(name):
+    a = grid([
+        "...K...",
+        "..KK...",
+        ".KKKKKK",
+        "KKKKKKK",
+        ".KKKKKK",
+        "..KK...",
+        "...K...",
+    ], pal())
+    return {"left arrow": a, "right arrow": ImageOps.mirror(a),
+            "up arrow": a.transpose(Image.Transpose.ROTATE_270),
+            "down arrow": a.transpose(Image.Transpose.ROTATE_90)}[name]
+
+
+def key_label_art(name, long):
+    """Dark pixel label for a key, 1 art px = 1 font px."""
+    if name.endswith("arrow"):
+        icon = arrow_icon(name)
+        if not long:
+            return icon
+        word = text_art(name.split()[0].upper(), K, None)
+        img = Image.new("RGBA", (icon.width + 3 + word.width, 8), (0, 0, 0, 0))
+        img.alpha_composite(icon, (0, 0))
+        img.alpha_composite(word, (icon.width + 3, 0))
+        return img
+    return text_art(name.upper(), K, None)
+
+
+def make_key_boxes():
+    light, low = (232, 234, 242, 255), (175, 180, 196, 255)
+    for name in KEY_NAMES + ["wait"]:
+        lab = text_art("PRESS KEY", K, None) if name == "wait" else key_label_art(name, True)
+        fill = GOLD if name == "wait" else light
+        for hover in (False, True):
+            b = rrect(40, 12, fill, K, lo=shade(fill, 0.78) if name == "wait" else low, lo_rows=2, cut=1)
+            if hover:
+                b = add_outline(b, (255, 240, 140, 255), diag=False)
+            else:
+                b = ImageOps.expand(b, 1, (0, 0, 0, 0))
+            b = up(b, 4)                       # 168 x 56 (= 84 x 28 on stage)
+            t = up(lab, 3 if lab.width * 3 <= 148 else 2)   # label pixels are smaller than the box's
+            paste(b, t, (b.width - t.width) // 2, 4 + (40 - t.height) // 2)
+            save("Key Box", f"key_{name}" + ("_hover" if hover else ""), b)
+        if name != "wait":
+            lab = key_label_art(name, False)
+            w = max(10, lab.width + 4)
+            cap = rrect(w, 12, light, K, lo=low, lo_rows=1, cut=1)
+            cap.alpha_composite(lab, ((w - lab.width) // 2, 2 if lab.height == 8 else 2))
+            save("Key Box", f"hud_{name}", up(cap, 2))
+
+
+def make_controls_panels():
+    hint = (180, 190, 220, 255)
+    for tab in ("pc", "mobile"):
+        img = panel_base(230, 150)
+        W = img.width
+        paste_c(img, text("CONTROLS", 4, GOLD, K, shadow=(10, 12, 30, 255)), W / 2, 12)
+        if tab == "pc":
+            for col_x, lab in ((540, "KEY 1"), (740, "KEY 2")):
+                paste_c(img, text(lab, 2, hint, None), col_x, 152)
+            for r, act in enumerate(KEY_ACTIONS):
+                cy = 208 + r * 56
+                paste(img, text(act, 3, WHITE, K), 36, cy - 15)
+            paste_c(img, text("Click a box, then press any key.", 2, hint, None), W / 2, 468)
+            paste_c(img, text("Same key twice? The two boxes swap.", 2, hint, None), W / 2, 490)
+        else:
+            for r in range(4):
+                cy = 204 + r * 68
+                paste(img, text(MOBILE_OPTIONS[r + 1][0], 3, WHITE, K), 36, cy - 15)
+            paste_c(img, text("Tap a button to change it.", 2, hint, None), W / 2, 468)
+            paste_c(img, text("Used when you pick MOBILE before a game.", 2, hint, None), W / 2, 490)
+        save("Panel", f"controls_{tab}", img)
+    GEO["key_box_xy"] = [(40 if i % 2 == 0 else 140, 64 - 28 * (i // 2)) for i in range(10)]
+
+
+def make_controls_buttons():
+    tabs = {"pc": ("PC KEYS", (60, 125, 225)), "mobile": ("MOBILE", (30, 165, 150))}
+    for key, (label, col) in tabs.items():
+        for state in ("on", "off"):
+            c = col if state == "on" else (85, 92, 120)
+            for hover in (False, True):
+                img = button_img(70, 14, c, hover)
+                t = text(label, 3, WHITE if state == "on" else (200, 205, 220, 255), None, shadow=shade(rgba(c), 0.45))
+                paste(img, t, (img.width - t.width) // 2, (img.height - t.height) // 2 - 2)
+                save("Button", f"tab_{key}_{state}" + ("_hover" if hover else ""), img)
+    for hover in (False, True):
+        img = button_img(60, 13, (205, 80, 80), hover)
+        t = text("RESET", 3, WHITE, None, shadow=(110, 30, 30, 255))
+        paste(img, t, (img.width - t.width) // 2, (img.height - t.height) // 2 - 2)
+        save("Button", "reset" + ("_hover" if hover else ""), img)
+    tri = grid(["K...", "KK..", "KWK.", "KWWK", "KWK.", "KK..", "K..."], pal(W=(255, 255, 255)))
+    for n, (_label, values) in MOBILE_OPTIONS.items():
+        for vi, val in enumerate(values, start=1):
+            for hover in (False, True):
+                img = button_img(100, 14, (30, 165, 150), hover)
+                t = text(val, 2, WHITE, None, shadow=(10, 60, 55, 255))
+                paste(img, t, (img.width - t.width) // 2, (img.height - t.height) // 2 - 2)
+                paste(img, up(ImageOps.mirror(tri), 2), 28, (img.height - 14) // 2 - 2)
+                paste(img, up(tri, 2), img.width - 28 - 8, (img.height - 14) // 2 - 2)
+                save("Button", f"opt{n}_{vi}" + ("_hover" if hover else ""), img)
 
 
 def make_music_icon():
@@ -1048,7 +1202,12 @@ def main():
     make_trash()
     make_tips()
     make_music_icon()
-    make_touch_arrows()
+    make_touch_pads()
+    make_key_boxes()
+    make_controls_panels()
+    make_controls_buttons()
+    GEO["key_names"] = KEY_NAMES
+    GEO["default_keys"] = DEFAULT_KEYS
     GEO["items"] = [{"name": n, "tag": t, "bin": b} for n, t, b, _ in ITEMS]
     with open(os.path.join(OUT, "manifest.json"), "w") as f:
         json.dump({"costumes": manifest, "geo": GEO}, f, indent=1)
