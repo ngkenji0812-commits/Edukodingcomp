@@ -333,209 +333,274 @@ bottle = grid([
 ], pal(B=(50, 120, 220), b=(30, 80, 160), c=(190, 232, 245), w=(255, 255, 255), C=(130, 190, 215),
        L=(60, 170, 90), l=(40, 120, 60), W=(255, 255, 255)))
 
-news = grid([
+# plain wrapping paper (passes the scrunch test) with a folded corner
+wrap = grid([
     "................",
+    "..KKKKKKKKK.....",
+    "..KRRRRRRRKK....",
+    "..KRWRRRWRKwK...",
+    "..KRRRRRRRKwwK..",
+    "..KRRRWRRRKKKKK.",
+    "..KRWRRRRRRWRrK.",
+    "..KRRRRRWRRRRrK.",
+    "..KRRWRRRRRWRrK.",
+    "..KRRRRRRRRRRrK.",
+    "..KRWRRRWRRRRrK.",
+    "..KRRRRRRRRWRrK.",
+    "..KRRRWRRRRRRrK.",
+    "..KrrrrrrrrrrrK.",
+    "..KKKKKKKKKKKKK.",
     "................",
-    "..KKKKKKKKKKKK..",
-    "..KPPPPPPPPPpK..",
-    "..KPddddddddpK..",
-    "..KPPPPPPPPPpK..",
-    "..KPggPmmmmmpK..",
-    "..KPggPPPPPPpK..",
-    "..KPggPmmmmmpK..",
-    "..KPPPPPPPPPpK..",
-    "..KPmmmmPmmmpK..",
-    "..KPPPPPPPPPpK..",
-    "..KPmmmPmmmmpK..",
-    "..KppppppppppK..",
-    "..KKKKKKKKKKKK..",
-    "................",
-], pal(P=(240, 236, 224), p=(190, 184, 170), d=(40, 40, 50), g=(150, 150, 165), m=(120, 120, 132)))
+], pal(R=(205, 45, 55), r=(150, 30, 40), W=(255, 235, 235), w=(235, 225, 205)))
 
-carton = grid([
+xcard = grid([
     "................",
-    "......KKKK......",
-    "......KWWK......",
+    "..KKKKKKKKKKK...",
+    "..KRRRRRRRRRK...",
+    "..KRWWWYWWWRKK..",
+    "..KRWWGGGWWRKsK.",
+    "..KRWWWGWWWRKsK.",
+    "..KRWWGGGWWRKsK.",
+    "..KRWGGGGGWRKsK.",
+    "..KRWWWbWWWRKsK.",
+    "..KRWWWWWWWRKsK.",
+    "..KRWmmmmmWRKsK.",
+    "..KRWWWWWWWRKsK.",
+    "..KRRRRRRRRRKsK.",
+    "..KKKKKKKKKKKsK.",
+    "...KKKKKKKKKKKK.",
+    "................",
+], pal(R=(200, 45, 55), W=(250, 248, 238), Y=(255, 210, 50), G=(50, 150, 70), b=(120, 80, 40),
+       m=(200, 60, 70), s=(215, 210, 195)))
+
+giftbox = grid([
+    "................",
+    "....KK....KK....",
+    "...KGGK..KGGK...",
+    "...KGgGKKGgGK...",
+    "....KGGGGGGK....",
+    "..KKKKKGGKKKKK..",
+    "..KRRRRGGRRRRK..",
+    "..KrrrrGGrrrrK..",
+    "..KKKKKGGKKKKK..",
+    "...KRRRGGRRRK...",
+    "...KRWRGGRRrK...",
+    "...KRRRGGRRrK...",
+    "...KRRRGGRRrK...",
+    "...KRRRGGRRrK...",
+    "...KrrrGgrrrK...",
+    "...KKKKKKKKKK...",
+], pal(R=(215, 50, 60), r=(160, 32, 45), W=(255, 150, 150), G=(70, 180, 80), g=(40, 120, 50)))
+
+giftbag = grid([
+    "................",
     ".....KKKKKK.....",
-    "....KWWWWWsK....",
-    "...KWWWWWWWsK...",
-    "...KKKKKKKKKK...",
-    "...KBBBBBBBbK...",
-    "...KBBBWBBBbK...",
-    "...KBBWWWBBbK...",
-    "...KBBWWWBBbK...",
-    "...KBBBBBBBbK...",
-    "...KWWWWWWWsK...",
-    "...KWWWWWWWsK...",
-    "...KKKKKKKKKK...",
+    "....KK....KK....",
+    "....K......K....",
+    "..KKKKKKKKKKKK..",
+    "..KGGGGGGGGGgK..",
+    "..KGGGGYGGGGgK..",
+    "..KGGGYYYGGGgK..",
+    "..KGGYYYYYGGgK..",
+    "..KGGGYYYGGGgK..",
+    "..KGGGYGYGGGgK..",
+    "..KGGGGGGGGGgK..",
+    "..KGGGGGGGGGgK..",
+    "..KggggggggggK..",
+    "..KKKKKKKKKKKK..",
     "................",
-], pal(W=(248, 248, 240), s=(196, 200, 206), B=(64, 132, 224), b=(40, 90, 170)))
+], pal(G=(45, 150, 85), g=(30, 105, 60), Y=(255, 215, 70)))
 
-jar = grid([
+bow = grid([
     "................",
-    "....KKKKKKKK....",
-    "....KYYYYYYK....",
-    "....KyyyyyyK....",
-    "....KKKKKKKK....",
-    "...KgggggggGK...",
-    "..KgwggggggGGK..",
-    "..KgwgggggggGK..",
-    "..KgwgggggggGK..",
-    "..KgggggggggGK..",
-    "..KgwgggggggGK..",
-    "..KgggggggggGK..",
-    "..KgggggggggGK..",
-    "...KGGGGGGGGK...",
-    "....KKKKKKKK....",
     "................",
-], pal(Y=(245, 185, 60), y=(200, 130, 35), g=(200, 238, 240), w=(255, 255, 255), G=(140, 200, 210)))
+    ".KKK........KKK.",
+    "KRRRKK....KKRRRK",
+    "KRWRRRK..KRRRWRK",
+    "KRRRRRRKKRRRRRRK",
+    "KRRRRRKRRKRRRRRK",
+    ".KrRRKKRRKKRRrK.",
+    "..KKKrKKKKrKKK..",
+    "....KRRKKRRK....",
+    "...KRRK..KRRK...",
+    "...KRK....KRK...",
+    "..KRK......KRK..",
+    "..KKK......KKK..",
+    "................",
+    "................",
+], pal(R=(225, 55, 70), r=(160, 35, 50), W=(255, 170, 175)))
 
-shirt = grid([
+sweater = grid([
     "................",
     "................",
     "....KKK..KKK....",
-    "..KKTTTKKTTTKK..",
-    ".KTTTTTTTTTTTTK.",
-    "KTTTTTTTTTTTTTTK",
-    "KTTTKTTTTTTKTTTK",
-    ".KKKKTTTTTTKKKK.",
-    "....KTTTTTTK....",
-    "....KTTpqTTK....",
-    "....KTTqpTTK....",
-    "....KTTTTTTK....",
-    "....KTTTTTTK....",
-    "....KttttttK....",
+    "..KKGGGKKGGGKK..",
+    ".KGGGGGGGGGGGGK.",
+    "KGWGWGWGWGWGWGWK",
+    "KRRRKGGGGGGKRRRK",
+    ".KKKKGWGGWGKKKK.",
+    "....KGGGGGGK....",
+    "....KGGYGGGK....",
+    "....KGYYYGGK....",
+    "....KGGYGGGK....",
+    "....KWGWGWGK....",
+    "....KRRRRRRK....",
     "....KKKKKKKK....",
     "................",
-], pal(T=(240, 138, 40), t=(190, 95, 25), p=(80, 160, 220), q=(50, 110, 180)))
+], pal(G=(40, 140, 75), W=(250, 250, 250), R=(210, 45, 55), Y=(255, 210, 60)))
 
-box = grid([
-    "................",
-    "................",
-    "..KKKKKKKKKKKK..",
-    "..KoOOOttOOOoK..",
-    "..KoOOOttOOOoK..",
-    "..KKKKKttKKKKK..",
-    "..KOOOOttOOOOK..",
-    "..KOOOOttOOOOK..",
-    "..KOOOOOOOOOOK..",
-    "..KOkOkOOOOOOK..",
-    "..KOkkkOOOOOOK..",
-    "..KOOOOOOOOOOK..",
-    "..KooooooooooK..",
-    "..KKKKKKKKKKKK..",
-    "................",
-    "................",
-], pal(O=(205, 145, 80), o=(160, 105, 50), t=(235, 205, 145), k=(110, 70, 35)))
+glitter = grid([
+    "............W...",
+    ".....KKKKK.WWW..",
+    "...KKMmMMMKKW...",
+    "..KMMMYMMmMMK...",
+    "..KmMMMMKMMMMK..",
+    ".KMMYMMKMMMYMK..",
+    ".KMMMMMMMMMMMK..",
+    ".KMmMKMMMYMMmK..",
+    ".KMMMMMYMMMMK...",
+    "..KMYMMMMmMMK...",
+    "..KMMMmMMMMK....",
+    "...KKMMMYKK.....",
+    ".....KKKK.......",
+    "..W.............",
+    ".WWW............",
+    "..W.............",
+], pal(M=(160, 80, 200), m=(215, 160, 245), Y=(255, 225, 90), W=(255, 255, 255)))
 
 
-def make_tire():
+def make_tinsel():
     a = np.zeros((16, 16, 4), np.uint8)
-    c = 7.5
-    for y in range(16):
-        for x in range(16):
-            r = math.hypot(x - c, y - c)
-            ang = math.atan2(y - c, x - c)
-            if 3.4 <= r <= 7.4:
-                if r < 4.4:
-                    a[y, x] = (150, 150, 165, 255)          # rim
-                elif r > 5.9:
-                    a[y, x] = (75, 75, 88, 255) if int((ang + math.pi) / (2 * math.pi) * 14) % 2 else (52, 52, 62, 255)
-                else:
-                    a[y, x] = (62, 62, 74, 255)
-    img = Image.fromarray(a, "RGBA")
-    # outline inside the shape
-    m = mask_of(img)
-    edge = m & ~(~dilate(~m, diag=False))
-    arr = np.asarray(img).copy()
-    arr[edge] = K
-    arr[5, 5] = (210, 210, 220, 255)  # little shine on the rim
-    return Image.fromarray(arr, "RGBA")
+    for x in range(1, 15):
+        yc = 8 + 3.2 * math.sin((x - 1) / 2.2)
+        for dy in range(-2, 3):
+            y = int(round(yc + dy))
+            col = (255, 214, 80, 255) if (x + dy) % 2 == 0 else (225, 150, 35, 255)
+            if abs(dy) == 2 and x % 2:
+                col = (255, 248, 200, 255)
+            a[y, x] = col
+    m = a[..., 3] > 0
+    a[dilate(m, diag=False) & ~m] = K
+    return Image.fromarray(a, "RGBA")
 
 
-tire = make_tire()
+tinsel = make_tinsel()
 
-
-def make_straw():
-    a = np.zeros((16, 16, 4), np.uint8)
-    pts = [(4.0, 14.0), (9.5, 5.0), (13.0, 2.5)]
-    fill = np.zeros((16, 16), bool)
-    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-        for t in np.linspace(0, 1, 80):
-            x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
-            for yy in range(16):
-                for xx in range(16):
-                    if math.hypot(xx - x, yy - y) <= 0.95:
-                        fill[yy, xx] = True
-    for yy in range(16):
-        for xx in range(16):
-            if fill[yy, xx]:
-                a[yy, xx] = (235, 60, 70, 255) if ((xx + yy) // 2) % 2 else (255, 255, 255, 255)
-    img = Image.fromarray(a, "RGBA")
-    ring = dilate(fill) & ~fill
-    arr = np.asarray(img).copy()
-    arr[ring] = K
-    return Image.fromarray(arr, "RGBA")
-
-
-straw = make_straw()
-
-bag = grid([
+plate = grid([
     "................",
-    "...KKK....KKK...",
-    "..KwwwK..KwwwK..",
-    "..KwKwK..KwKwK..",
-    "..KwKwK..KwKwK..",
-    ".KwwKwwKKwwKwwK.",
-    ".KwwwwwwwwwwwsK.",
-    "KwwwwwwwwwwwwwsK",
-    "KwwwwwwwwwwwwwsK",
-    "KwwsswwwwwwwwwsK",
-    "KwwwwwwwwwsswwsK",
-    "KswwwwwwwwwwwwsK",
-    "KsswwwwwwwwwwssK",
-    ".KssssssssssssK.",
-    "..KKKKKKKKKKKK..",
     "................",
-], pal(w=(246, 248, 252), s=(196, 204, 216)))
+    "................",
+    "....KKKKKKKK....",
+    "..KKRRRRRRRRKK..",
+    ".KRRWWWWWWWWRRK.",
+    "KRRWWWWWWWWWWRRK",
+    "KRWWWWWGrWWWWWRK",
+    "KRWWWWGGrrWWWWRK",
+    "KRRWWWWWWWWWWRRK",
+    ".KRRWWWWWWWWRRK.",
+    "..KKRRRRRRRRKK..",
+    "....KKKKKKKK....",
+    "................",
+    "................",
+    "................",
+], pal(R=(215, 55, 60), W=(250, 250, 246), G=(60, 150, 70), r=(235, 45, 50)))
 
-cup = grid([
-    "................",
+pcup = grid([
     "................",
     "..KKKKKKKKKKKK..",
-    "..KWWWWWWWWWsK..",
-    "..KKKKKKKKKKKK..",
-    "...KWWWdWWWsK...",
-    "...KWdWWWWWsK...",
-    "...KWWWWdWWsK...",
-    "....KWWWWWsK....",
-    "....KWdWWWsK....",
-    "....KWWWdWsK....",
-    "....KWWWWWsK....",
-    ".....KWdWsK.....",
+    "..KWWWWWWWWWWK..",
+    "..KRRRRRRRRRrK..",
+    "...KRhRRRRRrK...",
+    "...KRhRRRRRrK...",
+    "...KRRRRRRRrK...",
+    "...KWWWWWWWWK...",
+    "....KRhRRRrK....",
+    "....KRhRRRrK....",
+    "....KRRRRRrK....",
+    "....KRRRRRrK....",
+    ".....KrrrrK.....",
     ".....KKKKKK.....",
     "................",
     "................",
-], pal(W=(252, 252, 248), d=(212, 212, 206), s=(188, 190, 196)))
+], pal(W=(250, 250, 250), R=(220, 45, 55), r=(160, 30, 40), h=(255, 140, 140)))
 
-fork = grid([
+orange = grid([
     "................",
-    ".....K.K.K.K....",
-    "....KWKWKWKWK...",
-    "....KWKWKWKWK...",
-    "....KWKWKWKWK...",
-    "....KWWWWWWWK...",
-    ".....KWWWWsK....",
-    "......KWWsK.....",
-    ".......KWK......",
-    ".......KWK......",
-    ".......KWK......",
-    "......KWWsK.....",
-    "......KWWsK.....",
-    "......KWWsK.....",
-    ".......KKK......",
     "................",
-], pal(W=(250, 250, 250), s=(200, 200, 210)))
+    "................",
+    "..K..........K..",
+    "..KK........KK..",
+    ".KOOK......KOOK.",
+    ".KOwOKKKKKKOwOK.",
+    ".KOwwwwwwwwwwOK.",
+    ".KOOwwwwwwwwOOK.",
+    "..KOOOOOOOOOOK..",
+    "..KOOOOOOOOOoK..",
+    "...KOOOOOOOoK...",
+    "....KKooooKK....",
+    "......KKKK......",
+    "................",
+    "................",
+], pal(O=(250, 150, 35), o=(200, 105, 25), w=(255, 240, 205)))
+
+carrot = grid([
+    "................",
+    "..........K.K...",
+    ".........KGKGK..",
+    "........KGGKGK..",
+    ".......KKKGGK...",
+    "......KOOOKK....",
+    ".....KOOoOK.....",
+    "....KOOOOOK.....",
+    "...KOoOOOK......",
+    "..KOOOOoK.......",
+    ".KOOOOOK..KK....",
+    ".KOoOOK..KOOK...",
+    "KOOOK...KOoOK...",
+    "KKKK.....KOK....",
+    ".........KK.....",
+    "................",
+], pal(O=(245, 135, 40), o=(200, 95, 25), G=(80, 170, 70)))
+
+
+pine_branch = grid([
+    "................",
+    ".......KK.......",
+    "......KGGK......",
+    ".....KGGGgK.....",
+    "......KGgK......",
+    ".....KGGGgK.....",
+    "....KGGWGGgK....",
+    ".....KGGGgK.....",
+    "....KGGGGGgK....",
+    "...KGWGGGGGgK...",
+    "....KKGGGgKK....",
+    "...KGGGGGWGgK...",
+    "..KGGGGGGGGGgK..",
+    "..KKKKKbbKKKKK..",
+    "......KbbK......",
+    "......KKKK......",
+], pal(G=(55, 150, 75), g=(35, 110, 55), W=(245, 250, 255), b=(120, 80, 40)))
+
+
+rice = grid([
+    "................",
+    "................",
+    "................",
+    "................",
+    "......KKKK......",
+    "....KKWWWWKK....",
+    "...KWWwWWWWWK...",
+    "..KWWWWWWwWWWK..",
+    "..KWwWWWWWWWWK..",
+    ".KKKKKKKKKKKKKK.",
+    "KGGGGGGGGGGGGGGK",
+    ".KGgGGGgGGGgGGK.",
+    "..KKKKKKKKKKKK..",
+    "................",
+    "................",
+    "................",
+], pal(W=(252, 252, 246), w=(220, 220, 210), G=(70, 170, 70), g=(40, 120, 45)))
 
 # ---------------------------------------------------------- B3 (hazardous) items
 battery = grid([
@@ -557,7 +622,33 @@ battery = grid([
     "................",
 ], pal(s=(200, 205, 215), c=(230, 140, 60), C=(180, 100, 40), k=(45, 45, 55), h=(90, 90, 105), W=(255, 255, 255)))
 
-spray = grid([
+
+def make_fairy_lights():
+    a = np.zeros((16, 16, 4), np.uint8)
+    wire = (40, 90, 50, 255)
+    for x in range(0, 16):
+        y = int(round(4 + 2.5 * math.sin(x / 2.6)))
+        a[y, x] = wire
+    bulbs = [(2, (235, 60, 60)), (6, (255, 210, 50)), (10, (70, 150, 240)), (14, (90, 200, 90))]
+    for bx, col in bulbs:
+        by = int(round(4 + 2.5 * math.sin(bx / 2.6)))
+        a[by + 1, bx] = (90, 95, 100, 255)
+        for yy in range(by + 2, by + 6):
+            for xx in range(bx - 1, bx + 1):
+                if 0 <= xx < 16 and yy < 16:
+                    a[yy, xx] = (*col, 255)
+        if by + 2 < 16:
+            a[by + 2, bx - 1] = (255, 255, 255, 255)
+    # a broken bulb: cracked and grey
+    a[12:14, 6:8] = (130, 130, 140, 255)
+    m = a[..., 3] > 0
+    a[dilate(m, diag=False) & ~m] = K
+    return Image.fromarray(a, "RGBA")
+
+
+fairy_lights = make_fairy_lights()
+
+snowspray = grid([
     "................",
     ".......KKK......",
     "......KKwK......",
@@ -566,34 +657,16 @@ spray = grid([
     "....KKKKKKKK....",
     "....KssssssK....",
     "....KRRRRRrK....",
-    "....KRWWWRrK....",
-    "....KRRRRRrK....",
-    "....KRWWWRrK....",
+    "....KRRBRRrK....",
+    "....KRBBBRrK....",
+    "....KRRBRRrK....",
     "....KRRRRRrK....",
     "....KRRRRRrK....",
     "....KssssssK....",
     "....KKKKKKKK....",
     "................",
-], pal(w=(220, 220, 220), q=(230, 70, 70), s=(200, 205, 215), R=(60, 150, 200), r=(35, 100, 150), W=(255, 255, 255)))
-
-lamp = grid([
-    "....KKKKKKK.....",
-    "...KwWWWWWwK....",
-    "...KKKKKKKKK....",
-    "...KwWWWWWwK....",
-    "...KKKKKKKKK....",
-    "...KwWWWWWwK....",
-    "...KKKKKKKKK....",
-    "....KwWWWwK.....",
-    ".....KKKKK......",
-    "....KbbbbbK.....",
-    "....KbbbbbK.....",
-    ".....KgggK......",
-    ".....KGGGK......",
-    ".....KgggK......",
-    "......KKK.......",
-    "................",
-], pal(W=(250, 250, 240), w=(205, 220, 225), b=(225, 225, 215), g=(190, 190, 200), G=(140, 140, 155)))
+], pal(w=(220, 220, 220), q=(220, 50, 60), s=(200, 205, 215), R=(240, 245, 252), r=(170, 185, 210),
+       B=(80, 150, 235)))
 
 WARN = grid([
     "...K...",
@@ -613,193 +686,125 @@ def with_warning(art):
     return img
 
 
-battery, spray, lamp = with_warning(battery), with_warning(spray), with_warning(lamp)
-
-# ---------------------------------------------------------- food scraps (COMPOST)
-banana = grid([
-    "................",
-    ".......KK.......",
-    "......KbK.......",
-    "......KYK.......",
-    ".....KYYYK......",
-    "....KYYYYYK.....",
-    "...KYyYYYyYK....",
-    "..KYYKyYyKYYK...",
-    ".KYYK.KyyK.KYK..",
-    ".KYK..KyyK..KYK.",
-    "KYK...KyyK...KK.",
-    "KK....KyyK......",
-    "......KyyK......",
-    "......KwwK......",
-    ".......KK.......",
-    "................",
-], pal(b=(90, 60, 30), Y=(250, 215, 60), y=(250, 240, 190), w=(240, 235, 210)))
-apple = grid([
-    "................",
-    ".......KK.......",
-    "........KK......",
-    "......KKKKK.....",
-    ".....KRRRrRK....",
-    "....KRRRRRRrK...",
-    ".....KWWWWWK....",
-    "......KWsWK.....",
-    "......KWWWK.....",
-    "......KWsWK.....",
-    ".....KWWWWWK....",
-    "....KRRRRRRrK...",
-    ".....KRRRRrK....",
-    "......KKKKK.....",
-    "................",
-    "................",
-], pal(R=(220, 50, 55), r=(160, 30, 40), W=(250, 240, 200), s=(120, 70, 40)))
-rice = grid([
-    "................",
-    "................",
-    "................",
-    "................",
-    "......KKKK......",
-    "....KKWWWWKK....",
-    "...KWWwWWWWWK...",
-    "..KWWWWWWwWWWK..",
-    "..KWwWWWWWWWWK..",
-    ".KKKKKKKKKKKKKK.",
-    "KGGGGGGGGGGGGGGK",
-    ".KGgGGGgGGGgGGK.",
-    "..KKKKKKKKKKKK..",
-    "................",
-    "................",
-    "................",
-], pal(W=(252, 252, 246), w=(220, 220, 210), G=(70, 170, 70), g=(40, 120, 45)))
-leaves = grid([
-    "................",
-    ".........KKK....",
-    "........KOOOK...",
-    ".......KOOoOK...",
-    "......KOOoOOK...",
-    "..KK..KOoOOK....",
-    ".KBBK.KOoOK.....",
-    "KBBbBKKOOK......",
-    "KBBBbBKKK.......",
-    "KBBBBbBK........",
-    ".KBBBBbK........",
-    "..KBBBBK........",
-    "...KKKbK........",
-    "......KbK.......",
-    ".......K........",
-    "................",
-], pal(O=(230, 130, 40), o=(160, 80, 25), B=(175, 120, 55), b=(110, 70, 30)))
+battery, fairy_lights, snowspray = with_warning(battery), with_warning(fairy_lights), with_warning(snowspray)
 
 
-# ---------------------------------------------------------- power-ups (bubbles)
+# ---------------------------------------------------------- power-ups: Christmas ornaments from Santa
 def orb(fill, icon_rows, icon_pal):
     a = np.zeros((16, 16, 4), np.uint8)
-    c = 7.5
+    cx, cy, r = 7.5, 9.0, 6.4
     for y in range(16):
         for x in range(16):
-            if math.hypot(x - c, y - c) <= 7.6:
-                a[y, x] = shade(rgba(fill), 1.25 - 0.45 * (y / 15))
+            if math.hypot(x - cx, y - cy) <= r:
+                a[y, x] = shade(rgba(fill), 1.25 - 0.45 * ((y - 2) / 13))
+    a[1:3, 6:10] = (230, 190, 80, 255)                  # gold cap
+    a[1, 6:10] = (255, 235, 150, 255)
     m = a[..., 3] > 0
-    edge = m & ~(~dilate(~m, diag=False))
+    edge = dilate(m, diag=False) & ~m
     a[edge] = K
-    a[3, 4] = a[3, 5] = a[4, 3] = (255, 255, 255, 255)
+    a[0, 7:9] = K                                       # hook
+    a[5, 5] = a[5, 6] = a[6, 4] = (255, 255, 255, 255)
     img = Image.fromarray(a, "RGBA")
     icon = add_outline(grid(icon_rows, icon_pal), K, diag=False)
-    img.alpha_composite(icon, ((16 - icon.width) // 2, (16 - icon.height) // 2 + 1))
+    img.alpha_composite(icon, ((16 - icon.width) // 2, 9 - icon.height // 2 + 1))
     return img
 
 
-slow_orb = orb((120, 220, 255), ["YYYYY", ".YYY.", "..Y..", ".YYY.", "YYYYY"], pal(Y=(255, 210, 60)))
-magnet_orb = orb((255, 150, 210), ["GG.GG", "RR.RR", "RR.RR", "RRRRR", ".RRR."], pal(G=(220, 225, 235), R=(230, 50, 60)))
-heart_orb = orb((255, 170, 180), ["RR.RR", "RRRRR", "RRRRR", ".RRR.", "..R.."], pal(R=(235, 40, 70)))
-shield_orb = orb((150, 255, 180), ["BBBBB", "BWBBB", "BBBBB", ".BBB.", "..B.."], pal(B=(60, 120, 230), W=(220, 240, 255)))
+slow_orb = orb((110, 190, 250), ["W.W.W", ".WWW.", "WWWWW", ".WWW.", "W.W.W"], pal(W=(255, 255, 255)))
+magnet_orb = orb((70, 175, 90), ["WW.WW", "RR.RR", "WW.WW", "RRRRR", ".WWW."], pal(W=(255, 255, 255), R=(230, 45, 55)))
+heart_orb = orb((255, 160, 175), ["RR.RR", "RRRRR", "RRRRR", ".RRR.", "..R.."], pal(R=(225, 35, 65)))
+shield_orb = orb((70, 110, 220), ["..Y..", ".YYY.", "YYYYY", ".YYY.", "Y...Y"], pal(Y=(255, 215, 60)))
 
 
 # ---------------------------------------------------------- the item table
 ITEMS = [
+    # ---- RECYCLE
+    dict(key="wrap", en="Wrapping Paper", id="Kertas Kado", ten="WRAP PAPER", tid="KERTAS KADO", bin="recycle", art=wrap,
+         fen=["Plain wrapping paper can be recycled.", "Do the scrunch test: if it stays in a",
+              "ball, it can go in the recycling!"],
+         fid=["Kertas kado polos bisa didaur ulang.", "Coba remas: kalau tetap menggumpal,",
+              "berarti bisa didaur ulang!"]),
     dict(key="soda", en="Soda Can", id="Kaleng Soda", ten="SODA CAN", tid="KALENG", bin="recycle", art=soda,
-         fen=["Aluminum cans can be recycled again and", "again. That saves about 95% of the energy",
-              "needed to make new aluminum."],
-         fid=["Kaleng aluminium bisa didaur ulang terus-", "menerus. Hemat sekitar 95% energi dibanding",
-              "membuat aluminium baru."]),
+         fen=["Party drinks! Aluminum cans can be", "recycled again and again. That saves",
+              "about 95% of the energy."],
+         fid=["Minuman pesta! Kaleng aluminium bisa", "didaur ulang terus-menerus. Hemat",
+              "sekitar 95% energi."]),
+    dict(key="xcard", en="Christmas Card", id="Kartu Natal", ten="XMAS CARD", tid="KARTU NATAL", bin="recycle",
+         art=xcard,
+         fen=["Paper Christmas cards can be recycled -", "but not the glittery parts!"],
+         fid=["Kartu Natal kertas bisa didaur ulang -", "kecuali bagian yang berglitter!"]),
     dict(key="bottle", en="Plastic Bottle", id="Botol Plastik", ten="BOTTLE", tid="BOTOL", bin="recycle", art=bottle,
          fen=["Empty it, rinse it, then recycle it.", "Recycled bottles can become new bottles",
               "or even fabric for clothes!"],
          fid=["Kosongkan, bilas, lalu daur ulang.", "Botol daur ulang bisa jadi botol baru",
               "atau bahan kain untuk baju!"]),
-    dict(key="news", en="Newspaper", id="Koran", ten="NEWSPAPER", tid="KORAN", bin="recycle", art=news,
-         fen=["Old paper can be recycled into new paper,", "so fewer trees need to be cut down."],
-         fid=["Kertas bekas bisa didaur ulang jadi kertas", "baru, jadi lebih sedikit pohon ditebang."]),
-    dict(key="carton", en="Milk Carton", id="Kotak Susu", ten="CARTON", tid="KOTAK SUSU", bin="recycle", art=carton,
-         fen=["Milk cartons are paper with thin layers", "of plastic (and sometimes foil).",
-              "Flatten it before you recycle it."],
-         fid=["Kotak susu terbuat dari kertas dengan", "lapisan tipis plastik (kadang foil).",
-              "Pipihkan sebelum didaur ulang."]),
-    dict(key="jar", en="Glass Jar", id="Toples Kaca", ten="GLASS JAR", tid="TOPLES", bin="reuse", art=jar,
-         fen=["Wash it and use it again to store", "snacks, spices, pens or buttons."],
-         fid=["Cuci dan pakai lagi untuk tempat", "camilan, bumbu, pulpen, atau kancing."]),
-    dict(key="shirt", en="Old T-Shirt", id="Kaos Bekas", ten="OLD SHIRT", tid="KAOS BEKAS", bin="reuse", art=shirt,
-         fen=["Give clothes you don't wear to someone", "who needs them, or cut old shirts into",
-              "cleaning rags."],
-         fid=["Berikan baju yang tidak dipakai ke orang", "yang membutuhkan, atau jadikan kain lap",
-              "untuk bersih-bersih."]),
-    dict(key="box", en="Cardboard Box", id="Kardus", ten="BOX", tid="KARDUS", bin="reuse", art=box,
-         fen=["Use boxes again for storage, moving", "house, or fun crafts."],
-         fid=["Pakai kardus lagi untuk menyimpan barang,", "pindahan rumah, atau prakarya."]),
-    dict(key="tire", en="Old Tire", id="Ban Bekas", ten="OLD TIRE", tid="BAN BEKAS", bin="reuse", art=tire,
-         fen=["Old tires can become flower pots,", "swings or garden chairs."],
-         fid=["Ban bekas bisa jadi pot bunga,", "ayunan, atau kursi taman."]),
-    dict(key="straw", en="Plastic Straw", id="Sedotan Plastik", ten="STRAW", tid="SEDOTAN", bin="reduce", art=straw,
-         fen=["Most drinks don't need a straw. Say no,", "or use a metal or bamboo straw you",
-              "can wash."],
-         fid=["Kebanyakan minuman tidak perlu sedotan.", "Tolak, atau pakai sedotan stainless atau",
-              "bambu yang bisa dicuci."]),
-    dict(key="bag", en="Plastic Bag", id="Kantong Plastik", ten="PLASTIC BAG", tid="KRESEK", bin="reduce", art=bag,
-         fen=["Bring your own cloth bag when you", "go shopping."],
-         fid=["Bawa tas kain sendiri saat", "berbelanja."]),
-    dict(key="cup", en="Foam Cup", id="Gelas Styrofoam", ten="FOAM CUP", tid="STYROFOAM", bin="reduce", art=cup,
-         fen=["Foam cups are hard to recycle.", "Bring your own cup or bottle instead."],
-         fid=["Gelas styrofoam sulit didaur ulang.", "Lebih baik bawa gelas atau botol sendiri."]),
-    dict(key="fork", en="Plastic Fork", id="Garpu Plastik", ten="FORK", tid="GARPU", bin="reduce", art=fork,
-         fen=["Use spoons and forks you can wash", "instead of throwaway plastic ones."],
-         fid=["Pakai sendok dan garpu yang bisa dicuci,", "bukan yang plastik sekali pakai."]),
-    dict(key="banana", en="Banana Peel", id="Kulit Pisang", ten="BANANA PEEL", tid="SISA PISANG", bin="compost",
-         art=banana,
-         fen=["Banana peels rot quickly and turn into", "compost - food for plants!"],
-         fid=["Kulit pisang cepat membusuk dan jadi", "kompos - makanan untuk tanaman!"]),
-    dict(key="apple", en="Apple Core", id="Sisa Apel", ten="APPLE CORE", tid="SISA APEL", bin="compost", art=apple,
-         fen=["Fruit scraps belong in the compost,", "not in the normal trash."],
-         fid=["Sisa buah masuk ke kompos,", "bukan ke sampah biasa."]),
+    # ---- REUSE
+    dict(key="giftbox", en="Gift Box", id="Kotak Kado", ten="GIFT BOX", tid="KOTAK KADO", bin="reuse", art=giftbox,
+         fen=["Keep gift boxes and use them again", "for next year's presents."],
+         fid=["Simpan kotak kado dan pakai lagi", "untuk hadiah tahun depan."]),
+    dict(key="giftbag", en="Gift Bag", id="Tas Kado", ten="GIFT BAG", tid="TAS KADO", bin="reuse", art=giftbag,
+         fen=["Gift bags can be used again and again.", "Fold them and save them!"],
+         fid=["Tas kado bisa dipakai berkali-kali.", "Lipat dan simpan!"]),
+    dict(key="bow", en="Ribbon Bow", id="Pita Kado", ten="RIBBON", tid="PITA", bin="reuse", art=bow,
+         fen=["Ribbons and bows can't go in paper", "recycling - but they're perfect to reuse!"],
+         fid=["Pita tidak bisa didaur ulang bersama", "kertas - tapi bisa dipakai lagi!"]),
+    dict(key="sweater", en="Old Sweater", id="Sweter Lama", ten="SWEATER", tid="SWETER", bin="reuse", art=sweater,
+         fen=["Give old sweaters to someone who needs", "them, or swap clothes with friends."],
+         fid=["Berikan sweter lama ke orang yang", "membutuhkan, atau tukar dengan teman."]),
+    # ---- REDUCE
+    dict(key="glitter", en="Glitter Paper", id="Kertas Glitter", ten="GLITTER", tid="GLITTER", bin="reduce",
+         art=glitter,
+         fen=["Glitter and foil paper can't be recycled.", "Choose plain paper, or wrap gifts in",
+              "cloth you can use again."],
+         fid=["Kertas glitter dan foil tidak bisa didaur", "ulang. Pilih kertas polos, atau bungkus",
+              "kado dengan kain."]),
+    dict(key="tinsel", en="Plastic Tinsel", id="Rumbai Plastik", ten="TINSEL", tid="RUMBAI", bin="reduce", art=tinsel,
+         fen=["Plastic tinsel is hard to recycle.", "Buy less, and keep it for next year."],
+         fid=["Rumbai plastik sulit didaur ulang.", "Kurangi, dan simpan untuk tahun depan."]),
+    dict(key="plate", en="Party Plate", id="Piring Pesta", ten="PLATE", tid="PIRING", bin="reduce", art=plate,
+         fen=["Paper and plastic plates are thrown away", "after one party. Use plates you can wash!"],
+         fid=["Piring kertas/plastik dibuang setelah", "sekali pesta. Pakai piring yang dicuci!"]),
+    dict(key="pcup", en="Party Cup", id="Gelas Pesta", ten="PARTY CUP", tid="GELAS", bin="reduce", art=pcup,
+         fen=["Party cups are used once and thrown", "away. Use cups you can wash instead!"],
+         fid=["Gelas pesta dipakai sekali lalu dibuang.", "Lebih baik pakai gelas yang bisa dicuci!"]),
+    # ---- COMPOST
+    dict(key="orange", en="Orange Peel", id="Kulit Jeruk", ten="ORANGE PEEL", tid="KULIT JERUK", bin="compost",
+         art=orange,
+         fen=["Orange peels rot and turn into compost -", "food for plants!"],
+         fid=["Kulit jeruk membusuk dan jadi kompos -", "makanan untuk tanaman!"]),
+    dict(key="carrot", en="Veggie Peels", id="Kulit Sayur", ten="VEGGIE PEEL", tid="KULIT SAYUR", bin="compost",
+         art=carrot,
+         fen=["Peels from cooking Christmas dinner can", "go in the compost, not the trash."],
+         fid=["Kulit sayur dari memasak makan malam", "Natal bisa jadi kompos."]),
+    dict(key="pine", en="Pine Branch", id="Ranting Cemara", ten="PINE", tid="CEMARA", bin="compost", art=pine_branch,
+         fen=["Real Christmas trees can be chipped into", "mulch or composted after Christmas."],
+         fid=["Pohon Natal asli bisa dicacah jadi", "mulsa atau kompos setelah Natal."]),
     dict(key="rice", en="Leftover Rice", id="Sisa Nasi", ten="RICE", tid="SISA NASI", bin="compost", art=rice,
          fen=["Take only what you can eat - that's", "REDUCE! Leftovers can still become",
               "compost."],
          fid=["Ambil makanan secukupnya - itu namanya", "MENGURANGI! Sisanya masih bisa jadi",
               "kompos."]),
-    dict(key="leaves", en="Dry Leaves", id="Daun Kering", ten="DRY LEAVES", tid="DAUN KERING", bin="compost",
-         art=leaves,
-         fen=["Dry leaves are great for compost.", "Don't burn them - the smoke makes the",
-              "air dirty."],
-         fid=["Daun kering bagus untuk kompos.", "Jangan dibakar - asapnya mengotori",
-              "udara."]),
-    dict(key="battery", en="Battery", id="Baterai", ten="BATTERY", tid="BATERAI", bin="b3", art=battery,
-         fen=["Batteries have harmful metals like lead", "and cadmium. Take them to a battery /",
-              "B3 drop-off point, not the normal trash."],
-         fid=["Baterai mengandung logam berbahaya seperti", "timbal dan kadmium. Bawa ke tempat",
-              "pengumpulan limbah B3."]),
-    dict(key="spray", en="Spray Can", id="Kaleng Semprot", ten="SPRAY CAN", tid="SEMPROT", bin="b3", art=spray,
-         fen=["Spray cans are under pressure.", "Never burn them or poke holes in them -",
+    # ---- B3 (hazardous)
+    dict(key="battery", en="Toy Battery", id="Baterai Mainan", ten="BATTERY", tid="BATERAI", bin="b3", art=battery,
+         fen=["Toy batteries have harmful metals like", "lead and cadmium. Take them to a B3 /",
+              "battery drop-off point, not the trash."],
+         fid=["Baterai mainan mengandung logam berbahaya", "seperti timbal dan kadmium. Bawa ke",
+              "tempat pengumpulan limbah B3."]),
+    dict(key="lights", en="Fairy Lights", id="Lampu Hias", ten="LIGHTS", tid="LAMPU HIAS", bin="b3", art=fairy_lights,
+         fen=["Broken fairy lights are e-waste. Their", "wires can jam recycling machines - take",
+              "them to an e-waste drop-off."],
+         fid=["Lampu hias rusak = sampah elektronik.", "Kabelnya bisa merusak mesin daur ulang.",
+              "Bawa ke tempat sampah elektronik."]),
+    dict(key="spray", en="Snow Spray", id="Salju Semprot", ten="SNOW SPRAY", tid="SEMPROT", bin="b3", art=snowspray,
+         fen=["Fake snow spray cans are under pressure.", "Never burn them or poke holes in them -",
               "they can explode!"],
-         fid=["Kaleng semprot bertekanan tinggi.", "Jangan dibakar atau dilubangi -",
+         fid=["Kaleng salju semprot bertekanan tinggi.", "Jangan dibakar atau dilubangi -",
               "bisa meledak!"]),
-    dict(key="lamp", en="Neon Lamp", id="Lampu Neon", ten="NEON LAMP", tid="LAMPU NEON", bin="b3", art=lamp,
-         fen=["Neon (fluorescent) lamps contain mercury.", "Don't break them. Take them to a",
-              "B3 drop-off point."],
-         fid=["Lampu neon mengandung merkuri.", "Jangan dipecahkan. Bawa ke tempat",
-              "pengumpulan limbah B3."]),
 ]
 POWERS = [("slow", slow_orb), ("magnet", magnet_orb), ("heart", heart_orb), ("shield", shield_orb)]
 BINS = ["recycle", "reuse", "reduce", "compost"]
 N_NORMAL = 16                       # kinds 1-16 normal trash, 17-19 B3, 20-23 power-ups
-SKINS = [("classic", ""), ("gold", " gold"), ("rainbow", " rainbow"), ("bamboo", " bamboo")]
+SKINS = [("classic", ""), ("gold", " gold"), ("candy", " candy"), ("snowy", " snowy")]
 
 
 def bin_name(key):
@@ -835,11 +840,10 @@ def stage_xy(bx, by):
 
 # ------------------------------------------------------------ bin skins
 def skinned(key, skin):
-    """Same can, different lid: gold, rainbow or bamboo. The body colour (= bin type) never changes."""
+    """Same can, different lid: gold, candy-cane stripes or snow. The body colour (= bin type) never changes."""
     a = np.asarray(CANS[key]).copy()
     if skin == "classic":
         return Image.fromarray(a, "RGBA")
-    rainbow = [(235, 70, 70), (245, 150, 40), (250, 215, 60), (80, 190, 80), (70, 150, 230), (150, 90, 210)]
     for y in range(1, 8):
         for x in range(23):
             px = a[y, x]
@@ -848,13 +852,18 @@ def skinned(key, skin):
             lum = px[:3].astype(float).mean() / 255
             if skin == "gold":
                 col = shade((255, 200, 50, 255), 0.75 + 0.6 * lum)
-            elif skin == "rainbow":
-                col = shade(rgba(rainbow[(x // 4) % 6]), 0.8 + 0.4 * lum)
+            elif skin == "candy":
+                col = shade((230, 45, 55, 255) if ((x + y) // 2) % 2 else (250, 248, 245, 255), 0.8 + 0.3 * lum)
             else:
-                col = (205, 170, 95, 255) if (x % 5) else (120, 150, 60, 255)
-                if y in (3, 6):
-                    col = (150, 115, 55, 255)
+                col = shade((245, 250, 255, 255), 0.82 + 0.2 * lum) if y < 6 else (200, 222, 245, 255)
             a[y, x] = col
+    if skin == "snowy":
+        # icicles hanging from the lid
+        for x in range(3, 21, 4):
+            if a[8, x, 3] and tuple(a[8, x]) != K:
+                a[8, x] = (215, 235, 255, 255)
+                if x % 8 == 3:
+                    a[9, x] = (190, 220, 250, 255)
     return Image.fromarray(a, "RGBA")
 
 
@@ -1054,19 +1063,24 @@ def make_combo():
 
 # ------------------------------------------------------------ level backgrounds
 LEVELS = [
-    # key, English, Indonesian, bands for the dirt overlay: (top, bottom, smog colour, strength)
-    ("Beach", "BEACH", "PANTAI", [(0, 372, (150, 140, 118), 0.55), (372, 462, (92, 104, 72), 0.55),
-                                  (462, 720, (150, 136, 86), 0.42)], (470, 690), (386, 446)),
-    ("River", "RIVER", "SUNGAI", [(0, 330, (150, 140, 118), 0.55), (330, 440, (150, 136, 86), 0.42),
-                                  (440, 544, (92, 104, 72), 0.6), (544, 720, (150, 136, 86), 0.42)],
-     (552, 690), (446, 530)),
-    ("Park", "CITY PARK", "TAMAN KOTA", [(0, 300, (150, 140, 118), 0.6), (300, 416, (120, 115, 105), 0.5),
-                                         (416, 720, (150, 136, 86), 0.42)], (440, 690), None),
-    ("Forest", "FOREST", "HUTAN", [(0, 260, (150, 140, 118), 0.55), (260, 460, (130, 115, 70), 0.45),
-                                   (460, 720, (150, 136, 86), 0.42)], (476, 690), None),
-    ("Harbor", "HARBOR", "PELABUHAN", [(0, 368, (130, 110, 90), 0.65), (368, 560, (80, 90, 60), 0.65),
-                                       (560, 720, (140, 120, 90), 0.5)], (580, 690), (380, 540)),
+    # key, English, Indonesian, bands for the dirt overlay: (top, bottom, gloom colour, strength), litter on
+    # the ground (y range), litter on ice / water (y range)
+    ("Village", "SNOWY VILLAGE", "DESA SALJU", [(0, 344, (120, 112, 110), 0.5), (344, 456, (100, 90, 80), 0.55),
+                                                (456, 720, (150, 135, 110), 0.42)], (470, 690), None),
+    ("Lake", "FROZEN LAKE", "DANAU BEKU", [(0, 400, (120, 112, 110), 0.5), (400, 560, (140, 128, 110), 0.5),
+                                           (560, 720, (150, 135, 110), 0.42)], (572, 690), (430, 540)),
+    ("Market", "XMAS MARKET", "PASAR NATAL", [(0, 280, (120, 112, 110), 0.55), (280, 464, (100, 90, 80), 0.5),
+                                              (464, 720, (150, 135, 110), 0.42)], (480, 690), None),
+    ("Forest", "PINE FOREST", "HUTAN CEMARA", [(0, 300, (120, 112, 110), 0.5), (300, 480, (90, 90, 70), 0.45),
+                                               (480, 720, (150, 135, 110), 0.42)], (492, 690), None),
+    ("Pole", "NORTH POLE", "KUTUB UTARA", [(0, 360, (110, 100, 100), 0.6), (360, 472, (90, 80, 75), 0.6),
+                                           (472, 720, (140, 125, 105), 0.5)], (486, 690), None),
 ]
+SHORT = {"Village": ("VILLAGE", "DESA"), "Lake": ("LAKE", "DANAU"), "Market": ("MARKET", "PASAR"),
+         "Forest": ("FOREST", "HUTAN"), "Pole": ("BOSS", "BOS")}
+BULB_COLS = [(255, 70, 70), (255, 210, 60), (80, 170, 255), (90, 230, 110), (255, 140, 220)]
+STAR_COL = (255, 230, 120)
+LIGHTS = {}      # level key -> list of (x, y, colour, is_star) in art pixels
 
 
 def clean_beach():
@@ -1084,6 +1098,33 @@ def clean_beach():
     return crop.resize((960, 720), Image.LANCZOS).convert("RGBA")
 
 
+def winter_sky():
+    """The original background picture, turned into a Christmas evening sky with stars."""
+    a = np.asarray(clean_beach()).astype(float)
+    h, w = a.shape[:2]
+    t = np.linspace(0, 1, h)[:, None]
+    top, mid, bot = np.array([38, 46, 112.0]), np.array([92, 104, 182.0]), np.array([226, 178, 206.0])
+    grad = np.where(t[..., None] < 0.45, top + (mid - top) * (t[..., None] / 0.45),
+                    mid + (bot - mid) * np.clip((t[..., None] - 0.45) / 0.4, 0, 1))
+    grad = np.broadcast_to(grad, (h, w, 3))
+    lum = a[..., :3].mean(-1) / 255
+    cloud = np.clip((lum - 0.74) / 0.18, 0, 1)[..., None]
+    cloud_col = np.array([222, 214, 238.0])
+    out = grad * (1 - cloud * 0.8) + cloud_col * (cloud * 0.8)
+    out = (np.round(out / 6) * 6).clip(0, 255)
+    img = np.dstack([out, np.full((h, w), 255.0)]).astype(np.uint8)
+    rng = np.random.default_rng(21)
+    for _ in range(90):
+        x, y = int(rng.integers(0, 236)) * 4, int(rng.integers(0, 70)) * 4
+        if cloud[y, x, 0] < 0.2:
+            img[y:y + 4, x:x + 4] = (255, 255, 240, 255) if rng.random() < 0.6 else (190, 205, 255, 255)
+            if rng.random() < 0.25:
+                for dx, dy in ((-4, 0), (4, 0), (0, -4), (0, 4)):
+                    if 0 <= x + dx < w - 4 and 0 <= y + dy < h - 4:
+                        img[y + dy:y + dy + 4, x + dx:x + dx + 4] = (200, 210, 255, 255)
+    return Image.fromarray(img, "RGBA")
+
+
 def art_canvas():
     return np.zeros((180, 240, 4), np.uint8)
 
@@ -1091,6 +1132,15 @@ def art_canvas():
 def put(a, x, y, col):
     if 0 <= x < a.shape[1] and 0 <= y < a.shape[0]:
         a[int(y), int(x)] = col
+
+
+def rect(a, x0, y0, x1, y1, col):
+    a[max(y0, 0):max(min(y1, a.shape[0]), 0), max(x0, 0):max(min(x1, a.shape[1]), 0)] = col
+
+
+def outline_rect(a, x0, y0, x1, y1, fill):
+    rect(a, x0, y0, x1, y1, K)
+    rect(a, x0 + 1, y0 + 1, x1 - 1, y1 - 1, fill)
 
 
 def fill_below(a, top_fn, bottom, col, dither_col=None):
@@ -1103,148 +1153,339 @@ def fill_below(a, top_fn, bottom, col, dither_col=None):
                 a[t, x] = dither_col
 
 
-def round_tree(a, cx, base, r, leaf=(70, 160, 70, 255), dark=(45, 120, 50, 255)):
-    for y in range(base - 4, base + 1):
-        put(a, cx, y, (110, 75, 40, 255))
-        put(a, cx + 1, y, (90, 60, 35, 255))
-    cy = base - 4 - r
-    for y in range(cy - r, cy + r + 1):
-        for x in range(cx - r, cx + r + 2):
-            d = math.hypot(x - cx, y - cy)
-            if d <= r:
-                put(a, x, y, dark if (x - cx) + (y - cy) > r * 0.4 else leaf)
-            elif d <= r + 1:
-                put(a, x, y, K)
+SNOW, SNOW_SH, SNOW_HI = (240, 244, 252, 255), (205, 218, 242, 255), (255, 255, 255, 255)
 
 
-def pine(a, cx, base, h, col, dark):
-    for y in range(base - h, base + 1):
-        half = int((y - (base - h)) * 0.42) + 1
+def snow_ground(a, top_fn, rng, bottom=180):
+    fill_below(a, top_fn, bottom, SNOW, SNOW_HI)
+    for _ in range(26):
+        cx, cy = int(rng.integers(0, 240)), int(rng.integers(int(top_fn(0)) + 6, bottom))
+        rw, rh = int(rng.integers(6, 16)), int(rng.integers(2, 4))
+        for y in range(cy - rh, cy + 1):
+            for x in range(cx - rw, cx + rw):
+                if ((x - cx) / rw) ** 2 + ((y - cy) / rh) ** 2 <= 1 and 0 <= x < 240 and 0 <= y < bottom:
+                    if a[y, x, 3] and y > top_fn(x) + 1:
+                        a[y, x] = SNOW_SH
+    for _ in range(70):
+        x, y = int(rng.integers(0, 240)), int(rng.integers(0, bottom))
+        if y > top_fn(x) + 2:
+            put(a, x, y, SNOW_HI if rng.random() < 0.5 else (190, 205, 235, 255))
+
+
+def add_bulbs(a, pts, lv_key, offset=0, star=False):
+    for i, (x, y) in enumerate(pts):
+        col = STAR_COL if star else BULB_COLS[(i + offset) % len(BULB_COLS)]
+        if 0 <= x < 240 and 0 <= y < 180:
+            put(a, x, y, shade(rgba(col), 0.45))
+            LIGHTS.setdefault(lv_key, []).append((int(x), int(y), col, star))
+
+
+def string_lights(a, p0, p1, sag, lv_key, step=4, offset=0):
+    (x0, y0), (x1, y1) = p0, p1
+    n = max(int(abs(x1 - x0)), 1)
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        x = x0 + (x1 - x0) * t
+        y = y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)
+        put(a, round(x), round(y), (40, 55, 45, 255))
+        if i % step == step // 2:
+            pts.append((int(round(x)), int(round(y)) + 1))
+    add_bulbs(a, pts, lv_key, offset)
+
+
+def snowy_pine(a, cx, base, h, col=(45, 120, 80, 255), dark=(30, 90, 62, 255), snow=True):
+    top = base - h
+    for y in range(top, base + 1):
+        tier = (y - top) % max(h // 3, 3)
+        half = int((y - top) * 0.36) + 1 - (1 if tier < 2 and y > top + 3 else 0)
         for x in range(cx - half, cx + half + 1):
-            put(a, x, y, dark if x > cx else col)
-    for y in range(base, base + 3):
+            c = dark if x > cx else col
+            if snow and tier == 0 and y > top:
+                c = SNOW if x <= cx else SNOW_SH
+            put(a, x, y, c)
+    if snow:
+        put(a, cx, top, SNOW)
+    for y in range(base + 1, base + 4):
         put(a, cx, y, (100, 70, 40, 255))
 
 
+def xmas_tree(a, cx, base, h, lv_key):
+    top = base - h
+    green, dark = (40, 140, 70, 255), (28, 105, 55, 255)
+    for y in range(top + 3, base + 1):
+        tier = (y - top - 3) % (h // 4)
+        half = int((y - top) * 0.40) - (2 if tier < 2 and y > top + 8 else 0) + 1
+        for x in range(cx - half, cx + half + 1):
+            put(a, x, y, dark if x > cx + half // 3 else green)
+            if tier == 0 and abs(x - cx) == half:
+                put(a, x, y, SNOW)
+    rect(a, cx - 2, base + 1, cx + 3, base + 6, (110, 75, 40, 255))
+    # garland bulbs in zig-zag rows
+    pts = []
+    for r in range(1, 6):
+        yy = top + 6 + r * (h - 8) // 6
+        half = int((yy - top) * 0.40) - 1
+        for x in range(cx - half + 1, cx + half, 3):
+            pts.append((x, yy + ((x - cx) // 3) % 2))
+    add_bulbs(a, pts, lv_key)
+    # star on top
+    for dx, dy in [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1), (0, 2)]:
+        put(a, cx + dx, top + 2 + dy, (190, 160, 60, 255))
+    add_bulbs(a, [(cx, top + 2)], lv_key, star=True)
+    # presents under the tree
+    for gx, gc in [(cx - 12, (210, 50, 60, 255)), (cx - 6, (60, 120, 220, 255)), (cx + 5, (240, 190, 50, 255)),
+                   (cx + 10, (90, 180, 90, 255))]:
+        outline_rect(a, gx, base + 1, gx + 6, base + 7, gc)
+        rect(a, gx + 3, base + 1, gx + 4, base + 7, (255, 240, 200, 255))
+
+
+def house(a, x, base, w, h, wall, lv_key, rng, offset=0, chimney=False):
+    top = base - h
+    outline_rect(a, x, top, x + w, base, wall)
+    for yy in range(top + 1, base - 1, 3):
+        rect(a, x + 1, yy, x + w - 1, yy + 1, shade(rgba(wall), 0.88))
+    rh = w // 2 - 1
+    for r in range(rh + 1):
+        y = top - rh + r
+        half = int(round((w / 2 + 2) * r / rh))
+        c0, c1 = int(x + w / 2 - half), int(x + w / 2 + half)
+        rect(a, c0, y, c1 + 1, y + 1, SNOW if r < rh - 1 else SNOW_SH)
+        put(a, c0 - 1, y, K)
+        put(a, c1 + 1, y, K)
+    rect(a, x - 2, top, x + w + 2, top + 1, K)
+    if chimney:
+        cxm = x + w - 6
+        outline_rect(a, cxm, top - rh + 1, cxm + 4, top - 2, (150, 70, 60, 255))
+        rect(a, cxm, top - rh, cxm + 4, top - rh + 1, SNOW)
+    # windows
+    nwin = max(1, (w - 6) // 9)
+    for i in range(nwin):
+        wx = x + 4 + i * 9 + (0 if nwin > 1 else (w - 14) // 2)
+        if wx + 6 > x + w - 2:
+            break
+        outline_rect(a, wx, top + 4, wx + 6, top + 10, (255, 214, 120, 255))
+        rect(a, wx + 3, top + 5, wx + 4, top + 9, (200, 140, 60, 255))
+        rect(a, wx + 1, top + 7, wx + 5, top + 8, (200, 140, 60, 255))
+    # door + wreath
+    dx = x + w // 2 - 3 if nwin != 2 else x + w - 9
+    outline_rect(a, dx, base - 9, dx + 6, base, (110, 65, 40, 255))
+    for px, py in [(dx + 2, base - 8), (dx + 3, base - 8), (dx + 1, base - 7), (dx + 4, base - 7),
+                   (dx + 2, base - 6), (dx + 3, base - 6)]:
+        put(a, px, py, (50, 140, 60, 255))
+    put(a, dx + 3, base - 5, (230, 50, 50, 255))
+    # lights along the roof edge
+    pts = [(xx, top + 1 + ((xx - x) // 3) % 2) for xx in range(x - 1, x + w + 2, 3)]
+    add_bulbs(a, pts, lv_key, offset)
+
+
+def stall(a, x, base, w, h, stripe, lv_key, rng, offset):
+    top = base - h
+    outline_rect(a, x, top + 6, x + w, base, (150, 100, 60, 255))
+    rect(a, x + 2, top + 8, x + w - 2, base - 7, (70, 45, 35, 255))
+    for i in range(int(rng.integers(5, 9))):
+        gx = x + 3 + int(rng.integers(0, w - 8))
+        rect(a, gx, base - 10, gx + 3, base - 7, rgba(BULB_COLS[int(rng.integers(0, 5))]))
+    outline_rect(a, x, base - 7, x + w, base - 4, (190, 140, 90, 255))
+    for yy in range(top, top + 7):
+        for xx in range(x - 2, x + w + 2):
+            put(a, xx, yy, stripe if ((xx - x) // 4) % 2 else (250, 248, 245, 255))
+    rect(a, x - 2, top + 7, x + w + 2, top + 8, K)
+    rect(a, x - 2, top - 1, x + w + 2, top, SNOW)
+    pts = [(xx, top + 8 + (1 if (xx // 3) % 2 else 0)) for xx in range(x, x + w + 1, 3)]
+    add_bulbs(a, pts, lv_key, offset)
+
+
+def lamp_post(a, x, base, h):
+    rect(a, x, base - h, x + 2, base, (40, 45, 60, 255))
+    outline_rect(a, x - 2, base - h - 5, x + 4, base - h, (255, 225, 140, 255))
+    rect(a, x - 2, base - h - 6, x + 4, base - h - 5, SNOW)
+    for px, py in [(x - 1, base - h + 3), (x + 3, base - h + 3), (x, base - h + 2), (x + 2, base - h + 2)]:
+        put(a, px, py, (50, 140, 60, 255))
+    put(a, x + 1, base - h + 4, (230, 50, 50, 255))
+
+
 def make_level_art():
-    beach = clean_beach()
-    bgs = {"Beach": beach}
+    sky = winter_sky()
+    bgs = {}
     rng = np.random.default_rng(5)
-    sky = beach.copy()
-    # ---- River
+
+    def finish(key, a):
+        img = sky.copy()
+        img.alpha_composite(up(Image.fromarray(a, "RGBA"), 4))
+        bgs[key] = img
+
+    # ---- 1. Snowy village
     a = art_canvas()
-    fill_below(a, lambda x: 80 + 5 * math.sin(x / 9) + 3 * math.sin(x / 4.0), 112, (130, 195, 150, 255), (160, 215, 175, 255))
-    fill_below(a, lambda x: 90 + 5 * math.sin(x / 7 + 1) + 2 * math.sin(x / 3.0), 112, (85, 165, 95, 255), (110, 190, 115, 255))
-    for x in range(4, 240, 23):
-        round_tree(a, x + int(rng.integers(0, 8)), 104 + int(rng.integers(0, 4)), 4)
-    a[110:137, :] = (70, 140, 220, 255)
-    a[110, :] = (215, 195, 135, 255)
-    a[111, :] = (180, 160, 110, 255)
-    a[136, :] = (215, 195, 135, 255)
-    for i in range(70):
-        x, y = int(rng.integers(0, 236)), int(rng.integers(113, 134))
-        a[y, x:x + int(rng.integers(3, 8))] = (130, 190, 240, 255) if i % 4 else (235, 245, 255, 255)
-    a[137:180, :] = (120, 200, 90, 255)
-    a[150:180, :] = (95, 175, 75, 255)
-    for i in range(90):
-        x, y = int(rng.integers(0, 239)), int(rng.integers(138, 178))
-        put(a, x, y, (80, 150, 60, 255))
-        put(a, x, y - 1, (140, 215, 110, 255))
-    for x in range(6, 240, 17):
-        for k in range(int(rng.integers(5, 9))):
-            put(a, x, 136 - k, (50, 120, 50, 255))
-        put(a, x, 136 - 9, (130, 85, 45, 255))
-    img = sky.copy()
-    img.alpha_composite(up(Image.fromarray(a, "RGBA"), 4))
-    bgs["River"] = img
-    # ---- City park
+    fill_below(a, lambda x: 84 + 4 * math.sin(x / 13) + 2 * math.sin(x / 5), 120, (205, 214, 240, 255), (232, 236, 250, 255))
+    for x in range(-4, 246, 11):
+        snowy_pine(a, x + int(rng.integers(0, 5)), 98 + int(rng.integers(0, 4)), int(rng.integers(10, 16)),
+                   (50, 95, 100, 255), (38, 75, 82, 255))
+    for i, (hx, hw, hh, col) in enumerate([(2, 30, 20, (185, 60, 60)), (38, 26, 24, (70, 105, 175)),
+                                            (70, 32, 19, (215, 170, 75)), (108, 26, 23, (60, 135, 95)),
+                                            (140, 30, 20, (150, 95, 60))]):
+        house(a, hx, 114, hw, hh, rgba(col), "Village", rng, offset=i, chimney=i % 2 == 0)
+    snow_ground(a, lambda x: 114 + (1 if x % 7 == 0 else 0), rng)
+    for x in range(0, 176):
+        y = int(150 + 10 * math.sin(x / 30))
+        rect(a, x, y, x + 1, y + 5, (215, 222, 238, 255))
+    xmas_tree(a, 208, 140, 62, "Village")
+    finish("Village", a)
+
+    # ---- 2. Frozen lake
+    a = art_canvas()
+    fill_below(a, lambda x: 82 + 5 * math.sin(x / 11 + 1) + 2 * math.sin(x / 4), 106, (200, 210, 238, 255), (230, 234, 250, 255))
+    for x in range(-4, 246, 7):
+        snowy_pine(a, x + int(rng.integers(0, 4)), 100 + int(rng.integers(0, 4)), int(rng.integers(12, 22)))
+    rect(a, 0, 104, 240, 140, (165, 205, 232, 255))
+    rect(a, 0, 104, 240, 106, SNOW)
+    for i in range(80):
+        x, y = int(rng.integers(0, 236)), int(rng.integers(107, 138))
+        rect(a, x, y, x + int(rng.integers(3, 10)), y + 1, (205, 230, 248, 255) if i % 3 else (240, 250, 255, 255))
+    for k in range(5):
+        cx0, cy0, rx = int(rng.integers(20, 220)), int(rng.integers(112, 132)), int(rng.integers(10, 24))
+        for t in np.linspace(0.2, 2.9, 40):
+            put(a, cx0 + rx * math.cos(t), cy0 + 4 * math.sin(t), (250, 252, 255, 255))
+    snow_ground(a, lambda x: 140 + (1 if x % 5 == 0 else 0), rng)
+    posts = [8, 66, 124, 182, 236]
+    for x in posts:
+        lamp_post(a, x, 150, 26)
+    for i, (x0, x1) in enumerate(zip(posts, posts[1:])):
+        string_lights(a, (x0 + 1, 125), (x1 + 1, 125), 7, "Lake", offset=i)
+    outline_rect(a, 86, 150, 110, 153, (150, 100, 60, 255))
+    rect(a, 88, 153, 90, 158, (90, 60, 35, 255))
+    rect(a, 106, 153, 108, 158, (90, 60, 35, 255))
+    rect(a, 86, 149, 110, 150, SNOW)
+    finish("Lake", a)
+
+    # ---- 3. Christmas market
     a = art_canvas()
     x = 0
     while x < 240:
-        w, h = int(rng.integers(10, 22)), int(rng.integers(18, 48))
+        w, h = int(rng.integers(14, 24)), int(rng.integers(26, 46))
         w = min(w, 240 - x)
-        if w < 5:
+        if w < 6:
             break
-        col = [(120, 140, 170, 255), (140, 155, 185, 255), (100, 120, 150, 255), (150, 135, 165, 255)][int(rng.integers(0, 4))]
-        a[104 - h:104, x:x + w] = col
-        a[104 - h, x:x + w] = K
-        a[104 - h:104, x] = K
-        for wy in range(104 - h + 3, 101, 4):
-            for wx in range(x + 2, x + w - 2, 3):
-                a[wy:wy + 2, wx] = (250, 240, 170, 255) if rng.random() < 0.5 else (190, 215, 240, 255)
-        if rng.random() < 0.3:
-            a[104 - h - 5:104 - h, x + w // 2] = K
-        x += w + int(rng.integers(0, 3))
-    a[104:180, :] = (110, 195, 85, 255)
-    a[104:107, :] = (90, 170, 70, 255)
-    for x in range(240):
-        y = int(150 - x * 0.12 + 4 * math.sin(x / 20))
-        a[y:y + 7, x] = (225, 205, 150, 255)
-        a[y, x] = (200, 180, 125, 255)
-    for cx in [12, 45, 80, 160, 196, 228]:
-        round_tree(a, cx, 118 + int(rng.integers(0, 6)), int(rng.integers(6, 9)))
-    a[142:145, 110:126] = (150, 100, 55, 255)
-    a[145:150, 111] = a[145:150, 124] = (90, 60, 35, 255)
-    a[137:140, 110:126] = (150, 100, 55, 255)
-    for i in range(40):
-        put(a, int(rng.integers(0, 239)), int(rng.integers(120, 178)),
-            [(250, 120, 160, 255), (255, 230, 90, 255), (255, 255, 255, 255)][i % 3])
-    img = sky.copy()
-    img.alpha_composite(up(Image.fromarray(a, "RGBA"), 4))
-    bgs["Park"] = img
-    # ---- Forest
+        col = [(110, 120, 160, 255), (125, 110, 150, 255), (95, 110, 140, 255), (140, 120, 130, 255)][int(rng.integers(0, 4))]
+        rect(a, x, 110 - h, x + w, 110, col)
+        rect(a, x, 110 - h, x + w, 110 - h + 2, SNOW)
+        rect(a, x, 110 - h, x + 1, 110, K)
+        for wy in range(110 - h + 5, 106, 5):
+            for wx in range(x + 2, x + w - 2, 4):
+                rect(a, wx, wy, wx + 2, wy + 2, (255, 220, 130, 255) if rng.random() < 0.6 else (70, 80, 110, 255))
+        x += w
+    rect(a, 0, 110, 240, 180, (196, 204, 222, 255))
+    for y in range(112, 180, 5):
+        for x in range(-((y // 5) % 2) * 4, 240, 8):
+            rect(a, x, y, x + 7, y + 1, (175, 183, 205, 255))
+            put(a, x + 7, y + 2, (175, 183, 205, 255))
+    snow_ground(a, lambda x: 160 + 6 * math.sin(x / 17), rng)
+    for i, (sx, col) in enumerate([(2, (205, 45, 55, 255)), (44, (40, 140, 70, 255)), (164, (205, 45, 55, 255)),
+                                   (204, (40, 140, 70, 255))]):
+        stall(a, sx, 140, 34, 28, col, "Market", rng, i)
+    xmas_tree(a, 120, 128, 70, "Market")
+    string_lights(a, (0, 98), (80, 98), 10, "Market", offset=1)
+    string_lights(a, (160, 98), (240, 98), 10, "Market", offset=3)
+    finish("Market", a)
+
+    # ---- 4. Pine forest
     a = art_canvas()
-    for x in range(-6, 246, 9):
-        pine(a, x + int(rng.integers(0, 5)), 100, int(rng.integers(26, 40)), (45, 100, 90, 255), (35, 80, 72, 255))
-    for x in range(-4, 246, 13):
-        pine(a, x + int(rng.integers(0, 6)), 116, int(rng.integers(34, 52)), (55, 140, 75, 255), (40, 110, 60, 255))
-    a[116:180, :] = (95, 150, 60, 255)
-    for i in range(30):
-        x, y = int(rng.integers(0, 230)), int(rng.integers(122, 176))
-        a[y:y + 3, x:x + int(rng.integers(6, 14))] = (130, 95, 55, 255)
-    for i in range(60):
-        x, y = int(rng.integers(0, 239)), int(rng.integers(118, 178))
-        put(a, x, y, (70, 125, 45, 255))
-        put(a, x, y - 1, (130, 185, 80, 255))
-    for cx in [20, 70, 130, 175, 215]:
-        y = 130 + int(rng.integers(0, 30))
-        a[y - 3:y, cx - 2:cx + 3] = (220, 50, 50, 255)
-        put(a, cx - 1, y - 2, (255, 255, 255, 255))
-        put(a, cx + 1, y - 3, (255, 255, 255, 255))
-        a[y:y + 3, cx] = (240, 230, 210, 255)
-    img = sky.copy()
-    img.alpha_composite(up(Image.fromarray(a, "RGBA"), 4))
-    bgs["Forest"] = img
-    # ---- Harbor
+    fill_below(a, lambda x: 92 + 2 * math.sin(x / 9), 122, (200, 212, 236, 255), (226, 232, 248, 255))
+    for x in range(-6, 246, 8):
+        snowy_pine(a, x + int(rng.integers(0, 5)), 96, int(rng.integers(22, 36)), (60, 105, 110, 255), (48, 88, 95, 255))
+    snow_ground(a, lambda x: 118 + 3 * math.sin(x / 15), rng)
+    trees = [(14, 128, 40), (52, 124, 52), (98, 130, 36), (148, 126, 48), (196, 128, 44), (232, 124, 40)]
+    for i, (cx, base, h) in enumerate(trees):
+        snowy_pine(a, cx, base, h)
+        if i in (1, 3, 4):
+            pts = []
+            for r in range(2, 7):
+                yy = base - h + r * h // 7
+                half = int((yy - (base - h)) * 0.36) - 1
+                for xx in range(cx - half + 1, cx + half, 3):
+                    pts.append((xx, yy + 1))
+            add_bulbs(a, pts, "Forest", offset=i)
+    for cx in [30, 120, 175]:
+        rect(a, cx, 152, cx + 16, 156, (120, 80, 45, 255))
+        rect(a, cx, 151, cx + 16, 152, SNOW)
+        put(a, cx + 16, 153, (190, 150, 100, 255))
+    finish("Forest", a)
+
+    # ---- 5. North Pole (boss)
     a = art_canvas()
-    for cx in [30, 150, 205]:
-        a[62:92, cx:cx + 2] = (150, 155, 165, 255)
-        a[62:64, cx - 10:cx + 14] = (150, 155, 165, 255)
-        a[64:74, cx + 12] = (90, 95, 110, 255)
-    a[92:140, :] = (60, 110, 190, 255)
-    for i in range(80):
-        x, y = int(rng.integers(0, 236)), int(rng.integers(94, 138))
-        a[y, x:x + int(rng.integers(3, 7))] = (110, 160, 225, 255) if i % 5 else (220, 235, 255, 255)
-    a[140:180, :] = (150, 110, 70, 255)
-    for y in range(140, 180, 6):
-        a[y, :] = (110, 80, 50, 255)
-    for x in range(0, 240, 30):
-        a[140:180, x] = (110, 80, 50, 255)
-    for cx, col in [(40, (230, 130, 50, 255)), (58, (60, 130, 210, 255)), (190, (200, 70, 60, 255))]:
-        a[150:162, cx:cx + 14] = col
-        a[150, cx:cx + 14] = K
-        a[150:162, cx] = K
-        a[161, cx:cx + 14] = K
-        a[150:162, cx + 13] = K
-        a[155, cx:cx + 14] = shade(col, 0.7)
-    for cx in [100, 140]:
-        a[136:142, cx:cx + 4] = (60, 60, 70, 255)
-    img = sky.copy()
-    img.alpha_composite(up(Image.fromarray(a, "RGBA"), 4))
-    bgs["Harbor"] = img
+    fill_below(a, lambda x: 70 + 14 * abs(math.sin(x / 26)) + 3 * math.sin(x / 7), 120, (190, 215, 240, 255), (235, 245, 255, 255))
+    snow_ground(a, lambda x: 118 + (1 if x % 9 == 0 else 0), rng)
+    # Santa's workshop
+    outline_rect(a, 30, 84, 126, 120, (180, 55, 50, 255))
+    for yy in range(86, 119, 4):
+        rect(a, 31, yy, 125, yy + 1, (150, 42, 40, 255))
+    for r in range(0, 14):
+        rect(a, 30 - 4 + r, 84 - r, 126 + 4 - r, 85 - r, SNOW if r < 12 else SNOW_SH)
+        put(a, 30 - 5 + r, 84 - r, K)
+        put(a, 126 + 4 - r, 84 - r, K)
+    for wx in (40, 60, 96, 108):
+        outline_rect(a, wx, 92, wx + 8, 101, (255, 214, 120, 255))
+        rect(a, wx + 4, 93, wx + 5, 100, (200, 140, 60, 255))
+    outline_rect(a, 72, 98, 86, 120, (110, 65, 40, 255))
+    rect(a, 78, 98, 80, 120, (90, 50, 30, 255))
+    add_bulbs(a, [(xx, 85 + ((xx // 3) % 2)) for xx in range(28, 130, 3)], "Pole")
+    # the North Pole: a candy-cane pole with a gold ball
+    for yy in range(66, 132):
+        for xx in range(176, 181):
+            put(a, xx, yy, (230, 45, 55, 255) if ((yy + xx) // 3) % 2 else (250, 248, 245, 255))
+    rect(a, 175, 66, 176, 132, K)
+    rect(a, 181, 66, 182, 132, K)
+    for yy in range(58, 67):
+        for xx in range(173, 185):
+            if math.hypot(xx - 178.5, yy - 62) <= 4.6:
+                put(a, xx, yy, (255, 210, 60, 255) if xx < 180 else (220, 170, 40, 255))
+    add_bulbs(a, [(178, 62)], "Pole", star=True)
+    # piles of presents
+    for gx, gy, gc in [(132, 112, (210, 50, 60, 255)), (139, 114, (60, 120, 220, 255)), (135, 106, (240, 190, 50, 255)),
+                       (196, 124, (90, 180, 90, 255)), (204, 126, (210, 50, 60, 255)), (200, 118, (150, 90, 200, 255))]:
+        outline_rect(a, gx, gy, gx + 8, gy + 7, gc)
+        rect(a, gx + 4, gy, gx + 5, gy + 7, (255, 240, 200, 255))
+    finish("Pole", a)
+
     for key, _en, _id, *_ in LEVELS:
         save("Stage", key, bgs[key], 480, 360)
     return bgs
+
+
+def make_lights():
+    """Christmas lights that switch on as a place gets cleaner: lights{level}_{0-4}{twinkle a/b}."""
+    for lv, (key, *_r) in enumerate(LEVELS, start=1):
+        bulbs = LIGHTS.get(key, [])
+        order = np.random.default_rng(lv).permutation(len(bulbs))
+        xs = [b[0] for b in bulbs]
+        ys = [b[1] for b in bulbs]
+        x0, y0 = max(min(xs) - 3, 0), max(min(ys) - 3, 0)
+        x1, y1 = min(max(xs) + 4, 240), min(max(ys) + 4, 180)
+        for n in range(1, 5):
+            lit = set(order[:int(round(len(bulbs) * n / 4))].tolist())
+            for tw in "ab":
+                a = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+                for i, (bx, by, col, star) in enumerate(bulbs):
+                    if i not in lit:
+                        continue
+                    dim = (i % 3 == 0) == (tw == "a")
+                    rad = 2 if star else 1
+                    for dy in range(-rad, rad + 1):
+                        for dx in range(-rad, rad + 1):
+                            yy, xx = by - y0 + dy, bx - x0 + dx
+                            if 0 <= yy < a.shape[0] and 0 <= xx < a.shape[1] and (dx or dy):
+                                if abs(dx) + abs(dy) <= rad + (1 if star else 0):
+                                    alpha = (110 if star else 70) if not dim else 40
+                                    if a[yy, xx, 3] < alpha:
+                                        a[yy, xx] = (*col, alpha)
+                    a[by - y0, bx - x0] = (*shade(rgba(col), 0.8 if dim else 1.15)[:3], 255)
+                    if star:
+                        for dx, dy in ((0, -3), (0, 3), (-3, 0), (3, 0)):
+                            yy, xx = by - y0 + dy, bx - x0 + dx
+                            if 0 <= yy < a.shape[0] and 0 <= xx < a.shape[1]:
+                                a[yy, xx] = (255, 250, 210, 200 if not dim else 90)
+                img = up(Image.fromarray(a, "RGBA"), 4)
+                save("Lights", f"lights{lv}_{n}{tw}", img, 480 - x0 * 4, 360 - y0 * 4)
 
 
 def make_dirt(bgs):
@@ -1277,113 +1518,133 @@ def make_dirt(bgs):
     GEO["levels"] = [{"key": k, "en": en, "id": id_} for k, en, id_, *_ in LEVELS]
 
 
-# ------------------------------------------------------------ Penyu the turtle
-def penyu(expr, hat):
-    a = np.zeros((26, 26, 4), np.uint8)
-    shell, shell_d, spot, skin, belly = (95, 185, 85, 255), (60, 140, 60, 255), (55, 125, 55, 255), \
-        (150, 215, 115, 255), (235, 215, 140, 255)
+# ------------------------------------------------------------ Salju the snowman
+STICK = (120, 80, 40, 255)
+
+
+def line_px(a, x0, y0, x1, y1, col):
+    n = max(abs(x1 - x0), abs(y1 - y0), 1)
+    for i in range(n + 1):
+        put(a, round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n), col)
+
+
+def snowman(expr, hat):
+    a = np.zeros((34, 28, 4), np.uint8)
     bob = -1 if expr == "happy" else 0
-    oy = 6 + bob
-    for y in range(26):
-        for x in range(26):
-            dx, dy = (x - 10.5) / 9, (y - (oy + 9)) / 7.5
-            if dx * dx + dy * dy <= 1 and y <= oy + 10:
-                a[y, x] = shell
-                if (x + y) % 5 == 0 or (x - y) % 7 == 0:
-                    a[y, x] = spot
-                if y >= oy + 8:
-                    a[y, x] = shell_d
-    a[oy + 10:oy + 12, 3:19] = belly
-    # flippers
-    front_up = expr in ("happy", "scared")
-    for x, y in ([(16, oy + 12), (17, oy + 12), (18, oy + 13), (19, oy + 13), (17, oy + 13)] if not front_up else
-                 [(16, oy + 7), (17, oy + 6), (18, oy + 5), (17, oy + 7), (18, oy + 6)]):
-        put(a, x, y, skin)
-    for x, y in [(3, oy + 12), (4, oy + 12), (2, oy + 13), (3, oy + 13), (0, oy + 9), (1, oy + 9)]:
-        put(a, x, y, skin)
-    # head
-    hx, hy = 21, oy + 5
-    for y in range(hy - 4, hy + 4):
-        for x in range(hx - 3, hx + 5):
-            if math.hypot((x - hx - 0.5) / 4, (y - hy) / 3.8) <= 1:
-                a[y, x] = skin
-    for y in range(hy + 2, oy + 10):
-        a[y, 17:20] = skin
-    img = Image.fromarray(a, "RGBA")
-    m = mask_of(img)
-    arr = np.asarray(img).copy()
-    arr[dilate(m) & ~m] = K
-    img = Image.fromarray(arr, "RGBA")
-    ex, ey = hx + 1, hy - 1
-    eyes = {
-        "idle": [(ex, ey, K), (ex + 1, ey, K), (ex, ey + 1, K), (ex + 1, ey + 1, K), (ex, ey, WHITE)],
-        "blink": [(ex, ey + 1, K), (ex + 1, ey + 1, K)],
-        "happy": [(ex, ey + 1, K), (ex + 1, ey, K), (ex + 2, ey + 1, K)],
-        "sad": [(ex, ey, K), (ex + 1, ey + 1, K), (ex, ey + 1, K), (ex, ey + 3, (90, 170, 255, 255))],
-        "talk": [(ex, ey, K), (ex + 1, ey, K), (ex, ey + 1, K), (ex + 1, ey + 1, K), (ex, ey, WHITE)],
-        "scared": [(ex - 1, ey - 1, K), (ex, ey - 1, K), (ex + 1, ey - 1, K), (ex - 1, ey, K), (ex, ey, WHITE),
-                   (ex + 1, ey, K), (ex - 1, ey + 1, K), (ex, ey + 1, K), (ex + 1, ey + 1, K),
-                   (hx - 4, hy - 5, (120, 200, 255, 255))],
-    }[expr]
-    mouth = {"idle": [(hx + 3, hy + 2)], "blink": [(hx + 3, hy + 2)], "happy": [(hx + 2, hy + 2), (hx + 3, hy + 2), (hx + 4, hy + 1)],
-             "sad": [(hx + 2, hy + 3), (hx + 3, hy + 2)], "talk": [(hx + 3, hy + 2), (hx + 3, hy + 3), (hx + 4, hy + 2)],
-             "scared": [(hx + 3, hy + 2), (hx + 3, hy + 3)]}[expr]
-    arr = np.asarray(img).copy()
-    for x, y, c in eyes:
-        put(arr, x, y, c)
+    hy, by = 12 + bob, 25 + bob
+    for y in range(34):
+        for x in range(28):
+            for cx, cy, r in ((13.5, by, 8.2), (13.5, hy, 5.6)):
+                d = math.hypot(x - cx, y - cy)
+                if d <= r:
+                    a[y, x] = SNOW_SH if (x - cx) * 0.6 + (y - cy) > r * 0.45 else SNOW
+    m = a[..., 3] > 0
+    a[dilate(m) & ~m] = K
+    # scarf
+    for x in range(8, 20):
+        a[hy + 5, x] = (220, 50, 55, 255)
+        a[hy + 6, x] = (170, 35, 45, 255) if x % 3 else (250, 240, 240, 255)
+    for y in range(hy + 7, hy + 12):
+        a[y, 9:11] = (220, 50, 55, 255) if y % 2 else (250, 240, 240, 255)
+    a[hy + 12, 9:11] = K
+    # buttons
+    for y in (by - 3, by, by + 3):
+        a[y, 13:15] = K
+    # arms
+    arm_l, arm_r = {"happy": ("up", "up"), "scared": ("up", "up"), "talk": ("down", "up"),
+                    "sad": ("droop", "droop")}.get(expr, ("down", "down"))
+    for side, pose in (("l", arm_l), ("r", arm_r)):
+        sx = 6 if side == "l" else 21
+        d = -1 if side == "l" else 1
+        sy = by - 4
+        ex, ey = {"up": (sx + 5 * d, sy - 6), "down": (sx + 5 * d, sy + 2), "droop": (sx + 4 * d, sy + 5)}[pose]
+        line_px(a, sx, sy, ex, ey, STICK)
+        put(a, ex + d, ey - 1, STICK)
+        put(a, ex, ey - 1 if pose == "up" else ey + 1, STICK)
+    # face
+    ex, ey = 11, hy - 1
+    eyes = {"idle": [(ex, ey), (ex + 4, ey)], "blink": [], "talk": [(ex, ey), (ex + 4, ey)],
+            "happy": [(ex - 1, ey + 1), (ex, ey), (ex + 1, ey + 1), (ex + 3, ey + 1), (ex + 4, ey), (ex + 5, ey + 1)],
+            "sad": [(ex, ey), (ex + 4, ey), (ex - 1, ey - 1), (ex + 5, ey - 1)],
+            "scared": [(ex, ey - 1), (ex, ey), (ex + 4, ey - 1), (ex + 4, ey)]}[expr]
+    for x, y in eyes:
+        put(a, x, y, K)
+    if expr == "blink":
+        line_px(a, ex - 1, ey, ex + 1, ey, K)
+        line_px(a, ex + 3, ey, ex + 5, ey, K)
+    if expr == "sad":
+        put(a, ex, ey + 2, (90, 170, 255, 255))
+    for x in range(14, 19):
+        put(a, x, hy + 1, (245, 135, 40, 255))
+    put(a, 14, hy + 2, (200, 95, 25, 255))
+    put(a, 15, hy + 2, (200, 95, 25, 255))
+    mouth = {"idle": [(11, hy + 3), (12, hy + 4), (13, hy + 4), (14, hy + 4)],
+             "blink": [(11, hy + 3), (12, hy + 4), (13, hy + 4), (14, hy + 4)],
+             "happy": [(10, hy + 2), (11, hy + 3), (12, hy + 4), (13, hy + 4), (14, hy + 4), (15, hy + 3)],
+             "sad": [(11, hy + 4), (12, hy + 3), (13, hy + 3), (14, hy + 4)],
+             "talk": [(11, hy + 3), (12, hy + 3), (13, hy + 3), (11, hy + 4), (12, hy + 4), (13, hy + 4)],
+             "scared": [(12, hy + 3), (13, hy + 3), (12, hy + 4), (13, hy + 4)]}[expr]
     for x, y in mouth:
-        put(arr, x, y, K)
-    img = Image.fromarray(arr, "RGBA")
+        put(a, x, y, K)
+    img = Image.fromarray(a, "RGBA")
     hats = {
         "none": None,
-        "cap": (["..KKKK..", ".KRRRRK.", "KRRWRRRK", "KRRRRRRKKK", "KKKKKKKKKK"], pal(R=(220, 50, 50), W=(255, 255, 255))),
-        "crown": (["K..K..K", "KYKYKYK", "KYYYYYK", "KYRYBYK", "KKKKKKK"], pal(Y=(255, 205, 60), R=(230, 60, 60), B=(80, 150, 240))),
-        "flower": ([".KK.KK.", "KPPKPPK", ".KPYPK.", "KPPKPPK", ".KK.KK."], pal(P=(255, 130, 180), Y=(255, 220, 80))),
-        "party": (["...K...", "..KYK..", "..KBK..", ".KYYYK.", ".KBBBK.", "KYYYYYK", "KKKKKKK"],
-                  pal(Y=(255, 220, 80), B=(80, 160, 240))),
+        "santa": (["......KKK....", ".....KRRRK...", "....KRRRRRKKK", "...KRRRRRRKWK", "..KRRRRRRRKKK",
+                   ".KWWWWWWWWWK.", ".KKKKKKKKKKK."], pal(R=(220, 45, 55), W=(250, 250, 250)), 7, hy - 11),
+        "earmuffs": (["....KKKKKKK....", "...K.......K...", "..K.........K..", ".KPPK.....KPPK.", "KPPPPK...KPPPPK",
+                      "KPPPPK...KPPPPK", ".KPPK.....KPPK."], pal(P=(255, 130, 185)), 6, hy - 8),
+        "antlers": (["K.K.......K.K", "KBK.K...K.KBK", ".KBKBK.KBKBK.", "..KBBK.KBBK..", "...KBK.KBK...",
+                     "...KBK.KBK..."], pal(B=(150, 100, 55)), 7, hy - 11),
+        "crown": (["K..K..K", "KYKYKYK", "KYYYYYK", "KYRYBYK", "KKKKKKK"],
+                  pal(Y=(255, 205, 60), R=(230, 60, 60), B=(80, 150, 240)), 10, hy - 9),
     }
     if hats[hat]:
-        rows, p = hats[hat]
+        rows, p, hx, hy0 = hats[hat]
         rows = [r.ljust(max(len(x) for x in rows), ".") for r in rows]
-        h = grid(rows, p)
-        img.alpha_composite(h, (hx - 3 + (8 - h.width) // 2 + 1, max(hy - 4 - h.height + 1, 0)))
+        img.alpha_composite(grid(rows, p), (hx, max(hy0, 0)))
     return img
 
 
-HATS = ["none", "cap", "flower", "party", "crown"]
+HATS = ["none", "santa", "earmuffs", "antlers", "crown"]
 EXPRS = ["idle", "blink", "happy", "sad", "talk", "scared"]
 
 
-def make_penyu():
+def make_salju():
     for hat in HATS:
         for expr in EXPRS:
-            save("Penyu", f"{expr} {hat}", up(penyu(expr, hat), 4))
+            save("Salju", f"{expr} {hat}", up(snowman(expr, hat), 4))
 
 
 BUBBLES = {
     "great": (["Great!"], ["Hebat!"]),
-    "awesome": (["Awesome combo!"], ["Kombo keren!"]),
+    "awesome": (["Jolly good combo!"], ["Kombo meriah!"]),
     "oops": (["Oops! Wrong bin!"], ["Ups! Salah tong!"]),
     "miss": (["Don't let trash fall!"], ["Jangan biarkan jatuh!"]),
     "b3": (["No! That's B3 waste!"], ["Jangan! Itu limbah B3!"]),
-    "storm": (["Storm! Stay calm!"], ["Badai! Tetap tenang!"]),
-    "clean": (["It's getting cleaner!"], ["Makin bersih!"]),
-    "power": (["Nice power-up!"], ["Power-up keren!"]),
+    "storm": (["Blizzard! Stay calm!"], ["Badai salju! Tenang!"]),
+    "clean": (["The lights are", "coming back on!"], ["Lampunya mulai", "menyala lagi!"]),
+    "power": (["A present from Santa!"], ["Hadiah dari Sinterklas!"]),
+    "santa": (["Look! It's Santa!"], ["Lihat! Sinterklas!"]),
     "menuhi": (["New here? Try", "the TUTORIAL!"], ["Baru main? Coba", "TUTORIAL dulu!"]),
-    "menu2": (["Let's clean", "the Earth!"], ["Ayo bersihkan", "Bumi kita!"]),
-    "boss": (["Beat the polluter", "ship!"], ["Kalahkan kapal", "pencemar itu!"]),
-    "t1": (["Hi! I'm Penyu the turtle.", "Help me clean my beach!"], ["Hai! Aku Penyu si kura-kura.", "Bantu aku bersihkan pantai!"]),
+    "menu2": (["Let's have a", "GREEN Christmas!"], ["Ayo rayakan", "Natal yang HIJAU!"]),
+    "family": (["Merry Christmas,", "everyone!"], ["Selamat Natal,", "semuanya!"]),
+    "boss": (["Stop the", "Junk Sleigh!"], ["Hentikan", "Kereta Sampah!"]),
+    "t1": (["Hi! I'm Salju the snowman.", "Help me clean up Christmas!"],
+           ["Hai! Aku Salju si manusia salju.", "Bantu aku membersihkan Natal!"]),
     "t2p": (["Move your bin with", "the <- -> or A D keys."], ["Gerakkan tongmu dengan", "tombol <- -> atau A D."]),
     "t2m": (["Hold the arrow buttons,", "or drag your finger."], ["Tahan tombol panah,", "atau geser jarimu."]),
-    "t3": (["Catch the soda can with", "the GREEN recycle bin!"], ["Tangkap kaleng soda dengan", "tong DAUR ULANG hijau!"]),
+    "t3": (["Catch the wrapping paper", "with the GREEN recycle bin!"],
+           ["Tangkap kertas kado dengan", "tong DAUR ULANG hijau!"]),
     "t4p": (["Press SPACE to change", "to the next bin."], ["Tekan SPASI untuk ganti", "ke tong berikutnya."]),
     "t4m": (["Tap the SWAP button", "(top bar) to change bin."], ["Ketuk tombol TUKAR", "(atas) untuk ganti tong."]),
-    "t5": (["Banana peel = COMPOST.", "Use the ORANGE bin!"], ["Kulit pisang = KOMPOS.", "Pakai tong ORANYE!"]),
+    "t5": (["Orange peel = COMPOST.", "Use the ORANGE bin!"], ["Kulit jeruk = KOMPOS.", "Pakai tong ORANYE!"]),
     "t6p": (["Press 1, 2 or 3 to swap", "with a mini bin quickly!"], ["Tekan 1, 2 atau 3 untuk", "tukar dengan tong mini!"]),
     "t6m": (["Tap a mini bin (top) to", "swap with it quickly!"], ["Ketuk tong mini (atas)", "untuk tukar dengan cepat!"]),
-    "t7": (["Batteries are B3 waste.", "DON'T catch - let it fall!"], ["Baterai itu limbah B3.", "JANGAN ditangkap!"]),
-    "t8": (["Bubbles are power-ups.", "Catch the shield bubble!"], ["Gelembung = power-up.", "Tangkap gelembung perisai!"]),
-    "t9": (["You're ready! Have fun", "and keep the Earth clean!"], ["Kamu siap! Selamat main", "dan jaga Bumi tetap bersih!"]),
+    "t7": (["Toy batteries are B3 waste.", "DON'T catch - let it fall!"],
+           ["Baterai mainan = limbah B3.", "JANGAN ditangkap!"]),
+    "t8": (["Ornaments are power-ups.", "Catch the star ornament!"],
+           ["Hiasan bola = power-up.", "Tangkap hiasan bintang!"]),
+    "t9": (["You're ready! Have a merry,", "GREEN Christmas!"], ["Kamu siap! Selamat Natal", "yang HIJAU!"]),
     "retry": (["Oops! Let's try", "that one again."], ["Ups! Ayo coba", "sekali lagi."]),
 }
 CONTINUE_STEPS = {"t1", "t9"}
@@ -1413,38 +1674,54 @@ def make_bubbles():
         save("Bubble", key, fitw(img, 640, "bubble " + key), 8, img.height, lang=True)
 
 
-# ------------------------------------------------------------ the boss
+# ------------------------------------------------------------ the boss: the Junk Sleigh
 def boss_art(state):
     a = np.zeros((30, 44, 4), np.uint8)
-    hull, hull_d, stripe = (70, 72, 85, 255), (50, 52, 62, 255), (200, 60, 60, 255)
+    body, body_d, trim = (100, 92, 86, 255), (72, 66, 62, 255), (165, 70, 55, 255)
     if state == "angry":
-        hull, hull_d, stripe = (95, 60, 65, 255), (70, 45, 50, 255), (255, 90, 60, 255)
-    # hull
-    for y in range(16, 27):
-        inset = max(0, y - 22)
-        a[y, 2 + inset:42 - inset] = hull if y < 22 else hull_d
-    a[18:20, 3:41] = stripe
-    # factory block + chimneys
-    a[8:16, 12:30] = (120, 110, 105, 255)
-    a[10:12, 14:28:3] = (250, 220, 120, 255)
-    a[2:8, 15:18] = (90, 85, 85, 255)
-    a[0:8, 23:26] = (90, 85, 85, 255)
-    a[2, 15:18] = a[0, 23:26] = stripe
-    # trash pile on deck
-    for x, c in [(33, (220, 60, 60)), (35, (240, 240, 230)), (37, (70, 140, 210)), (34, (240, 200, 60)), (36, (120, 200, 90))]:
-        a[13 + (x % 3):16, x] = (*c, 255)
-    # eyes
-    for ex in (8, 32):
-        a[20:24, ex:ex + 4] = (255, 255, 255, 255)
+        body, body_d, trim = (125, 62, 62, 255), (92, 45, 48, 255), (255, 100, 60, 255)
+    # exhaust pipe
+    a[4:15, 6:9] = (80, 80, 88, 255)
+    a[4, 6:9] = (60, 60, 66, 255)
+    # pile of junk on the back of the sleigh
+    rng = np.random.default_rng(4)
+    for y in range(8, 16):
+        half = int((y - 7) * 1.6) + 2
+        for x in range(19 - half, 19 + half):
+            if 10 <= x <= 30:
+                a[y, x] = (*BULB_COLS[int(rng.integers(0, 5))][:3], 255) if rng.random() < 0.35 else \
+                    ((60, 60, 70, 255) if rng.random() < 0.5 else (90, 110, 80, 255))
+    # sleigh body + curled front
+    for y in range(15, 24):
+        x0 = 4 + max(0, y - 21)
+        a[y, x0:37] = body if y < 20 else body_d
+    for y in range(8, 16):
+        a[y, 34:38] = body
+    a[7, 35:40] = body
+    a[8, 38:40] = body
+    a[16, 4:37] = trim
+    a[17, 4:37] = trim
+    # runners
+    a[26, 3:41] = (70, 72, 82, 255)
+    for x in (9, 20, 31):
+        a[24:26, x] = (70, 72, 82, 255)
+    a[25, 41] = a[24, 42] = a[23, 42] = (70, 72, 82, 255)
+    a[25, 2] = (70, 72, 82, 255)
+    # eyes on the side of the sleigh
+    for ex in (23, 29):
+        a[18:22, ex:ex + 4] = (255, 255, 255, 255)
         pupil = (220, 30, 30, 255) if state == "angry" else K
-        a[21:23, ex + 1:ex + 3] = pupil
-        a[19, ex:ex + 4] = K
+        a[19:21, ex + 2:ex + 4] = pupil
+        a[17, ex:ex + 4] = K
+        if state == "angry":
+            a[17, ex + (0 if ex == 29 else 2):ex + (2 if ex == 29 else 4)] = K
+            a[16, ex + (2 if ex == 29 else 0):ex + (4 if ex == 29 else 2)] = K
     if state == "down":
-        for ex in (8, 32):
-            a[20:24, ex:ex + 4] = hull
+        for ex in (23, 29):
+            a[18:22, ex:ex + 4] = body
             for k in range(4):
-                a[20 + k, ex + k] = K
-                a[23 - k, ex + k] = K
+                a[18 + k, ex + k] = K
+                a[21 - k, ex + k] = K
     img = Image.fromarray(a, "RGBA")
     m = mask_of(img)
     arr = np.asarray(img).copy()
@@ -1459,14 +1736,325 @@ def make_boss():
     for state in ("normal", "angry"):
         for f in (0, 1):
             img = boss_art(state)
-            img.alpha_composite(smoke[f], (14 + f, 0))
-            img.alpha_composite(smoke[1 - f], (22 - f, 2))
+            img.alpha_composite(smoke[f], (5 + f, 2))
+            img.alpha_composite(smoke[1 - f], (2 - f, 0))
             save("Boss", f"{state}{f + 1}", up(img, 4))
     hit = np.asarray(boss_art("normal")).copy()
     hit[..., :3][hit[..., 3] > 0] = 255
     save("Boss", "hit", up(Image.fromarray(hit, "RGBA"), 4))
     down = boss_art("down").rotate(-12, resample=Image.NEAREST, expand=True)
     save("Boss", "down", up(down, 4))
+
+
+# ------------------------------------------------------------ Santa's sleigh
+SKIN = (250, 205, 170, 255)
+RED, RED_D = (215, 40, 50, 255), (160, 28, 40, 255)
+
+
+def reindeer(a, x, y, frame):
+    brown, dark = (160, 105, 60, 255), (120, 75, 40, 255)
+    for yy in range(y, y + 5):
+        for xx in range(x, x + 11):
+            if ((xx - x - 5) / 5.6) ** 2 + ((yy - y - 2) / 2.8) ** 2 <= 1:
+                put(a, xx, yy, brown if yy < y + 3 else dark)
+    put(a, x + 2, y + 2, (240, 230, 210, 255))
+    # neck + head
+    rect(a, x + 9, y - 3, x + 11, y + 1, brown)
+    rect(a, x + 10, y - 5, x + 14, y - 2, brown)
+    put(a, x + 14, y - 3, K)
+    put(a, x + 12, y - 4, K)
+    # antlers
+    for px, py in [(x + 10, y - 6), (x + 9, y - 7), (x + 10, y - 8), (x + 11, y - 7), (x + 12, y - 6), (x + 13, y - 7)]:
+        put(a, px, py, (110, 70, 35, 255))
+    # legs (galloping)
+    legs = [(x + 2, -1), (x + 3, 1), (x + 8, 1), (x + 9, -1)] if frame == 0 else [(x + 1, 1), (x + 4, -1), (x + 7, -1), (x + 10, 1)]
+    for lx, d in legs:
+        put(a, lx, y + 5, dark)
+        put(a, lx + d, y + 6, dark)
+        put(a, lx + d, y + 7, K)
+    # harness bell
+    put(a, x + 9, y + 1, (255, 210, 60, 255))
+
+
+def santa_sleigh(frame, wave=False):
+    a = np.zeros((26, 74, 4), np.uint8)
+    # sack of presents
+    for yy in range(5, 14):
+        for xx in range(3, 14):
+            if ((xx - 8) / 5.5) ** 2 + ((yy - 10) / 4.8) ** 2 <= 1:
+                put(a, xx, yy, (150, 110, 70, 255) if xx < 10 else (120, 85, 50, 255))
+    for gx, gy, gc in [(5, 3, (60, 150, 230, 255)), (9, 2, (255, 210, 60, 255)), (7, 5, (90, 190, 90, 255))]:
+        rect(a, gx, gy, gx + 3, gy + 3, gc)
+    # Santa
+    rect(a, 15, 8, 23, 15, RED)
+    rect(a, 15, 12, 23, 13, (40, 30, 30, 255))
+    put(a, 19, 12, (255, 210, 60, 255))
+    for yy in range(3, 9):
+        for xx in range(15, 23):
+            if ((xx - 19) / 3.6) ** 2 + ((yy - 6) / 3) ** 2 <= 1:
+                put(a, xx, yy, SKIN)
+    for yy in range(6, 12):
+        for xx in range(15, 24):
+            if ((xx - 19.5) / 4.2) ** 2 + ((yy - 8) / 3.5) ** 2 <= 1 and yy >= 6:
+                put(a, xx, yy, (250, 250, 250, 255))
+    put(a, 21, 5, K)
+    put(a, 22, 6, (240, 130, 120, 255))
+    rect(a, 15, 1, 23, 3, RED)
+    rect(a, 17, 0, 21, 1, RED)
+    rect(a, 14, 3, 24, 4, (250, 250, 250, 255))
+    put(a, 13, 2, (250, 250, 250, 255))
+    put(a, 13, 1, (250, 250, 250, 255))
+    # arm: reins or waving
+    if wave:
+        rect(a, 22, 4, 24, 9, RED)
+        rect(a, 22, 2, 25, 4, (250, 250, 250, 255))
+    else:
+        rect(a, 22, 9, 27, 11, RED)
+        put(a, 27, 10, (250, 250, 250, 255))
+    # sleigh
+    for yy in range(12, 21):
+        x0 = 2 + max(0, yy - 18) * 2
+        a[yy, x0:30] = RED if yy < 18 else RED_D
+    for yy in range(8, 13):
+        a[yy, 27:31] = RED
+    a[7, 28:33] = RED
+    a[13, 2:30] = (255, 210, 60, 255)
+    a[19, 4:28] = (255, 210, 60, 255)
+    # runners
+    a[23, 1:36] = (255, 210, 60, 255)
+    a[22, 36] = a[21, 37] = a[20, 37] = (255, 210, 60, 255)
+    for x in (8, 22):
+        a[21:23, x] = (255, 210, 60, 255)
+    # reins + reindeer
+    line_px(a, 27, 10, 46, 9, (110, 60, 30, 255))
+    line_px(a, 46, 9, 62, 9, (110, 60, 30, 255))
+    reindeer(a, 37, 11, frame)
+    reindeer(a, 55, 10, 1 - frame)
+    img = Image.fromarray(a, "RGBA")
+    m = mask_of(img)
+    arr = np.asarray(img).copy()
+    arr[dilate(m) & ~m] = K
+    return Image.fromarray(arr, "RGBA")
+
+
+def gift_art(col, ribbon):
+    a = np.zeros((10, 10, 4), np.uint8)
+    rect(a, 1, 3, 9, 10, col)
+    rect(a, 0, 2, 10, 4, shade(col, 1.15))
+    rect(a, 4, 2, 6, 10, ribbon)
+    rect(a, 0, 2, 10, 3, shade(col, 1.25))
+    put(a, 3, 1, ribbon)
+    put(a, 6, 1, ribbon)
+    put(a, 2, 0, ribbon)
+    put(a, 7, 0, ribbon)
+    img = Image.fromarray(a, "RGBA")
+    return add_outline(img, K, diag=False)
+
+
+def make_santa():
+    for f in (0, 1):
+        save("Santa", f"fly{f + 1}", up(santa_sleigh(f), 4))
+        save("Santa", f"wave{f + 1}", up(santa_sleigh(f, wave=True), 4))
+    gifts = [((210, 50, 60, 255), (255, 220, 90, 255)), ((60, 130, 220, 255), (250, 250, 250, 255)),
+             ((90, 180, 90, 255), (230, 50, 60, 255)), ((240, 190, 50, 255), (210, 50, 60, 255))]
+    for i, (c, r) in enumerate(gifts, start=1):
+        save("Santa", f"gift{i}", up(gift_art(c, r), 4))
+
+
+# ------------------------------------------------------------ the family
+def person(a, x, base, h, sweater, hair, pose, kind):
+    head_top = base - h
+    hx = x + 1
+    # legs
+    rect(a, x + 1, base - 4, x + 3, base, (50, 55, 80, 255))
+    rect(a, x + 4, base - 4, x + 6, base, (50, 55, 80, 255))
+    # body
+    rect(a, x, head_top + 6, x + 7, base - 4, sweater)
+    rect(a, x, head_top + 9, x + 7, head_top + 10, shade(sweater, 1.3))
+    # head
+    rect(a, hx, head_top + 1, hx + 5, head_top + 6, SKIN)
+    if kind == "grandma":
+        rect(a, hx, head_top, hx + 5, head_top + 2, hair)
+        rect(a, hx + 1, head_top - 2, hx + 4, head_top, hair)
+        put(a, hx + 1, head_top + 3, K)
+        put(a, hx + 3, head_top + 3, K)
+        put(a, hx + 2, head_top + 3, (120, 120, 130, 255))
+    elif kind == "kid":
+        rect(a, hx, head_top - 1, hx + 5, head_top + 1, RED)
+        rect(a, hx + 2, head_top - 3, hx + 5, head_top - 1, RED)
+        put(a, hx + 5, head_top - 3, (250, 250, 250, 255))
+        rect(a, hx - 1, head_top + 1, hx + 6, head_top + 2, (250, 250, 250, 255))
+    else:
+        rect(a, hx, head_top, hx + 5, head_top + 2, hair)
+        if kind == "mom":
+            rect(a, hx - 1, head_top + 1, hx, head_top + 7, hair)
+            rect(a, hx + 5, head_top + 1, hx + 6, head_top + 7, hair)
+    if kind != "grandma":
+        put(a, hx + 1, head_top + 3, K)
+        put(a, hx + 3, head_top + 3, K)
+    if pose == "sad":
+        put(a, hx + 1, head_top + 5, K)
+        put(a, hx + 2, head_top + 4, K)
+        put(a, hx + 3, head_top + 5, K)
+    else:
+        put(a, hx + 1, head_top + 4, K)
+        put(a, hx + 2, head_top + 5, K)
+        put(a, hx + 3, head_top + 4, K)
+    # arms
+    if pose in ("wave1", "wave2"):
+        up_l = pose == "wave1"
+        rect(a, x - 1, head_top + (2 if up_l else 6), x, head_top + (7 if up_l else 11), sweater)
+        rect(a, x + 7, head_top + (6 if up_l else 2), x + 8, head_top + (11 if up_l else 7), sweater)
+        put(a, x - 1, head_top + (1 if up_l else 11), SKIN)
+        put(a, x + 7, head_top + (11 if up_l else 1), SKIN)
+    else:
+        rect(a, x - 1, head_top + 6, x, head_top + 11, sweater)
+        rect(a, x + 7, head_top + 6, x + 8, head_top + 11, sweater)
+
+
+def family_art(pose):
+    a = np.zeros((24, 48, 4), np.uint8)
+    person(a, 2, 23, 16, (150, 90, 200, 255), (200, 200, 210, 255), pose, "grandma")
+    person(a, 13, 23, 20, (60, 110, 200, 255), (100, 65, 40, 255), "wave2" if pose == "wave1" else
+           ("wave1" if pose == "wave2" else pose), "dad")
+    person(a, 25, 23, 12, (60, 160, 80, 255), (90, 60, 40, 255), pose, "kid")
+    person(a, 36, 23, 18, (210, 50, 60, 255), (70, 45, 35, 255), "wave2" if pose == "wave1" else
+           ("wave1" if pose == "wave2" else pose), "mom")
+    img = Image.fromarray(a, "RGBA")
+    m = mask_of(img)
+    arr = np.asarray(img).copy()
+    arr[dilate(m) & ~m] = K
+    return Image.fromarray(arr, "RGBA")
+
+
+def make_family():
+    for pose in ("stand", "wave1", "wave2", "sad"):
+        save("Family", pose, up(family_art(pose), 4))
+
+
+def santa_face():
+    a = np.zeros((20, 20, 4), np.uint8)
+    for y in range(20):
+        for x in range(20):
+            if ((x - 10) / 5.6) ** 2 + ((y - 10) / 4.6) ** 2 <= 1:
+                a[y, x] = SKIN
+            if ((x - 10) / 7.4) ** 2 + ((y - 14) / 5.2) ** 2 <= 1 and y >= 11:
+                a[y, x] = (250, 250, 250, 255)
+            if y <= 6 and abs(x - 10 - (6 - y) * 0.6) <= 6 - (6 - y) * 0.9:
+                a[y, x] = RED
+    rect(a, 3, 6, 18, 8, (250, 250, 250, 255))
+    rect(a, 15, 1, 18, 4, (250, 250, 250, 255))
+    put(a, 8, 9, K)
+    put(a, 12, 9, K)
+    put(a, 10, 11, (240, 120, 110, 255))
+    rect(a, 6, 12, 15, 13, (235, 235, 235, 255))
+    put(a, 9, 15, K)
+    put(a, 10, 15, K)
+    put(a, 11, 15, K)
+    img = Image.fromarray(a, "RGBA")
+    m = mask_of(img)
+    arr = np.asarray(img).copy()
+    arr[dilate(m) & ~m] = K
+    return Image.fromarray(arr, "RGBA")
+
+
+def portraits():
+    star = grid(["....K....", "...KYK...", "KKKKYKKKK", "KYYYYYYYK", ".KYYYYYK.", "..KYYYK..", ".KYYKYYK.",
+                 "KYKK.KKYK", "KK.....KK"], pal(Y=(255, 214, 80)))
+    return {
+        "narrator": up(star, 2),
+        "santa": santa_face(),
+        "salju": snowman("talk", "santa").crop((4, 1, 24, 21)),
+        "boss": boss_art("angry").crop((18, 14, 44, 38)),
+        "boss_down": boss_art("down").crop((18, 14, 44, 38)),
+        "family": family_art("wave1").crop((12, 0, 34, 22)),
+    }
+
+
+STORY = [
+    ("narrator", ("", ""), (["It's Christmas Eve in Snowtown!", "Every family had a big Christmas",
+                             "party with presents and yummy food."],
+                            ["Malam Natal di Kota Salju!", "Setiap keluarga mengadakan pesta",
+                             "Natal dengan kado dan makanan enak."])),
+    ("narrator", ("", ""), (["But after the parties, holiday trash", "was everywhere... and the Christmas",
+                             "lights went dark!"],
+                            ["Tapi setelah pesta, sampah ada di", "mana-mana... dan lampu Natal pun",
+                             "padam!"])),
+    ("boss", ("JUNK SLEIGH", "KERETA SAMPAH"), (["HA HA HA! More trash for everyone!", "With all this mess, nobody will",
+                                                 "get presents this year!"],
+                                                ["HA HA HA! Sampah untuk semua!", "Dengan kekacauan ini, tidak ada",
+                                                 "yang dapat kado tahun ini!"])),
+    ("santa", ("SANTA", "SINTERKLAS"), (["Ho ho ho... oh no! I can't land", "my sleigh in a town full of trash!"],
+                                        ["Ho ho ho... gawat! Keretaku tidak", "bisa mendarat di kota penuh sampah!"])),
+    ("salju", ("SALJU", "SALJU"), (["Don't worry, Santa! I'll sort it all:", "Recycle, Reuse, Reduce and Compost!"],
+                                   ["Tenang, Sinterklas! Aku akan memilah", "semuanya: Daur Ulang, Pakai Lagi,",
+                                    "Kurangi, dan Kompos!"])),
+    ("santa", ("SANTA", "SINTERKLAS"), (["Ho ho ho! Clean each place and I'll", "bring the presents. I'll drop magic",
+                                         "ornaments to help you on the way!"],
+                                        ["Ho ho ho! Bersihkan tiap tempat dan", "aku akan bawa kadonya. Aku juga",
+                                         "menjatuhkan hiasan ajaib untukmu!"])),
+]
+ENDING = [
+    ("boss_down", ("JUNK SLEIGH", "KERETA SAMPAH"), (["Nooo! My junk sleigh is broken...", "Fine! I'll recycle it.",
+                                                      "Merry Christmas, I guess..."],
+                                                     ["Tidaaak! Kereta sampahku rusak...", "Baiklah! Akan kudaur ulang.",
+                                                      "Selamat Natal deh..."])),
+    ("santa", ("SANTA", "SINTERKLAS"), (["Ho ho ho! You saved Christmas!", "Every place is clean and bright.",
+                                         "Presents for everyone!"],
+                                        ["Ho ho ho! Kamu menyelamatkan Natal!", "Semua tempat bersih dan terang.",
+                                         "Kado untuk semuanya!"])),
+    ("family", ("THE FAMILY", "KELUARGA"), (["Merry Christmas, Salju! Thank you!", "Let's keep our town clean every",
+                                             "day - not just at Christmas!"],
+                                            ["Selamat Natal, Salju! Terima kasih!", "Ayo jaga kota kita tetap bersih",
+                                             "setiap hari, bukan cuma saat Natal!"])),
+    ("salju", ("SALJU", "SALJU"), (["Remember: Reduce, Reuse, Recycle", "and Compost. Have a merry,",
+                                    "GREEN Christmas!"],
+                                   ["Ingat: Kurangi, Pakai Lagi, Daur", "Ulang, dan Kompos. Selamat Natal",
+                                    "yang HIJAU!"])),
+]
+
+
+def dialog_box(who, name, rows):
+    img = up(rrect(220, 52, (24, 30, 58, 245), K, inner=GOLD, cut=2), 4)
+    frame = up(rrect(40, 40, (60, 80, 140, 255), K, inner=(150, 180, 240, 255), cut=2), 4)
+    p = portraits()[who]
+    s = max(1, min(136 // p.width, 136 // p.height))
+    pi = up(p, s)
+    paste(frame, pi, (frame.width - pi.width) // 2, (frame.height - pi.height) // 2)
+    paste(img, frame, 24, 24)
+    x0 = 216
+    y = 28
+    if name:
+        paste(img, text(name, 3, GOLD, K), x0, y)
+        y += 40
+    else:
+        y += 12
+    for r in rows:
+        paste(img, fitw(text(r, 2, WHITE, None), 640, r), x0, y)
+        y += 28
+    hint = text(T("click / tap >", "klik / ketuk >"), 2, HINT, None)
+    paste(img, hint, img.width - hint.width - 24, img.height - hint.height - 18)
+    return img
+
+
+def make_story_panels():
+    for i, (who, name, (en, id_)) in enumerate(STORY, start=1):
+        save("Panel", f"story{i}", dialog_box(who, T(*name), T(en, id_)), lang=True)
+    for i, (who, name, (en, id_)) in enumerate(ENDING, start=1):
+        save("Panel", f"ending{i}", dialog_box(who, T(*name), T(en, id_)), lang=True)
+    GEO["story_pages"] = len(STORY)
+    GEO["ending_pages"] = len(ENDING)
+    # the last page: THE END
+    img = panel_base(200, 120)
+    W = img.width
+    paste_c(img, text(T("MERRY", "SELAMAT"), 6, grad=RED_GRAD, outline=K, shadow=SHADOW), W / 2, 30)
+    paste_c(img, text(T("CHRISTMAS!", "NATAL!"), 6, grad=GREEN_GRAD, outline=K, shadow=SHADOW), W / 2, 92)
+    paste_c(img, text(T("THE END - you saved Christmas!", "TAMAT - kamu menyelamatkan Natal!"), 2, GOLD, None), W / 2, 176)
+    paste_c(img, text(T("Made by Hizkia Kenji Ng, 7K, SMP Negeri 3", "Dibuat oleh Hizkia Kenji Ng, 7K, SMP Negeri 3"),
+                      2, HINT, None), W / 2, 214)
+    for x, key in zip([W / 2 - 165, W / 2 - 55, W / 2 + 55, W / 2 + 165], BINS):
+        paste_c(img, up(skinned(key, "snowy"), 3), x, 262)
+    save("Panel", "theend", img, lang=True)
 
 
 def make_bars():
@@ -1479,7 +2067,7 @@ def make_bars():
         img = up(Image.fromarray(bar, "RGBA"), 4)
         for lang, sfx in LANGS:
             CUR["lang"], CUR["sfx"] = lang, sfx
-            lab = text(T("POLLUTER", "PENCEMAR"), 2, (255, 150, 140, 255))
+            lab = text(T("JUNK SLEIGH", "KERETA SAMPAH"), 2, (255, 150, 140, 255))
             full = Image.new("RGBA", (img.width, img.height + lab.height + 2), (0, 0, 0, 0))
             paste(full, lab, 0, 0)
             paste(full, img, 0, lab.height + 2)
@@ -1574,8 +2162,8 @@ MOBILE_OPTIONS = {
     4: (("SWAP BUTTON", "TOMBOL TUKAR"), [("TOP BAR", "ATAS SAJA"), ("TOP + BOTTOM", "ATAS + BAWAH")]),
 }
 MODES = [
-    ("tutorial", ("TUTORIAL", "TUTORIAL"), ("Learn with Penyu", "Belajar bersama Penyu"), TEAL[:3]),
-    ("story", ("STORY", "CERITA"), ("5 places + a boss", "5 tempat + 1 bos"), GOLDB),
+    ("tutorial", ("TUTORIAL", "TUTORIAL"), ("Learn with Salju", "Belajar bersama Salju"), TEAL[:3]),
+    ("story", ("STORY", "CERITA"), ("Save Christmas!", "Selamatkan Natal!"), GOLDB),
     ("endless", ("ENDLESS", "TANPA AKHIR"), ("Classic, pick a level", "Klasik, pilih kesulitan"), GREEN),
     ("time", ("TIME ATTACK", "LAWAN WAKTU"), ("60 seconds!", "60 detik!"), ORANGE),
     ("zen", ("ZEN", "ZEN"), ("No hearts, just learn", "Tanpa nyawa, santai"), SKY),
@@ -1600,6 +2188,7 @@ def make_buttons():
     simple_button("page2", T("MORE >", "LAGI >"), PURPLE, w=70)
     simple_button("page3", T("MORE >", "LAGI >"), PURPLE, w=70)
     simple_button("page1", T("< BASICS", "< DASAR"), PURPLE, w=70)
+    simple_button("skip", T("SKIP >>", "LEWATI >>"), GRAY, w=60, h=13, scale=3)
     simple_button("reset", "RESET", (205, 80, 80), w=60, h=13, scale=3)
     simple_button("langbtn", T("ENGLISH", "INDONESIA"), BLUE, w=80, h=14, scale=3)
     simple_button("vol_minus", "-", GRAY, w=14, h=14, scale=4)
@@ -1644,17 +2233,40 @@ def make_buttons():
 
 
 # ---------------------------------------------------------- title + headings
+def snowy_text(word, scale, grad):
+    """Pixel text with snow sitting on top of every letter."""
+    art = text_art(word, grad=grad, outline=K, shadow=(20, 30, 60, 255))
+    arr = np.asarray(art).copy()
+    arr = np.pad(arr, ((5, 0), (0, 0), (0, 0)))
+    h, w = arr.shape[:2]
+    rng = np.random.default_rng(len(word))
+    for x in range(w):
+        ys = np.nonzero(arr[:, x, 3])[0]
+        if len(ys) == 0 or tuple(arr[ys[0], x]) != K:
+            continue
+        y = ys[0]
+        arr[y - 1, x] = K
+        arr[y, x] = (250, 252, 255, 255)
+        if y + 1 < h and arr[y + 1, x, 3] and tuple(arr[y + 1, x]) != K and rng.random() < 0.45:
+            arr[y + 1, x] = (215, 230, 250, 255)
+    return up(Image.fromarray(arr, "RGBA"), scale)
+
+
 def make_title():
+    red = [rgba(c) for c in [(255, 200, 190), (255, 160, 150), (250, 120, 110), (235, 85, 80),
+                             (215, 60, 60), (190, 45, 50), (165, 35, 45), (140, 28, 40)]]
     green = [rgba(c) for c in [(200, 255, 140), (170, 240, 110), (140, 225, 90), (110, 205, 70),
                                (85, 185, 55), (65, 160, 45), (50, 135, 40), (40, 115, 35)]]
-    blue = [rgba(c) for c in [(190, 235, 255), (150, 215, 255), (115, 195, 250), (85, 170, 240),
-                              (65, 145, 225), (50, 120, 205), (40, 100, 180), (35, 85, 160)]]
-    t1 = text("TRASH", 8, grad=green, outline=K, shadow=(20, 30, 60, 255))
-    t2 = text("RAIN", 8, grad=blue, outline=K, shadow=(20, 30, 60, 255))
+    t1 = snowy_text("JINGLE", 8, red)
+    t2 = snowy_text("BINS", 8, green)
+    hat = up(grid(["......KKK..", "....KKRRRK.", "..KKRRRRK..", ".KRRRRRRKKK", "KWWWWWWWKWK", "KKKKKKKKKKK"],
+                  pal(R=(220, 45, 55), W=(250, 250, 250))), 6)
+    paste(t1, hat, 0, 2)
     subs = [text(bin_name(k), 2, shade(BIN_COL[k], 1.25), K, shadow=(20, 30, 60, 255)) for k in BINS]
     sw = sum(s.width for s in subs) + 3 * 28
     W = max(t1.width + 48 + t2.width, sw) + 8
-    img = Image.new("RGBA", (W, t1.height + 20 + subs[0].height + 4), (0, 0, 0, 0))
+    tag = text(T("A GREEN CHRISTMAS ADVENTURE", "PETUALANGAN NATAL HIJAU"), 2, GOLD, K, shadow=(20, 30, 60, 255))
+    img = Image.new("RGBA", (W, t1.height + 20 + subs[0].height + 4 + tag.height + 8), (0, 0, 0, 0))
     x = (W - (t1.width + 48 + t2.width)) // 2
     paste(img, t1, x, 0)
     paste(img, t2, x + t1.width + 48, 0)
@@ -1667,6 +2279,7 @@ def make_title():
         if i < 3:
             paste(img, dot, x + 9, y + 4)
             x += 28
+    paste_c(img, tag, W / 2, y + subs[0].height + 8)
     save("Title", "logo", fitw(img, 940, "logo"), lang=True)
     for name, words in [("difficulty", ("CHOOSE DIFFICULTY", "PILIH KESULITAN")),
                         ("device", ("CHOOSE YOUR DEVICE", "PILIH PERANGKAT")),
@@ -1715,8 +2328,8 @@ def make_howto():
     img = panel_base(230, 150)
     W = img.width
     howto_title(img)
-    lines(img, [T("Trash is falling from the sky!", "Sampah berjatuhan dari langit!"),
-                T("Catch it with the RIGHT bin to help the Earth.", "Tangkap dengan tong yang BENAR demi Bumi kita.")],
+    lines(img, [T("After the Christmas parties, trash is falling!", "Setelah pesta Natal, sampah berjatuhan!"),
+                T("Catch it with the RIGHT bin to save Christmas.", "Tangkap dengan tong yang BENAR!")],
           W // 2, 64, center=True, maxw=880)
     rows = [
         (["<", ">"], ["A", "D"], T("Move the bin", "Gerakkan tong")),
@@ -1766,9 +2379,9 @@ def make_howto():
     img = panel_base(230, 150)
     howto_title(img, T("SPECIAL STUFF", "HAL SPESIAL"))
     LX, RX, MAXW = 34, 478, 420
-    paste(img, text(T("POWER-UPS (catch them!)", "POWER-UP (tangkap!)"), 2, GOLD, None), LX, 96)
-    descs = [T("SLOW: trash falls slower", "LAMBAT: sampah melambat"), T("MAGNET: pulls trash in", "MAGNET: tarik sampah"),
-             T("HEART: +1 life", "HATI: +1 nyawa"), T("SHIELD: blocks 1 mistake", "PERISAI: tahan 1 salah")]
+    paste(img, text(T("SANTA'S ORNAMENTS (catch!)", "HIASAN SINTERKLAS (tangkap!)"), 2, GOLD, None), LX, 96)
+    descs = [T("SNOWFLAKE: trash slows", "SALJU: sampah melambat"), T("CANDY MAGNET: pulls in", "MAGNET PERMEN: tarik"),
+             T("HEART: +1 life", "HATI: +1 nyawa"), T("STAR: blocks 1 mistake", "BINTANG: tahan 1 salah")]
     for i, ((_k, art), d) in enumerate(zip(POWERS, descs)):
         yy = 122 + i * 42
         paste(img, up(art, 2), LX, yy)
@@ -1776,19 +2389,19 @@ def make_howto():
     paste(img, text(T("B3 WASTE: DON'T CATCH!", "SAMPAH B3: JANGAN TANGKAP!"), 2, (255, 120, 90, 255), None), LX, 300)
     for i, it in enumerate([i for i in ITEMS if i["bin"] == "b3"]):
         paste(img, up(it["art"], 3), LX + i * 58, 324)
-    lines(img, [T("Batteries, sprays, lamps", "Baterai, semprotan, lampu"),
-                T("are dangerous. Let them", "berbahaya. Biarkan jatuh"),
+    lines(img, [T("Batteries, fairy lights,", "Baterai, lampu hias, dan"),
+                T("snow spray are dangerous!", "salju semprot berbahaya!"),
                 T("fall to the ground!", "ke tanah!"), T("Dodge = +5 points", "Menghindar = +5 poin")], LX, 384, maxw=MAXW)
     secs = [
         (T("COMBO", "KOMBO"), GOLD, [T("Right bins in a row:", "Benar berturut-turut:"),
                                      T("x2, x3, x4, x5 points!", "poin x2, x3, x4, x5!")]),
-        (T("TRASH STORM", "BADAI SAMPAH"), (255, 120, 90, 255),
+        (T("BLIZZARD", "BADAI SALJU"), (150, 200, 255, 255),
          [T("Every 30 sec. No mistakes", "Tiap 30 detik. Tanpa salah"), T("= bonus + a quick QUIZ!", "= bonus + KUIS kilat!")]),
-        (T("CLEAN THE BEACH", "BERSIHKAN PANTAI"), (120, 230, 90, 255),
-         [T("More points = cleaner", "Makin banyak poin ="), T("place. Birds come back!", "tempat makin bersih!")]),
+        (T("LIGHT UP THE TOWN", "NYALAKAN KOTA"), (120, 230, 90, 255),
+         [T("Cleaner place = more", "Makin bersih = makin"), T("Christmas lights on!", "banyak lampu Natal!")]),
         (T("PAUSE", "JEDA"), (120, 190, 255, 255), [T("P key or the II button", "Tombol P atau tombol II")]),
-        (T("PENYU THE TURTLE", "PENYU SI KURA-KURA"), (150, 230, 120, 255),
-         [T("cheers you on. Click him!", "menyemangatimu. Klik dia!")]),
+        (T("SALJU THE SNOWMAN", "SALJU SI MANUSIA SALJU"), (150, 230, 255, 255),
+         [T("cheers you on. Santa flies", "menyemangatimu. Sinterklas"), T("by with ornaments!", "datang bawa hiasan!")]),
     ]
     y = 96
     for head, col, rows in secs:
@@ -1799,9 +2412,9 @@ def make_howto():
     img = panel_base(230, 150)
     howto_title(img, T("GAME MODES & MORE", "MODE PERMAINAN & LAINNYA"))
     left = [
-        (T("STORY", "CERITA"), GOLD, [T("5 places + a boss ship.", "5 tempat + kapal bos."),
-                                       T("Clean each place in time.", "Bersihkan tepat waktu."),
-                                       T("Stars = hearts left.", "Bintang = sisa nyawa.")]),
+        (T("STORY", "CERITA"), GOLD, [T("4 places + Junk Sleigh.", "4 tempat + bos kereta."),
+                                       T("Clean each place in time,", "Bersihkan tepat waktu,"),
+                                       T("then Santa brings gifts!", "Sinterklas bawa kado!")]),
         (T("TIME ATTACK", "LAWAN WAKTU"), (255, 170, 80, 255), [T("60 seconds. Mistakes", "60 detik. Salah = poin"),
                                                                  T("cost 10 points.", "berkurang 10.")]),
         (T("ZEN", "ZEN"), (150, 230, 220, 255), [T("No hearts. Relax and", "Tanpa nyawa. Santai"),
@@ -1837,7 +2450,9 @@ def make_credits():
     paste_c(img, text("7K", 4, WHITE, K), W / 2, 216)
     paste_c(img, text("SMP Negeri 3", 4, WHITE, K), W / 2, 262)
     for x, key in zip([W / 2 - 165, W / 2 - 55, W / 2 + 55, W / 2 + 165], BINS):
-        paste_c(img, up(CANS[key], 3), x, 326)
+        paste_c(img, up(skinned(key, "snowy"), 3), x, 318)
+    paste_c(img, text(T("MUSIC: JINGLE BELLS (J. L. PIERPONT, 1857)", "MUSIK: JINGLE BELLS (J. L. PIERPONT, 1857)"),
+                      2, HINT, None), W / 2, 420)
     save("Panel", "credits", img, lang=True)
 
 
@@ -1896,7 +2511,7 @@ def make_results():
               2: (T("MEDIUM MODE", "MODE SEDANG"), (255, 190, 60, 255)),
               3: (T("HARD MODE", "MODE SULIT"), (255, 90, 90, 255)),
               4: (T("CO-OP MODE", "MODE KERJA SAMA"), (150, 200, 255, 255))}
-    thanks = T("Thanks for helping the Earth!", "Terima kasih sudah bantu Bumi!")
+    thanks = T("Thanks for a green Christmas!", "Terima kasih, Natal jadi hijau!")
     for d, (lab, col) in labels.items():
         for best in (False, True):
             result_panel(f"gameover{d}" + ("best" if best else ""), "GAME OVER", RED_GRAD, lab, col,
@@ -1907,8 +2522,8 @@ def make_results():
                      "BEST" if best else thanks)
     for lv, (key, en, id_, *_r) in enumerate(LEVELS, start=1):
         place = f"LEVEL {lv}: " + T(en, id_) if lv < 5 else T("BOSS: ", "BOS: ") + T(en, id_)
-        nxt = T("Next place unlocked!", "Tempat berikutnya terbuka!") if lv < 5 else \
-            T("You saved every place! HERO!", "Semua tempat bersih! PAHLAWAN!")
+        nxt = T("Santa brought presents here!", "Sinterklas membawa kado!") if lv < 5 else \
+            T("You saved Christmas! HERO!", "Natal selamat! PAHLAWAN!")
         result_panel(f"clear{lv}", T("LEVEL CLEAR!", "BERHASIL!"), GREEN_GRAD, place, (150, 230, 120, 255),
                      T("SCORE", "SKOR"), T("STARS", "BINTANG"), nxt, (150, 255, 150, 255))
         result_panel(f"fail{lv}", T("TRY AGAIN", "COBA LAGI"), RED_GRAD, place, (255, 170, 150, 255),
@@ -1984,7 +2599,7 @@ def make_mode_panels():
             x = (x1 + (x2 - x1) * t + 230) * 2
             y = (168 - (y1 + (y2 - y1) * t)) * 2
             paste(img, up(rrect(3, 3, (230, 210, 150, 255), K, cut=0), 2), int(x) - 3, int(y) - 3)
-    paste_c(img, fitw(text(T("Clean each place to unlock the next one!", "Bersihkan tiap tempat untuk buka yang berikutnya!"),
+    paste_c(img, fitw(text(T("Clean each place so Santa can bring presents!", "Bersihkan tiap tempat agar Sinterklas datang!"),
                            2, HINT, None), 880, "map hint"), W / 2, 560)
     save("Panel", "map", img, lang=True)
     GEO["map_nodes"] = nodes
@@ -2004,7 +2619,7 @@ def make_mode_panels():
     save("Panel", "settings", img, lang=True)
     img = panel_base(230, 150)
     paste_c(img, text(T("SHOP", "TOKO"), 4, GOLD, K, shadow=SHADOW), W / 2, 12)
-    for label, y in [(T("BIN SKINS", "SKIN TONG"), 116), (T("PENYU HATS", "TOPI PENYU"), 38), (T("SPARKLES", "KILAUAN"), -40)]:
+    for label, y in [(T("BIN SKINS", "SKIN TONG"), 116), (T("SALJU HATS", "TOPI SALJU"), 38), (T("SPARKLES", "KILAUAN"), -40)]:
         paste(img, text(label, 2, GOLD, None), 60, int((168 - y) * 2) - 8)
     paste_c(img, fitw(text(T("Click to buy. Click something you own to use it.",
                              "Klik untuk beli. Klik barang milikmu untuk memakainya."), 2, HINT, None), 890, "shop hint"),
@@ -2013,12 +2628,12 @@ def make_mode_panels():
 
 
 SHOP = {
-    "skin": [("classic", 0), ("bamboo", 100), ("gold", 150), ("rainbow", 250)],
-    "hat": [("none", 0), ("cap", 50), ("flower", 60), ("party", 80), ("crown", 200)],
-    "spark": [("gold", 0), ("green", 30), ("pink", 40), ("rainbow", 80)],
+    "skin": [("classic", 0), ("snowy", 100), ("candy", 150), ("gold", 250)],
+    "hat": [("none", 0), ("santa", 50), ("earmuffs", 60), ("antlers", 80), ("crown", 200)],
+    "spark": [("gold", 0), ("green", 30), ("red", 40), ("snow", 80)],
 }
 SPARK_COLS = {"gold": [(255, 214, 80), (255, 255, 255)], "green": [(110, 230, 110), (200, 255, 200)],
-              "pink": [(255, 120, 190), (255, 220, 240)], "rainbow": [(255, 90, 90), (90, 170, 255)]}
+              "red": [(240, 60, 70), (255, 220, 220)], "snow": [(150, 210, 255), (255, 255, 255)]}
 
 
 def spark_star(cols, n):
@@ -2039,12 +2654,12 @@ def make_shop_items():
             if cat == "skin":
                 prev = up(skinned("recycle", name), 2)
             elif cat == "hat":
-                prev = up(penyu("idle", name).crop((10, 0, 26, 18)), 3)
+                prev = up(snowman("idle", name).crop((4, 0, 24, 20)), 3)
             else:
                 prev = Image.new("RGBA", (48, 40), (0, 0, 0, 0))
                 cols = SPARK_COLS[name]
                 paste(prev, up(spark_star(cols, 1), 4), 0, 0)
-                paste(prev, up(spark_star([cols[1], cols[0]] if name == "rainbow" else cols, 2), 4), 26, 18)
+                paste(prev, up(spark_star([cols[1], cols[0]] if name == "snow" else cols, 2), 4), 26, 18)
             for state in ("buy", "owned", "using"):
                 fill = {"buy": (40, 50, 85, 255), "owned": (40, 70, 70, 255), "using": (40, 90, 50, 255)}[state]
                 card = up(rrect(30, 30, fill, K, inner=GOLD if state == "using" else (88, 110, 175, 255), cut=2), 4)
@@ -2065,31 +2680,32 @@ def make_shop_items():
 
 
 QUIZ = [
-    (("Where does a SODA CAN go?", "Kaleng soda masuk tong apa?"),
-     [("RECYCLE", "DAUR ULANG"), ("COMPOST", "KOMPOS"), ("REDUCE", "KURANGI")], 1),
+    (("Shiny glitter wrapping paper goes to...", "Kertas kado glitter masuk ke..."),
+     [("Recycling", "Daur ulang"), ("Reduce: use less", "Kurangi pakainya"), ("Compost", "Kompos")], 2),
     (("Which one is B3 waste?", "Mana yang limbah B3?"),
-     [("Newspaper", "Koran"), ("Battery", "Baterai"), ("Glass jar", "Toples kaca")], 2),
-    (("A banana peel can become...", "Kulit pisang bisa menjadi..."),
+     [("Christmas card", "Kartu Natal"), ("Old fairy lights", "Lampu hias rusak"), ("Gift bag", "Tas kado")], 2),
+    (("An orange peel can become...", "Kulit jeruk bisa menjadi..."),
      [("Plastic", "Plastik"), ("Glass", "Kaca"), ("Compost", "Kompos")], 3),
-    (("Best way to REDUCE plastic bags?", "Cara MENGURANGI kantong plastik?"),
-     [("Bring a cloth bag", "Bawa tas kain"), ("Burn them", "Dibakar"), ("Bury them", "Dikubur")], 1),
-    (("An old tire can be REUSED as a...", "Ban bekas bisa DIPAKAI LAGI jadi..."),
-     [("Battery", "Baterai"), ("Flower pot", "Pot bunga"), ("Lamp", "Lampu")], 2),
-    (("Neon lamps contain...", "Lampu neon mengandung..."),
-     [("Sugar", "Gula"), ("Salt", "Garam"), ("Mercury", "Merkuri")], 3),
+    (("Best way to REDUCE party waste?", "Cara MENGURANGI sampah pesta?"),
+     [("Use plates you can wash", "Pakai piring yang dicuci"), ("Buy more paper plates", "Beli piring kertas"),
+      ("Burn the plates", "Bakar piringnya")], 1),
+    (("A gift box can be REUSED for...", "Kotak kado bisa DIPAKAI LAGI untuk..."),
+     [("Fireworks", "Kembang api"), ("Next year's gifts", "Kado tahun depan"), ("The river", "Dibuang ke sungai")], 2),
+    (("Scrunch test: paper that stays in a ball...", "Tes remas: kertas yang tetap menggumpal..."),
+     [("Is B3 waste", "Limbah B3"), ("Can't be used", "Tidak berguna"), ("Can be recycled", "Bisa didaur ulang")], 3),
     (("Recycling cans saves about...", "Daur ulang kaleng menghemat sekitar..."),
      [("95% of the energy", "95% energi"), ("5% of the energy", "5% energi"), ("No energy", "Tidak hemat")], 1),
     (("Which one can you REUSE?", "Mana yang bisa DIPAKAI LAGI?"),
-     [("Neon lamp", "Lampu neon"), ("Glass jar", "Toples kaca"), ("Banana peel", "Kulit pisang")], 2),
+     [("Snow spray can", "Salju semprot"), ("Ribbon bow", "Pita kado"), ("Orange peel", "Kulit jeruk")], 2),
     (("Indonesia's biggest waste type (2022)?", "Sampah terbanyak di Indonesia (2022)?"),
      [("Metal", "Logam"), ("Glass", "Kaca"), ("Food scraps", "Sisa makanan")], 3),
-    (("What is right for a spray can?", "Yang benar untuk kaleng semprot?"),
-     [("Never burn it", "Jangan dibakar"), ("Burn it", "Dibakar"), ("Poke a hole", "Dilubangi")], 1),
-    (("Plastic in the ocean...", "Plastik di laut..."),
-     [("Melts in a day", "Meleleh sehari"), ("Lasts a very long time", "Bertahan sangat lama"),
-      ("Turns into sand fast", "Cepat jadi pasir")], 2),
-    (("Dry leaves are best for...", "Daun kering paling baik untuk..."),
-     [("Burning", "Dibakar"), ("The ocean", "Dibuang ke laut"), ("Compost", "Kompos")], 3),
+    (("A real Christmas tree after Christmas?", "Pohon Natal asli setelah Natal?"),
+     [("Chip it into mulch", "Dicacah jadi mulsa"), ("Throw it in a river", "Dibuang ke sungai"),
+      ("Burn it", "Dibakar")], 1),
+    (("US holiday trash goes up about...", "Sampah liburan di AS naik sekitar..."),
+     [("5%", "5%"), ("25%", "25%"), ("90%", "90%")], 2),
+    (("Before recycling wrapping paper, remove...", "Sebelum didaur ulang, lepaskan..."),
+     [("Nothing", "Tidak ada"), ("The paper", "Kertasnya"), ("Tape and ribbons", "Selotip dan pita")], 3),
 ]
 
 
@@ -2187,20 +2803,22 @@ def banner(name, words, col, back=(24, 30, 58, 225)):
 def make_banners():
     for n, col in {2: (255, 230, 120, 255), 3: (255, 190, 80, 255), 4: (255, 140, 60, 255), 5: (255, 90, 90, 255)}.items():
         banner(f"combo{n}", T(f"COMBO x{n}!", f"KOMBO x{n}!"), col)
-    banner("storm", T("! TRASH STORM !", "! BADAI SAMPAH !"), (255, 120, 90, 255), back=(60, 20, 30, 230))
+    banner("storm", T("! BLIZZARD !", "! BADAI SALJU !"), (170, 215, 255, 255), back=(30, 40, 80, 230))
     for d in (1, 2, 3, 4):
-        banner(f"stormend{d}", T(f"STORM SURVIVED! +{50 * min(d, 3)}", f"BADAI LEWAT! +{50 * min(d, 3)}"),
+        banner(f"stormend{d}", T(f"BLIZZARD SURVIVED! +{50 * min(d, 3)}", f"BADAI SALJU LEWAT! +{50 * min(d, 3)}"),
                (140, 240, 140, 255))
     for lv in (1, 2, 3, 4):
-        banner(f"beach{lv}", T(f"{25 * lv}% CLEAN!", f"{25 * lv}% BERSIH!"), (120, 230, 90, 255))
+        banner(f"beach{lv}", T(f"{25 * lv}% CLEAN! LIGHTS ON!", f"{25 * lv}% BERSIH! LAMPU NYALA!"), (120, 230, 90, 255))
     for name, words, col in [
-        ("slow", ("SLOW-MO!", "GERAK LAMBAT!"), (120, 220, 255, 255)), ("magnet", ("MAGNET!", "MAGNET!"), (255, 150, 210, 255)),
+        ("slow", ("SNOWFLAKE SLOW-MO!", "SALJU: GERAK LAMBAT!"), (120, 220, 255, 255)),
+        ("magnet", ("CANDY MAGNET!", "MAGNET PERMEN!"), (255, 150, 160, 255)),
         ("heart", ("+1 HEART!", "+1 NYAWA!"), (255, 140, 160, 255)),
         ("heartfull", ("HEARTS FULL! +50", "NYAWA PENUH! +50"), (255, 140, 160, 255)),
-        ("shield", ("SHIELD!", "PERISAI!"), (150, 255, 180, 255)),
-        ("saved", ("SHIELD SAVED YOU!", "PERISAI MELINDUNGI!"), (150, 255, 180, 255)),
-        ("bossdown", ("BOSS DEFEATED!", "BOS KALAH!"), (255, 214, 80, 255)),
-        ("angry", ("THE BOSS IS ANGRY!", "BOS MARAH!"), (255, 110, 90, 255)),
+        ("shield", ("STAR SHIELD!", "PERISAI BINTANG!"), (255, 225, 120, 255)),
+        ("saved", ("THE STAR SAVED YOU!", "BINTANG MELINDUNGIMU!"), (255, 225, 120, 255)),
+        ("bossdown", ("JUNK SLEIGH STOPPED!", "KERETA SAMPAH KALAH!"), (255, 214, 80, 255)),
+        ("angry", ("THE SLEIGH IS ANGRY!", "KERETANYA MARAH!"), (255, 110, 90, 255)),
+        ("santa", ("SANTA IS HERE!", "SINTERKLAS DATANG!"), (255, 120, 120, 255)),
         ("nocoins", ("NOT ENOUGH COINS!", "KOIN TIDAK CUKUP!"), (255, 150, 120, 255)),
         ("bought", ("BOUGHT!", "DIBELI!"), (150, 255, 150, 255)),
         ("correct", ("CORRECT! +50", "BENAR! +50"), (150, 255, 150, 255)),
@@ -2227,21 +2845,21 @@ BADGES = [
      ["...K...", "..KKK..", "KKKKKKK", ".KKKKK.", "..KKK..", ".KK.KK.", "K.....K"]),
     (("COMBO KING", "RAJA KOMBO"), ("Get a 20 streak", "Dapat 20 kombo"), (255, 150, 60),
      ["K..K..K", "KK.K.KK", "KKKKKKK", "KKKKKKK", ".......", "KKKKKKK", "......."]),
-    (("STORM CHASER", "PEMBURU BADAI"), ("Survive a storm", "Lolos dari badai"), (150, 160, 200),
-     ["..KK...", ".KKKKK.", "KKKKKKK", "KKKKKKK", "...K...", "..K....", ".K....."]),
+    (("BLIZZARD BUDDY", "SAHABAT BADAI"), ("Survive a blizzard", "Lolos badai salju"), (150, 200, 240),
+     ["K..K..K", ".K.K.K.", "..KKK..", "KKKKKKK", "..KKK..", ".K.K.K.", "K..K..K"]),
     (("POWER PLAYER", "JAGO POWER-UP"), ("Use all 4 power-ups", "Pakai 4 power-up"), (120, 220, 255),
      ["....KK.", "...KK..", "..KKKK.", "....KK.", "...KK..", "..KK...", ".K....."]),
     (("B3 HERO", "PAHLAWAN B3"), ("Dodge 10 B3 items", "Hindari 10 sampah B3"), (255, 120, 60),
      ["...K...", "...K...", "...K...", "...K...", ".......", "...K...", "......."]),
-    (("CLEAN BEACH", "PANTAI BERSIH"), ("Beach 100% clean", "Pantai 100% bersih"), (90, 210, 120),
-     [".......", ".KK..KK", "K..KK..", ".......", ".KK..KK", "K..KK..", "......."]),
+    (("LIGHTS ON", "LAMPU MENYALA"), ("Village 100% clean", "Desa 100% bersih"), (90, 210, 120),
+     ["..KKK..", ".K...K.", ".K...K.", ".K...K.", "..KKK..", "..KKK..", "...K..."]),
     (("HARD SURVIVOR", "TAHAN BANTING"), ("Score 300 on Hard", "Skor 300 di Sulit"), (235, 70, 70),
      ["...K...", "..KK...", "..KKK..", ".KKKK..", ".KKKKK.", "KKKKKKK", ".KKKKK."]),
     (("COLLECTOR", "KOLEKTOR"), ("Find all 19 cards", "Temukan 19 kartu"), (200, 120, 230),
      [".......", "KKK.KKK", "K.KKK.K", "K.KKK.K", "K.KKK.K", "KKKKKKK", "......."]),
     (("STAR HUNTER", "PEMBURU BINTANG"), ("Get all 15 stars", "Dapat 15 bintang"), (255, 225, 90),
      ["...K...", "..KKK..", "KKKKKKK", ".KKKKK.", "..KKK..", ".KK.KK.", "K.....K"]),
-    (("BOSS BEATER", "PENAKLUK BOS"), ("Beat the boss ship", "Kalahkan kapal bos"), (180, 90, 90),
+    (("SLEIGH STOPPER", "PENGHENTI KERETA"), ("Stop the Junk Sleigh", "Kalahkan Kereta Sampah"), (180, 90, 90),
      ["KKKKKKK", "K.K.K.K", "KKKKKKK", ".KKKKK.", ".K.K.K.", ".......", "......."]),
     (("TEAMWORK", "KERJA SAMA"), ("Score 300 in co-op", "Skor 300 kerja sama"), (90, 170, 255),
      [".K...K.", "KKK.KKK", ".K...K.", "KKK.KKK", "KKK.KKK", "K.K.K.K", "......."]),
@@ -2350,22 +2968,22 @@ def make_pedia_text():
 
 # --------------------------------------------------------- game over extras
 FACTS = [
+    (["Household trash in the US goes up about", "25% from Thanksgiving to New Year. (EPA)"],
+     ["Sampah rumah tangga di AS naik sekitar", "25% dari Thanksgiving ke Tahun Baru."]),
+    (["Scrunch it! Wrapping paper that stays in", "a ball can be recycled. Glitter can't."],
+     ["Remas kertasnya! Jika tetap menggumpal,", "bisa didaur ulang. Glitter & foil tidak."]),
+    (["Real Christmas trees can be chipped into", "mulch that helps gardens grow."],
+     ["Pohon Natal asli bisa dicacah jadi", "mulsa untuk menyuburkan kebun."]),
+    (["Old fairy lights are e-waste: take them", "to an e-waste drop-off, not the bin."],
+     ["Lampu hias rusak = sampah elektronik.", "Bawa ke tempat khusus, bukan ke tong."]),
+    (["Take off tape, ribbons and bows before", "you recycle wrapping paper."],
+     ["Lepas selotip, pita, dan hiasan sebelum", "kertas kado didaur ulang."]),
     (["Recycling aluminum cans saves about 95%", "of the energy needed to make new aluminum."],
      ["Daur ulang kaleng aluminium menghemat", "sekitar 95% energi membuat aluminium baru."]),
-    (["One recycled can saves enough energy to", "run a TV for about 2 hours. (US EPA)"],
-     ["Satu kaleng yang didaur ulang menghemat", "energi untuk menyalakan TV sekitar 2 jam."]),
-    (["Glass can be recycled again and again", "without losing its quality."],
-     ["Kaca bisa didaur ulang berulang kali", "tanpa berkurang kualitasnya."]),
     (["In 2022, about 42% of Indonesia's waste", "was food scraps and about 19% was plastic."],
      ["Tahun 2022, sekitar 42% sampah Indonesia", "adalah sisa makanan, dan 19% plastik."]),
-    (["Plastic in the ocean can last a very long", "time. It doesn't really go away. (NOAA)"],
-     ["Plastik di laut bisa bertahan sangat lama.", "Plastik tidak benar-benar hilang."]),
     (["Batteries contain heavy metals like lead", "and cadmium. Keep them out of normal trash!"],
      ["Baterai mengandung logam berat seperti", "timbal dan kadmium. Jangan dibuang biasa!"]),
-    (["Neon lamps contain mercury. Some cities", "have special drop-off boxes for B3 waste."],
-     ["Lampu neon mengandung merkuri. Beberapa", "kota punya kotak khusus limbah B3."]),
-    (["Food scraps can be turned into compost", "that helps plants grow."],
-     ["Sisa makanan bisa dijadikan kompos", "untuk menyuburkan tanaman."]),
 ]
 
 
@@ -2384,7 +3002,7 @@ def make_beach_badges():
         col = rgba(cols[lv])
         t = text(T(f"{25 * lv}% CLEAN", f"{25 * lv}% BERSIH"), 2, col, None)
         img = up(rrect((t.width + 64) // 4 + 1, 11, (20, 26, 50, 255), K, inner=col, cut=2), 4)
-        wave = grid([".KK..KK.", "K..KK..K"], pal())
+        wave = grid(["K.K.K", ".KKK.", "KKKKK", ".KKK.", "K.K.K"], pal())
         w2 = up(Image.fromarray(np.where(np.asarray(wave)[..., 3:] > 0, np.array(col, np.uint8),
                                          np.asarray(wave)).astype(np.uint8), "RGBA"), 2)
         paste(img, w2, 14, (img.height - w2.height) // 2)
@@ -2534,7 +3152,7 @@ def make_map_nodes(bgs):
         thumb = bgs[key].convert("RGB").resize((128, 96), Image.LANCZOS).convert("RGBA")
         gray = ImageOps.grayscale(thumb.convert("RGB")).convert("RGBA")
         if lv == 5:
-            ship = up(boss_art("normal"), 1)
+            ship = up(boss_art("angry"), 1)
             for t in (thumb, gray):
                 t.alpha_composite(ship, ((128 - ship.width) // 2, 20))
         for state in ("locked", 0, 1, 2, 3):
@@ -2542,7 +3160,7 @@ def make_map_nodes(bgs):
             paste(img, gray if state == "locked" else thumb, 20, 12)
             if state == "locked":
                 paste_c(img, up(lock, 4), 84, 40)
-            name = T(en, id_) if lv < 5 else T("BOSS", "BOS")
+            name = T(*SHORT[key])
             t = fitw(text(name, 2, WHITE, None), 160, "node name")
             paste_c(img, t, 84, 114)
             if state != "locked":
@@ -2554,7 +3172,7 @@ def make_map_nodes(bgs):
 
 
 # ------------------------------------------------------------- small sprites
-SPARK_KEYS = ["gold", "green", "pink", "rainbow"]
+SPARK_KEYS = ["gold", "green", "red", "snow"]
 
 
 def make_misc():
@@ -2612,26 +3230,34 @@ def make_misc():
     for key in SPARK_KEYS:
         cols = SPARK_COLS[key]
         save("Sparkle", f"{key}1", up(spark_star(cols, 1), 4))
-        save("Sparkle", f"{key}2", up(spark_star([cols[1], cols[0]] if key == "rainbow" else cols, 2), 4))
+        save("Sparkle", f"{key}2", up(spark_star([cols[1], cols[0]] if key == "snow" else cols, 2), 4))
     save("Flash", "red", Image.new("RGBA", (960, 720), (255, 40, 40, 110)), 480, 360)
     for f in (0, 1):
         a = np.zeros((720, 960, 4), np.uint8)
-        a[:, :] = (20, 25, 55, 95)
+        a[:, :] = (30, 40, 80, 90)
         rng = np.random.default_rng(10 + f)
-        for _ in range(170):
-            x, y = int(rng.integers(0, 960)), int(rng.integers(0, 700))
-            for k in range(8):
-                xx, yy = x - k * 2, y + k * 4
-                if 0 <= xx < 958 and 0 <= yy < 718:
-                    a[yy:yy + 4, xx:xx + 2] = (170, 200, 255, 150)
-        save("Storm", f"rain{f + 1}", Image.fromarray(a, "RGBA"), 480, 360)
-    b1 = grid(["K.........K", "WK.......KW", ".WK.....KW.", "..WKWWWKW..", "....KWK...."], pal(W=(250, 250, 250)))
-    b2 = grid(["...........", "....KWK....", "..WKWWWKW..", ".WK.....KW.", "WK.......KW"], pal(W=(250, 250, 250)))
-    save("Bird", "bird1", up(b1, 4))
-    save("Bird", "bird2", up(b2, 4))
-    fish = grid(["K....KKKKK..", "KK..KOOOOOK.", "KOKKOOOOOKWK", "KOOOOOOOOOOK", "KOKKOOOOOOK.", "KK..KKKKKK.."],
-                pal(O=(255, 150, 50), W=(255, 255, 255)))
-    save("Fish", "fish", up(fish, 4))
+        for _ in range(220):
+            x, y = int(rng.integers(0, 236)) * 4, int(rng.integers(0, 176)) * 4
+            for k in range(5):
+                xx, yy = x - k * 8, y + k * 4
+                if 0 <= xx < 956 and 0 <= yy < 716:
+                    a[yy:yy + 4, xx:xx + 4] = (235, 242, 255, 200 - k * 30)
+        save("Storm", f"blizzard{f + 1}", Image.fromarray(a, "RGBA"), 480, 360)
+    robin = {"R": (215, 70, 50), "B": (120, 85, 60), "b": (85, 60, 45), "Y": (250, 190, 60)}
+    b1 = grid(["....KKK.....", "...KBBBK....", "..KBBBBKK...", ".KbBBBBBYK..", "KbBRRRRBK...", ".KRRRRRBK...",
+               "..KRRRRK....", "...KKKK.....", "....K.K....."], pal(**robin))
+    b2 = grid(["............", "....KKK.....", "...KBBBKK...", "..KbBBBBYK..", ".KbBRRRBK...", "KbbRRRRBK...",
+               ".KKRRRRK....", "...KKKK.....", "....K.K....."], pal(**robin))
+    save("Bird", "bird1", up(ImageOps.mirror(b1), 4))
+    save("Bird", "bird2", up(ImageOps.mirror(b2), 4))
+    bunny = grid(["........KK..", ".......KWK..", "..KKK.KWPK..", ".KWWWKWWWWK.", "KWWWWWWWKWK.", "KWWWWWWWWWPK",
+                  ".KWWWWWWWWK.", "..KK.KK.KK.."], pal(W=(250, 250, 255), P=(255, 170, 190)))
+    save("Fish", "fish", up(bunny, 4))
+    flakes = [grid(["W"], pal(W=(255, 255, 255))),
+              grid([".W.", "WWW", ".W."], pal(W=(240, 246, 255))),
+              grid(["W.W.W", ".WWW.", "WWWWW", ".WWW.", "W.W.W"], pal(W=(235, 242, 255)))]
+    for i, fl in enumerate(flakes, start=1):
+        save("Snow", f"flake{i}", up(fl, 3))
     save("SFX", "blank", Image.new("RGBA", (2, 2), (0, 0, 0, 0)))
 
 
@@ -2647,8 +3273,11 @@ def main():
     make_badge_icons()
     make_cards()
     make_misc()
-    make_penyu()
+    make_lights()
+    make_salju()
     make_boss()
+    make_santa()
+    make_family()
     make_bars()
     for lang, sfx in LANGS:
         CUR["lang"], CUR["sfx"] = lang, sfx
@@ -2678,6 +3307,7 @@ def main():
         make_key_boxes()
         make_controls_panels()
         make_bubbles()
+        make_story_panels()
         make_map_nodes(make_map_nodes_bgs)
     CUR["lang"], CUR["sfx"] = "en", ""
     GEO["items"] = [{"key": it["key"], "bin": it["bin"], "name": it["en"]} for it in ITEMS] + \

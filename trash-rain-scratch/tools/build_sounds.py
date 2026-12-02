@@ -113,18 +113,23 @@ def sfx():
     write("B3 Alarm", alarm, 0.32)
     d = 0.14
     write("Dodge", env(tri(np.geomspace(300, 900, int(d * RATE)), d), release=0.04), 0.45)
-    d = 1.0
+    d = 1.3
     t = t_axis(d)
-    siren = 650 + 250 * np.sin(2 * np.pi * 2 * t - np.pi / 2)
-    write("Storm Warning", env(pulse(siren, d, 0.5) * 0.6 + tri(siren / 2, d) * 0.4, release=0.08), 0.3)
-    d = 1.4
-    rumble = noise(d)
+    wind = noise(d)
+    for _ in range(2):
+        wind = np.convolve(wind, np.ones(12) / 12, mode="same")
+    wind = wind / np.abs(wind).max() * (0.5 + 0.5 * np.sin(np.pi * t / d)) * (1 + 0.3 * np.sin(2 * np.pi * 3 * t))
+    whistle = tri(700 + 250 * np.sin(2 * np.pi * 0.8 * t), d) * 0.12 * np.sin(np.pi * t / d)
+    write("Storm Warning", env(wind + whistle, attack=0.05, release=0.2), 0.45)
+    d = 1.6
+    gust = noise(d)
     for _ in range(3):
-        rumble = np.convolve(rumble, np.ones(40) / 40, mode="same")
-    rumble = rumble / np.abs(rumble).max()
-    crack = noise(0.15) * np.exp(-np.arange(int(0.15 * RATE)) / RATE / 0.03)
-    rumble[: len(crack)] += crack * 0.6
-    write("Thunder", env(rumble * np.exp(-t_axis(d) / 0.6), attack=0.002, release=0.2), 0.7)
+        gust = np.convolve(gust, np.ones(30) / 30, mode="same")
+    gust = gust / np.abs(gust).max()
+    write("Thunder", env(gust * np.sin(np.pi * t_axis(d) / d), attack=0.05, release=0.3), 0.6)
+    write("Sleigh Bells", env(bells(1.6, 18, 0.085), release=0.2) * np.linspace(1, 0.5, int(1.6 * RATE)), 0.4)
+    write("Gift", cat(env(pulse(hz("G6"), 0.06, 0.25), release=0.01), env(pulse(hz("D6"), 0.06, 0.25), release=0.01),
+                      env(pulse(hz("G5"), 0.12, 0.25), decay=0.06)) + 0, 0.3)
     write("Badge", cat(*[env(pulse(hz(n), 0.1, 0.25) * 0.7 + tri(hz(n), 0.1) * 0.3, release=0.015)
                          for n in ["G5", "B5", "D6"]],
                        env(pulse(hz("G6"), 0.4, 0.25) * 0.7 + tri(hz("G6"), 0.4) * 0.3, decay=0.2)), 0.3)
@@ -138,39 +143,53 @@ def sfx():
     write("Locked", env(pulse(140, 0.12, 0.5), release=0.04), 0.3)
 
 
+def bells(dur, n_hits=1, gap=0.06):
+    """sleigh bells: short bursts of bright, ringing noise"""
+    out = np.zeros(int(dur * RATE))
+    for k in range(n_hits):
+        d = 0.09
+        hit = noise(d)
+        hit = hit - np.convolve(hit, np.ones(4) / 4, mode="same")          # keep only the bright part
+        t = t_axis(d)
+        ring = 0.5 * np.sign(np.sin(2 * np.pi * 5200 * t)) + 0.5 * np.sign(np.sin(2 * np.pi * 6700 * t))
+        hit = (hit * 1.4 + ring * 0.25) * np.exp(-t / 0.025)
+        s0 = int(k * gap * RATE)
+        n = min(len(hit), len(out) - s0)
+        if n > 0:
+            out[s0:s0 + n] += hit[:n]
+    return out
+
+
 def music():
-    bpm = 132
+    """Jingle Bells (James Lord Pierpont, 1857 - public domain), as 8-bit chiptune with sleigh bells."""
+    bpm = 150
     e8 = 60 / bpm / 2                      # one eighth note in seconds
-    melody = [
-        ("E5", 2), ("G5", 2), ("C6", 2), ("G5", 2),
-        ("D5", 2), ("G5", 2), ("B5", 3), ("A5", 1),
-        ("C6", 2), ("B5", 1), ("A5", 1), ("E5", 2), ("A5", 2),
-        ("F5", 2), ("A5", 2), ("G5", 2), ("E5", 2),
-        ("E5", 1), ("F5", 1), ("G5", 2), ("C6", 2), ("E6", 2),
-        ("D6", 2), ("B5", 2), ("G5", 2), ("B5", 2),
-        ("A5", 2), ("C6", 2), ("F5", 2), ("A5", 2),
-        ("G5", 2), ("B5", 2), ("C6", 4),
-    ]
-    roots = ["C3", "G2", "A2", "F2", "C3", "G2", "A2", "G2"]
-    total = int(8 * 8 * e8 * RATE)
+    jingle = [("B5", 2), ("B5", 2), ("B5", 4), ("B5", 2), ("B5", 2), ("B5", 4),
+              ("B5", 2), ("D6", 2), ("G5", 3), ("A5", 1), ("B5", 8)]
+    fun = [("C6", 2), ("C6", 2), ("C6", 3), ("C6", 1), ("C6", 2), ("B5", 2), ("B5", 2), ("B5", 1), ("B5", 1)]
+    melody = jingle + fun + [("B5", 2), ("A5", 2), ("A5", 2), ("B5", 2), ("A5", 4), ("D6", 4)] + \
+        jingle + fun + [("D6", 2), ("D6", 2), ("C6", 2), ("A5", 2), ("G5", 8)]
+    roots = ["G2", "G2", "G2", "G2", "C3", "G2", "A2", "D3", "G2", "G2", "G2", "G2", "C3", "G2", "D3", "G2"]
+    total = int(len(roots) * 8 * e8 * RATE)
     mix = np.zeros(total)
     pos = 0
     for note, ln in melody:
         d = ln * e8
-        tone = env(pulse(hz(note), d * 0.92, 0.25), release=0.03, decay=0.6)
-        n = len(tone)
-        mix[pos:pos + n] += tone * 0.17
+        tone = env(pulse(hz(note), d * 0.9, 0.25), release=0.03, decay=0.5)
+        tone += env(pulse(hz(note) / 2, d * 0.9, 0.125), release=0.03, decay=0.5) * 0.25
+        n = min(len(tone), total - pos)
+        mix[pos:pos + n] += tone[:n] * 0.16
         pos += int(d * RATE)
     for bar, root in enumerate(roots):
         for k in range(8):
-            f = hz(root) * (2 if k % 2 else 1)
+            f = hz(root) * (1.5 if k in (2, 6) else 1) * (2 if k % 2 else 1)
             tone = env(tri(f, e8 * 0.9), release=0.02) * 0.30
-            tone += env(pulse(f, e8 * 0.9, 0.5), release=0.02) * 0.05
-            s = int((bar * 8 + k) * e8 * RATE)
-            mix[s:s + len(tone)] += tone[: total - s]
+            tone += env(pulse(f, e8 * 0.9, 0.5), release=0.02) * 0.04
+            s0 = int((bar * 8 + k) * e8 * RATE)
+            mix[s0:s0 + len(tone)] += tone[: total - s0]
             if k % 2 == 1:
-                hat = noise(0.03) * np.exp(-np.arange(int(0.03 * RATE)) / RATE / 0.008)
-                mix[s:s + len(hat)] += hat * 0.06
+                b = bells(0.12)
+                mix[s0:s0 + len(b)] += b[: total - s0] * 0.07
     write("Music", mix, 0.8)
 
 
