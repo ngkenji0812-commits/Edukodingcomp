@@ -398,6 +398,10 @@ STORY = {  # one value per story level (5 = boss)
 def move(n): return Blk("motion_movesteps", {"STEPS": (NUM, n)})
 def glide(secs, x, y): return Blk("motion_glidexy", {"SECS": (NUM, secs), "X": (NUM, x), "Y": (NUM, y)})
 def when_stage_clicked(): return Blk("event_whenstageclicked")
+def point_towards(sp): return Blk("motion_pointtowards", {"TOWARDS": Menu("motion_pointtowards_menu", "TOWARDS", sp)})
+def touching(sp): return Blk("sensing_touchingobject", {"TOUCHINGOBJECTMENU": Menu("sensing_touchingobjectmenu",
+                                                                                   "TOUCHINGOBJECTMENU", sp)}, boolean=True)
+def stop_all_sounds(): return Blk("sound_stopallsounds")
 def point(d): return Blk("motion_pointindirection", {"DIRECTION": (NUM, d)})
 def next_costume(): return Blk("looks_nextcostume")
 def stop_this(): return Blk("control_stop", fields={"STOP_OPTION": ("this script", None)},
@@ -424,6 +428,11 @@ def say(key, mood):
 
 def is_screen(name):
     return eq(v("screen"), name)
+
+
+def scene():
+    """the story screens: intro, a level's scene, the ending"""
+    return any_of(is_screen("story"), is_screen("ending"), is_screen("lvstory"))
 
 
 def go_screen(name):
@@ -487,7 +496,8 @@ for name, val in [("screen", "menu"), ("mode", "endless"), ("level", 1), ("place
                   ("salju says", "great"), ("salju mood", "happy"), ("tut event", ""), ("tut kind", 1),
                   ("tut x", 0), ("tut catch", ""), ("tutorial done", 0),
                   ("bin min x", -196), ("bin max x", 196), ("pad reach", 77), ("tip time", -99),
-                  ("story page", 1), ("drop x", 0)]:
+                  ("story page", 1), ("drop x", 0), ("sky busy", 0), ("sleigh out", 0), ("track", ""),
+                  ("want", "Music")]:
     stage.var(name, val)
 stage.list("item keys", [it["key"] for it in ITEMS])
 stage.list("trash bins", [it["bin"] for it in ITEMS])
@@ -521,10 +531,12 @@ stage.script(
     setv("music", 1), setv("difficulty", 1), setv("paused", 0), setv("quiz on", 0),
     if_else(eq(v("lang"), "id"), [setv("lang sfx", "@id")], [setv("lang sfx", "")]),
     backdrop("Village"), setv("place", 1), setv("clean level", 4),
+    setv("track", ""),
     *go_screen("menu"),
     broadcast("Volume"),
-    forever(play_until("Music")),
-    comment="Green flag: show the main menu and loop the 8-bit music forever.")
+    comment="Green flag: show the main menu (the music starts from 'Update Screen').")
+stage.script(when_recv("Play Music"), forever(play_until(v("track"))),
+             comment="Plays the carol in 'track' over and over.")
 stage.script(
     when_flag(),
     forever(set_volume(mul(mul(v("music"), mul(v("music level"), 20)), sub(1, mul(v("paused"), 0.6))))),
@@ -534,8 +546,16 @@ stage.script(when_key("m"),
                  setv("music", sub(1, v("music")))))
 stage.script(when_recv("Update Screen"),
              if_(not_(or_(is_screen("playing"), is_screen("gameover"))),
-                 backdrop("Village"), setv("place", 1), setv("clean level", 4)),
-             comment="Menus and the story scenes always show the snowy village.")
+                 if_else(is_screen("lvstory"),
+                         [backdrop(item("places", v("level"))), setv("place", v("level")), setv("clean level", 0)],
+                         [backdrop("Village"), setv("place", 1), setv("clean level", 4)])),
+             if_(not_(is_screen("gameover")),
+                 if_else(and_(is_screen("playing"), boss_level()), [setv("want", "Music Deck")],
+                         [if_else(is_screen("ending"), [setv("want", "Music Merry")], [setv("want", "Music")])]),
+                 if_(not_(eq(v("want"), v("track"))), setv("track", v("want")), stop_all_sounds(),
+                     broadcast("Play Music"))),
+             comment="Menus show the snowy village; a level's scene shows that place. Music: Jingle Bells, "
+                     "Deck the Halls for the boss and We Wish You a Merry Christmas for the ending.")
 stage.script(when_recv("Toggle Pause"),
              if_(and_(is_screen("playing"), eq(v("quiz on"), 0)),
                  setv("paused", sub(1, v("paused"))), broadcast("Pause Changed"), *sfx("Pause")))
@@ -608,7 +628,8 @@ clean_logic = [
     if_(gt(v("clean target"), v("clean level")),
         setv("clean level", v("clean target")), broadcast("Lights Up"),
         if_(lt(v("clean level"), 4), setv("banner", join("beach", v("clean level"))), broadcast("Banner"),
-            *sfx("Lights Up"), *say("clean", "happy"))),
+            *sfx("Lights Up"),
+            if_else(eq(v("clean level"), 2), say("family2", "happy"), say("clean", "happy")))),
 ]
 
 end_checks = [
@@ -634,7 +655,7 @@ stage.script(
     setv("slow timer", 0), setv("magnet timer", 0), setv("shield", 0), setv("time scale", 1),
     setv("storm", 0), setv("storm timer", STORM_EVERY), setv("storm left", 0), setv("clean level", 0),
     setv("badge cooldown", 0), setv("paused", 0), setv("quiz on", 0), setv("result", ""), setv("coins earned", 0),
-    setv("boss health", 100), setv("boss angry", 0), setv("tut event", ""),
+    setv("boss health", 100), setv("boss angry", 0), setv("tut event", ""), setv("sky busy", 0), setv("sleigh out", 0),
     setv("bin", "recycle"), setv("slot 1", "reuse"), setv("slot 2", "reduce"), setv("slot 3", "compost"),
     setv("bin 2", "reuse"),
     *mode_setup,
@@ -735,14 +756,18 @@ def story_next():
                 changev("story page", 1),
                 if_else(gt(v("story page"), N_STORY), [*go_screen("map")], [broadcast("Story Page")])),
             if_(and_(is_screen("ending"), lt(v("story page"), N_END + 1)),
-                changev("story page", 1), broadcast("Story Page"))]
+                changev("story page", 1), broadcast("Story Page")),
+            if_(is_screen("lvstory"),
+                changev("story page", 1),
+                if_else(gt(v("story page"), 2), [setv("mode", "story"), broadcast("Start Game")],
+                        [broadcast("Story Page")]))]
 
 
 stage.script(when_recv("Story Next"), *story_next(),
              comment="STORY scenes: each click shows the next page. The sprites act out every page "
                      "(Santa, the Junk Sleigh, Salju, the family, the lights and the trash).")
-stage.script(when_stage_clicked(), if_(or_(is_screen("story"), is_screen("ending")), broadcast("Story Next")))
-stage.script(when_key("space"), if_(or_(is_screen("story"), is_screen("ending")), broadcast("Story Next")))
+stage.script(when_stage_clicked(), if_(scene(), broadcast("Story Next")))
+stage.script(when_key("space"), if_(scene(), broadcast("Story Next")))
 stage.script(
     when_recv("Quiz Start"),
     wait(1.7), wait_until(or_(running(), not_(is_screen("playing")))),
@@ -802,7 +827,7 @@ stage.script(
     comment="TUTORIAL: Salju explains each control and waits until you've tried it. Items are dropped "
             "one at a time with the 'Spawn One' message.")
 stage.costumes = costumes_for("Stage")
-stage.sounds = [sound("Music")]
+stage.sounds = [sound("Music"), sound("Music Deck"), sound("Music Merry")]
 
 # ------------------------------------------------------------- SFX (plays sounds for everyone)
 sfxspr = Target("SFX")
@@ -867,6 +892,9 @@ def correct():
             if_(eq(v("category"), "compost"), changev("compost sorted", 1)),
             replace_item("pedia", v("kind"), 1),
             if_(boss_level(), changev("boss health", -4), broadcast("Boss Hit")),
+            if_(eq(v("sleigh out"), 1),
+                if_else(versus_p2, [if_(eq(mod(v("combo 2"), 3), 0), broadcast("Throw Snowball"))],
+                        [if_(eq(mod(v("combo"), 3), 0), broadcast("Throw Snowball"))])),
             setv("tut catch", "correct"),
             setv("fx x", xpos()), setv("fx y", ypos()), broadcast("Sparkle"),
             if_else(eq(v("catcher"), 2), [broadcast("Caught 2")], [broadcast("Caught")]),
@@ -876,6 +904,7 @@ def correct():
 
 trash.var("popup", "wrong")
 trash.var("from santa", 0)
+trash.var("from sleigh", 0)
 trash.script(when_flag(), hide(), setv("clone?", 0), rot_style("all around"), point(90))
 trash.script(when_recv("Volume"), set_volume(mul(v("sfx level"), 20)))
 trash.script(
@@ -897,7 +926,7 @@ trash.script(
                                            if_(gt(xpos(), add(v("bin max x"), 9)), setx(add(v("bin max x"), 9)))),
                                        spawn(0),
                                        wait(div(div(v("spawn delay"), v("time scale")), add(1, v("storm"))))))],
-                     [if_(not_(any_of(is_screen("gameover"), is_screen("story"), is_screen("ending"))),
+                     [if_(not_(or_(is_screen("gameover"), scene())),
                           forever(setv("kind", rand(1, N_NORMAL)), spawn(1), wait(div(rand(6, 12), 10))))])],
             [if_else(eq(v("deco?"), 1), [if_(is_screen("playing"), delete_clone())], [delete_clone()])]),
     comment="The hidden Trash sprite is a spawner: a few % B3 waste (more on harder levels), the rest "
@@ -908,6 +937,19 @@ trash.script(
     if_(and_(eq(v("clone?"), 0), is_screen("playing")),
         setv("kind", rand(POWER_FIRST, POWER_FIRST + 3)), setv("from santa", 1), spawn(0), setv("from santa", 0)),
     comment="Santa flew over and dropped a present: one of the 4 power-up ornaments.")
+def sleigh_spawn(kind):
+    """the hidden spawner jumps under the Junk Sleigh and drops one thing from there"""
+    return [goto(add(of("x position", "Boss"), rand(-16, 16)), sub(of("y position", "Boss"), 22)),
+            if_(lt(xpos(), sub(v("bin min x"), 9)), setx(sub(v("bin min x"), 9))),
+            if_(gt(xpos(), add(v("bin max x"), 9)), setx(add(v("bin max x"), 9))),
+            setv("kind", kind), setv("from sleigh", 1), spawn(0), setv("from sleigh", 0)]
+
+
+trash.script(when_recv("Junk Drop"), if_(and_(eq(v("clone?"), 0), is_screen("playing")), *sleigh_spawn(rand(1, N_NORMAL))),
+             comment="The Junk Sleigh throws trash out as it flies over.")
+trash.script(when_recv("Present Back"),
+             if_(and_(eq(v("clone?"), 0), is_screen("playing")), *sleigh_spawn(rand(POWER_FIRST, POWER_FIRST + 3))),
+             comment="A snowball hit the Junk Sleigh: it drops a present it stole (a power-up ornament).")
 trash.script(
     when_recv("Spawn One"),
     if_(eq(v("clone?"), 0),
@@ -931,7 +973,7 @@ trash.script(
                      [costume(join(join(v("key"), " tag"), v("lang sfx")))], [costume(v("key"))]),
              if_else(eq(v("from santa"), 1),
                      [goto(v("drop x"), sub(of("y position", "Santa"), 20))],
-                     [if_(not_(boss_level()),
+                     [if_(and_(not_(boss_level()), eq(v("from sleigh"), 0)),
                           if_else(eq(v("mode"), "tutorial"), [goto(v("tut x"), SPAWN_Y)],
                                   [goto(rand(sub(v("bin min x"), 9), add(v("bin max x"), 9)), SPAWN_Y)]))]),
              setv("fall", mul(v("fall speed"), div(rand(90, 110), 100))),
@@ -1286,11 +1328,12 @@ cleanbar.sounds = []
 boss = Target("Boss")
 boss.var("phase", 0)
 boss.var("frame", 0)
+boss.var("dir", 1)
 boss.script(when_flag(), hide(), rot_style("left-right"))
 boss.script(
     when_recv("Update Screen"),
     if_else(and_(is_screen("playing"), boss_level()),
-            [goto(0, BOSS_Y), set_effect("ghost", 0), show(), setv("phase", 0),
+            [goto(0, BOSS_Y), set_size(100), set_effect("ghost", 0), show(), setv("phase", 0), setv("sleigh out", 1),
              repeat_until(or_(not_(is_screen("playing")), lt(v("boss health"), 1)),
                           if_(running(),
                               changev("phase", add(1.6, mul(1.4, v("boss angry")))),
@@ -1303,15 +1346,47 @@ boss.script(
                           if_else(eq(v("boss angry"), 1),
                                   [costume(join("angry", add(1, mod(floor_(div(v("frame"), 8)), 2))))],
                                   [costume(join("normal", add(1, mod(floor_(div(v("frame"), 8)), 2))))]))],
-            [hide()]),
-    comment="STORY level 5: the Junk Sleigh flies back and forth dropping trash. Every right catch "
+            [hide(), setv("sleigh out", 0),
+             if_(and_(is_screen("playing"), and_(eq(v("mode"), "story"), lt(v("level"), 5))),
+                 wait(16),
+                 repeat_until(not_(is_screen("playing")),
+                              wait_until(or_(and_(and_(running(), eq(v("result"), "")), eq(v("sky busy"), 0)),
+                                             not_(is_screen("playing")))),
+                              if_(is_screen("playing"),
+                                  setv("sky busy", 1), setv("dir", sub(mul(rand(0, 1), 2), 1)), point(mul(90, v("dir"))),
+                                  goto(mul(-236, v("dir")), 88), set_size(75), set_effect("ghost", 0), show(),
+                                  setv("sleigh out", 1),
+                                  play("Laugh"), *say("junk", "scared"), setv("frame", 0),
+                                  repeat_until(or_(gt(mul(xpos(), v("dir")), 235), not_(is_screen("playing"))),
+                                               if_(running(),
+                                                   changex(mul(2.6, v("dir"))), changev("frame", 1),
+                                                   sety(add(88, mul(2, mathop("sin", mul(v("frame"), 10))))),
+                                                   costume(join("angry", add(1, mod(floor_(div(v("frame"), 8)), 2)))),
+                                                   if_(and_(eq(mod(v("frame"), 28), 14), lt(mul(xpos(), v("dir")), 200)),
+                                                       broadcast("Junk Drop")))),
+                                  hide(), setv("sleigh out", 0), setv("sky busy", 0)),
+                              wait(rand(22, 30))))]),
+    comment="STORY levels 1-4: every 22-30 s the Junk Sleigh flies over and throws trash out. "
+            "STORY level 5: it flies back and forth dropping trash. Every right catch "
             "takes 4 off its health; at half health it gets angry (faster, more B3 waste).")
 boss.script(when_recv("Boss Hit"), costume("hit"), wait(0.06))
-boss.script(when_recv("Boss Down"), costume("down"), repeat(30, changey(-2), change_effect("ghost", 3)), hide())
+boss.script(when_recv("Boss Down"), setv("sleigh out", 0), costume("down"),
+            repeat(30, changey(-2), change_effect("ghost", 3)), hide())
+boss.script(when_recv("Sleigh Hit"),
+            broadcast("Boss Hit"),
+            if_else(boss_level(), [changev("boss health", -3)],
+                    [broadcast("Present Back"), setv("banner", "recovered"), broadcast("Banner"), *say("hit", "happy")]),
+            comment="A snowball hit me! (boss level: extra damage; flyby: I drop a stolen present)")
 boss.script(
     when_recv("Story Page"),
-    if_else(and_(is_screen("story"), and_(gt(v("story page"), 2), lt(v("story page"), 6))),
-            [set_effect("ghost", 0), show(),
+    if_else(and_(is_screen("lvstory"), eq(v("level"), 5)),
+            [goto(90, 70), set_size(100), point(-90), set_effect("ghost", 0), show(),
+             repeat_until(not_(is_screen("lvstory")),
+                          changev("frame", 1), sety(add(70, mul(4, mathop("sin", mul(v("frame"), 8))))),
+                          costume(join("angry", add(1, mod(floor_(div(v("frame"), 8)), 2))))),
+             if_(not_(is_screen("playing")), hide())],
+    [if_else(and_(is_screen("story"), and_(gt(v("story page"), 2), lt(v("story page"), 6))),
+            [set_size(100), set_effect("ghost", 0), show(),
              if_(eq(v("story page"), 3), point(-90), goto(235, 70), glide(1.2, 90, 70)),
              if_(gt(v("story page"), 3), goto(90, 70), point(-90)),
              repeat_until(not_(is_screen("story")),
@@ -1319,12 +1394,12 @@ boss.script(
                           costume(join("angry", add(1, mod(floor_(div(v("frame"), 8)), 2))))),
              hide()],
             [if_else(and_(is_screen("ending"), eq(v("story page"), 1)),
-                     [goto(80, 70), point(-90), costume("down"), set_effect("ghost", 0), show(), wait(1.5),
+                     [goto(80, 70), set_size(100), point(-90), costume("down"), set_effect("ghost", 0), show(), wait(1.5),
                       repeat(60, changey(-1.5), changex(1), change_effect("ghost", 1.6)), hide()],
-                     [hide()])]),
+                     [hide()])])]),
     comment="In the story the Junk Sleigh swoops in laughing (pages 3-5) and crashes in the ending.")
 boss.costumes = costumes_for("Boss")
-boss.sounds = []
+boss.sounds = [sound("Laugh")]
 
 bossbar = Target("Boss Bar")
 bossbar.script(when_flag(), hide())
@@ -1378,11 +1453,16 @@ salju.script(
             [if_else(is_screen("playing"),
                      [if_else(eq(v("mode"), "tutorial"), [goto(-178, 0), set_size(200)], [goto(-212, -14), set_size(100)]),
                       show()],
-                     [if_else(or_(is_screen("story"), is_screen("ending")), [goto(-170, -24), set_size(100), show()],
+                     [if_else(scene(), [goto(-170, -24), set_size(100), show()],
                               [hide()])])]))
 salju.script(when_recv("Story Page"),
              if_(is_screen("story"), setv("face", item("story faces", v("story page")))),
-             if_(is_screen("ending"), setv("face", item("ending faces", v("story page")))))
+             if_(is_screen("ending"), setv("face", item("ending faces", v("story page")))),
+             if_(is_screen("lvstory"),
+                 if_else(eq(v("story page"), 1),
+                         [if_else(eq(v("level"), 5), [setv("face", "scared")], [setv("face", "sad")])],
+                         [if_else(eq(v("level"), 5), [setv("face", "happy")], [setv("face", "talk")])])))
+salju.script(when_recv("Throw Snowball"), if_(is_screen("playing"), setv("face", "happy"), wait(0.6), setv("face", "idle")))
 salju.script(when_recv("Salju Say"), setv("face", v("salju mood")),
              if_(not_(eq(v("mode"), "tutorial")), wait(1.6), setv("face", "idle")))
 salju.script(
@@ -1429,8 +1509,9 @@ for m in ("Update Screen", "Lights Up"):
         comment="Gloom + litter on top of the background. It fades away as you clean (clean level 0-4)."
         if m == "Update Screen" else None)
 dirt.script(when_recv("Story Page"),
-            if_else(and_(is_screen("story"), gt(v("story page"), 1)),
-                    [costume("dirt1_0"), goto(0, 0), show()], [hide()]))
+            if_else(is_screen("lvstory"), [costume(join(join("dirt", v("level")), "_0")), goto(0, 0), show()],
+                    [if_else(and_(is_screen("story"), gt(v("story page"), 1)),
+                             [costume("dirt1_0"), goto(0, 0), show()], [hide()])]))
 dirt.costumes = costumes_for("Dirt")
 dirt.sounds = []
 
@@ -1485,7 +1566,7 @@ fish.script(
     if_else(eq(v("clone?"), 1),
             [delete_clone()],
             [forever(wait(rand(4, 8)),
-                     if_(and_(nature_allowed(4), not_(or_(is_screen("story"), is_screen("ending")))),
+                     if_(and_(nature_allowed(4), not_(scene())),
                          setv("dir", sub(mul(rand(0, 1), 2), 1)), *make_clone_with()))]),
     comment="Snow bunnies hop by when a place is 100% clean (and on the menus).")
 fish.script(
@@ -1540,14 +1621,16 @@ panel_logic = [if_else(
     panel_logic)]
 story_panel = [
     if_(is_screen("story"), costume(L(join("story", v("story page")))), goto(0, -118), show()),
+    if_(is_screen("lvstory"), costume(L(join(join(join("lvstory", v("level")), "_"), v("story page")))),
+        goto(0, -118), show()),
     if_(is_screen("ending"),
         if_else(gt(v("story page"), N_END), [costume(L("theend")), goto(0, 26)],
                 [costume(L(join("ending", v("story page")))), goto(0, -118)]),
         show())]
-panel_logic = [if_else(or_(is_screen("story"), is_screen("ending")), story_panel, panel_logic)]
+panel_logic = [if_else(scene(), story_panel, panel_logic)]
 panel.script(when_flag(), hide())
 panel.script(when_recv("Story Page"), *story_panel)
-panel.script(when_clicked(), if_(or_(is_screen("story"), is_screen("ending")), broadcast("Story Next")))
+panel.script(when_clicked(), if_(scene(), broadcast("Story Next")))
 panel.script(when_recv("Update Screen"), *panel_logic,
              comment="Big boards: How To Play (3 pages), Controls, Collection, Story map, Settings, Shop, "
                      "Credits and all the result screens.")
@@ -1580,7 +1663,8 @@ mapnode.script(
     when_clicked(),
     if_(eq(v("clone?"), 1),
         if_else(eq(v("state"), "locked"), sfx("Locked"),
-                [broadcast("Click"), setv("level", v("lv")), setv("mode", "story"), broadcast("Start Game")])))
+                [broadcast("Click"), setv("level", v("lv")), setv("mode", "story"),
+                 setv("story page", 1), *go_screen("lvstory"), broadcast("Story Page")])))
 mapnode.costumes = costumes_for("Map Node")
 mapnode.sounds = []
 
@@ -1915,7 +1999,7 @@ button.script(
              if_(is_screen("difficulty"), make_btn("easy", 0, 72), make_btn("medium", 0, 10),
                  make_btn("hard", 0, -52), make_btn("back", 0, -125)),
              if_(is_screen("map"), make_btn("back", 0, -156)),
-             if_(is_screen("story"), make_btn("skip", 190, 160)),
+             if_(or_(is_screen("story"), is_screen("lvstory")), make_btn("skip", 190, 160)),
              if_(is_screen("howto"), make_btn("back", -70, -156), make_btn("page2", 110, -156)),
              if_(is_screen("howto2"), make_btn("back", -70, -156), make_btn("page3", 110, -156)),
              if_(is_screen("howto3"), make_btn("back", -70, -156), make_btn("page1", 110, -156)),
@@ -1978,7 +2062,7 @@ button.script(
     on_btn("mobile", setv("mobile", 1), *go_screen("mode")),
     on_btn("mode_tutorial", *start("tutorial")),
     on_btn("mode_story", setv("story page", 1), *go_screen("story"), broadcast("Story Page")),
-    on_btn("skip", *go_screen("map")),
+    on_btn("skip", if_else(is_screen("lvstory"), [setv("mode", "story"), broadcast("Start Game")], go_screen("map"))),
     on_btn("mode_endless", *go_screen("difficulty")),
     on_btn("mode_time", *start("time")),
     on_btn("mode_zen", *start("zen")),
@@ -2009,7 +2093,8 @@ button.script(
     on_btn("retry", broadcast("Start Game")),
     on_btn("next", if_else(eq(v("level"), 5),
                            [setv("story page", 1), *go_screen("ending"), broadcast("Story Page")],
-                           [changev("level", 1), broadcast("Start Game")])),
+                           [changev("level", 1), setv("story page", 1), *go_screen("lvstory"),
+                            broadcast("Story Page")])),
     on_btn("resume", setv("paused", 0), broadcast("Pause Changed")),
     on_btn("restart", setv("paused", 0), broadcast("Pause Changed"), broadcast("Start Game")),
     on_btn("quit", setv("paused", 0), broadcast("Pause Changed"), setv("result", "quit")),
@@ -2036,7 +2121,7 @@ music = Target("Music")
 music.script(when_flag(), goto(210, -155), hide(),
              forever(if_else(eq(v("music"), 1), [costume("on")], [costume("off")])))
 music.script(when_recv("Update Screen"),
-             if_else(any_of(is_screen("playing"), is_screen("story"), is_screen("ending")), [hide()], [show()]))
+             if_else(or_(is_screen("playing"), scene()), [hide()], [show()]))
 music.script(when_clicked(), setv("music", sub(1, v("music"))), broadcast("Click"))
 music.costumes = costumes_for("Music")
 music.sounds = []
@@ -2044,7 +2129,7 @@ music.sounds = []
 lang = Target("Lang")
 lang.script(when_flag(), goto(-206, -155), hide())
 lang.script(when_recv("Update Screen"),
-            if_else(any_of(is_screen("playing"), is_screen("story"), is_screen("ending")), [hide()],
+            if_else(or_(is_screen("playing"), scene()), [hide()],
                     [costume(v("lang")), show()]))
 lang.script(
     when_clicked(),
@@ -2188,7 +2273,8 @@ lights.script(
     when_flag(), hide(), goto(0, 0),
     forever(if_else(eq(v("tw"), "a"), [setv("tw", "b")], [setv("tw", "a")]),
             if_else(or_(is_screen("playing"), is_screen("gameover")), [setv("lit", v("clean level"))],
-                    [if_else(and_(is_screen("story"), gt(v("story page"), 1)), [setv("lit", 0)], [setv("lit", 4)])]),
+                    [if_else(or_(and_(is_screen("story"), gt(v("story page"), 1)), is_screen("lvstory")),
+                             [setv("lit", 0)], [setv("lit", 4)])]),
             if_else(gt(v("lit"), 0),
                     [costume(join(join(join(join("lights", v("place")), "_"), v("lit")), v("tw"))), goto(0, 0), show()],
                     [hide()]),
@@ -2239,8 +2325,10 @@ santa.script(
              if_(and_(is_screen("playing"), not_(or_(eq(v("mode"), "tutorial"), boss_level()))),
                  wait(7),
                  repeat_until(not_(is_screen("playing")),
-                              wait_until(or_(and_(running(), eq(v("result"), "")), not_(is_screen("playing")))),
+                              wait_until(or_(and_(and_(running(), eq(v("result"), "")), eq(v("sky busy"), 0)),
+                                             not_(is_screen("playing")))),
                               if_(is_screen("playing"),
+                                  setv("sky busy", 1),
                                   setv("dir", sub(mul(rand(0, 1), 2), 1)), point(mul(90, v("dir"))),
                                   setv("fly y", SANTA_Y),
                                   goto(mul(-236, v("dir")), v("fly y")), show(), play("Sleigh Bells"),
@@ -2251,7 +2339,7 @@ santa.script(
                                                    if_(and_(eq(v("dropped"), 0),
                                                             gt(mul(sub(xpos(), v("drop x")), v("dir")), 0)),
                                                        setv("dropped", 1), broadcast("Santa Drop")))),
-                                  hide()),
+                                  hide(), setv("sky busy", 0)),
                               wait(rand(14, 20))))]),
     comment="Every 14-20 seconds Santa flies over the town and drops a present: a power-up ornament. "
             "(Not in the boss level - the Junk Sleigh is up there, so ornaments fall from the sky.)")
@@ -2274,11 +2362,12 @@ santa.script(
 santa.script(
     when_recv("Story Page"),
     if_(eq(v("clone?"), 0),
-        if_else(and_(is_screen("story"), gt(v("story page"), 3)),
-                [if_(eq(v("story page"), 4), point(90), goto(-236, 105), show(), play("Sleigh Bells"),
-                     glide(1.2, -95, 105)),
+        if_else(or_(and_(is_screen("story"), gt(v("story page"), 3)),
+                    and_(is_screen("lvstory"), and_(eq(v("level"), 5), eq(v("story page"), 2)))),
+                [if_(or_(eq(v("story page"), 4), is_screen("lvstory")), point(90), goto(-236, 105), show(),
+                     play("Sleigh Bells"), glide(1.2, -95, 105)),
                  goto(-95, 105), point(90), show(),
-                 repeat_until(not_(is_screen("story")), *santa_anim(105, wave=True))],
+                 repeat_until(not_(or_(is_screen("story"), is_screen("lvstory"))), *santa_anim(105, wave=True))],
                 [if_else(and_(is_screen("ending"), eq(v("story page"), 2)),
                          [point(90), goto(-236, 60), show(), play("Sleigh Bells"), setv("gifts", 0), setv("floor", -50),
                           repeat_until(gt(xpos(), 235),
@@ -2303,11 +2392,19 @@ family.script(when_flag(), hide())
 family.script(
     when_recv("Update Screen"),
     if_else(is_screen("menu"),
-            [goto(165, -110), setv("pose", "wave"), show()],
-            [if_else(or_(is_screen("story"), is_screen("ending")), [goto(40, -34), show()], [hide()])]))
+            [goto(165, -110), set_size(100), setv("pose", "wave"), show()],
+            [if_else(scene(),
+                     [goto(40, -34), set_size(100), show(), if_(and_(is_screen("lvstory"), eq(v("level"), 5)), hide())],
+                     [if_else(is_screen("playing"),
+                              [goto(60, -56), set_size(70), setv("pose", "wave"), hide(),
+                               repeat_until(not_(is_screen("playing")),
+                                            if_else(gt(v("clean level"), 1), [show()], [hide()]), wait(0.25))],
+                              [hide()])])]),
+    comment="Menu: the family waves. In a game they come outside and cheer once the place is 50% clean.")
 family.script(when_recv("Story Page"),
               if_(is_screen("story"), setv("pose", item("story poses", v("story page")))),
-              if_(is_screen("ending"), setv("pose", item("ending poses", v("story page")))))
+              if_(is_screen("ending"), setv("pose", item("ending poses", v("story page")))),
+              if_(is_screen("lvstory"), if_else(eq(v("story page"), 1), [setv("pose", "sad")], [setv("pose", "stand")])))
 family.script(
     when_flag(),
     forever(changev("t", 1),
@@ -2322,7 +2419,32 @@ family.costumes = costumes_for("Family")
 family.sounds = []
 
 
-SPRITES = [dirt, lights, storm, bird, fish, snow, family, salju, trash, sparkle, boss, santa, aura, binspr, bin2, ptag,
+# ------------------------------------------------------------- snowballs (Salju throws them at the Junk Sleigh)
+snowball = Target("Snowball")
+for n in ["clone?", "t"]:
+    snowball.var(n, 0)
+snowball.script(when_flag(), hide(), setv("clone?", 0))
+snowball.script(
+    when_recv("Throw Snowball"),
+    if_(and_(eq(v("clone?"), 0), is_screen("playing")),
+        goto(add(of("x position", "Salju"), 18), add(of("y position", "Salju"), 8)), *make_clone_with()),
+    comment="3 right catches in a row while the Junk Sleigh is out: Salju throws a snowball.")
+snowball.script(
+    when_clone(),
+    costume("ball"), show(), play("Throw"), setv("t", 0),
+    repeat_until(or_(touching("Boss"), gt(v("t"), 80)),
+                 if_(running(), point_towards("Boss"), move(10), changev("t", 1))),
+    if_(touching("Boss"),
+        setv("fx x", xpos()), setv("fx y", ypos()), broadcast("Sparkle"), broadcast("Sleigh Hit")),
+    delete_clone(),
+    comment="The snowball turns towards the Junk Sleigh every frame (homing) until it touches it.")
+snowball.script(when_recv("Sleigh Hit"), if_(eq(v("clone?"), 0), play("Splat")))
+snowball.script(when_recv("Update Screen"), if_(eq(v("clone?"), 1), delete_clone()))
+snowball.costumes = costumes_for("Snowball")
+snowball.sounds = [sound("Throw"), sound("Splat")]
+
+SPRITES = [dirt, lights, storm, bird, fish, snow, family, salju, trash, sparkle, boss, santa, snowball, aura, binspr,
+           bin2, ptag,
            bubble, touch, hud,
            hudlabel, hearts, minis[0], minis[1], minis[2], combo, status, cleanbar, bossbar, pausebtn, title, panel,
            mapnode, card, badgeicon, shop, volbar, coin, impact, stars, keybox, digit, cleanbadge, fact, tip,

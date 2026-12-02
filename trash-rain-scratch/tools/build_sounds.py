@@ -193,6 +193,69 @@ def music():
     write("Music", mix, 0.8)
 
 
+def chiptune(name, melody, roots, bar_len, e8, pattern, bell_every=2, lead_duty=0.25):
+    total = int(len(roots) * bar_len * e8 * RATE)
+    mix = np.zeros(total)
+    pos = 0
+    for note, ln in melody:
+        d = ln * e8
+        if note != "-":
+            tone = env(pulse(hz(note), d * 0.9, lead_duty), release=0.03, decay=0.5)
+            tone += env(pulse(hz(note) / 2, d * 0.9, 0.125), release=0.03, decay=0.5) * 0.25
+            n = min(len(tone), total - pos)
+            mix[pos:pos + n] += tone[:n] * 0.16
+        pos += int(d * RATE)
+    for bar, root in enumerate(roots):
+        for k, mult in enumerate(pattern):
+            if mult == 0:
+                continue
+            f = hz(root) * mult
+            tone = env(tri(f, e8 * 0.9), release=0.02) * 0.30
+            s0 = int((bar * bar_len + k) * e8 * RATE)
+            mix[s0:s0 + len(tone)] += tone[: total - s0]
+            if k % bell_every == 1:
+                b = bells(0.12)
+                mix[s0:s0 + len(b)] += b[: total - s0] * 0.06
+    write(name, mix, 0.8)
+
+
+def more_carols():
+    """Deck the Halls and We Wish You a Merry Christmas (both traditional, public domain)."""
+    a = [("D6", 3), ("C6", 1), ("B5", 2), ("A5", 2), ("G5", 2), ("A5", 2), ("B5", 2), ("G5", 2),
+         ("A5", 1), ("B5", 1), ("C6", 1), ("A5", 1), ("B5", 3), ("A5", 1), ("G5", 2), ("F#5", 2), ("G5", 4)]
+    b = [("A5", 3), ("B5", 1), ("C6", 2), ("A5", 2), ("B5", 3), ("C6", 1), ("D6", 2), ("A5", 2),
+         ("B5", 1), ("C#6", 1), ("D6", 2), ("E6", 1), ("F#6", 1), ("G6", 2), ("F#6", 2), ("E6", 2), ("D6", 4)]
+    a2 = [("D6", 3), ("C6", 1), ("B5", 2), ("A5", 2), ("G5", 2), ("A5", 2), ("B5", 2), ("G5", 2),
+          ("E6", 1), ("E6", 1), ("E6", 1), ("E6", 1), ("D6", 3), ("C6", 1), ("B5", 2), ("A5", 2), ("G5", 4)]
+    roots = ["G2", "G2", "D3", "G2", "G2", "G2", "D3", "G2", "D3", "G2", "A2", "D3", "G2", "G2", "C3", "G2"]
+    chiptune("Music Deck", a + a + b + a2, roots, 8, 60 / 160 / 2, [1, 2, 1.5, 2, 1, 2, 1.5, 2])
+    w = [("-", 4), ("D5", 2),
+         ("G5", 2), ("G5", 1), ("A5", 1), ("G5", 1), ("F#5", 1), ("E5", 2), ("C5", 2), ("E5", 2),
+         ("A5", 2), ("A5", 1), ("B5", 1), ("A5", 1), ("G5", 1), ("F#5", 2), ("D5", 2), ("D5", 2),
+         ("B5", 2), ("B5", 1), ("C6", 1), ("B5", 1), ("A5", 1), ("G5", 2), ("E5", 2), ("D5", 1), ("D5", 1),
+         ("E5", 2), ("A5", 2), ("F#5", 2), ("G5", 4), ("D5", 2),
+         ("G5", 2), ("G5", 2), ("G5", 2), ("F#5", 4), ("F#5", 2), ("G5", 2), ("F#5", 2), ("E5", 2), ("D5", 4), ("A5", 2),
+         ("B5", 2), ("A5", 2), ("G5", 2), ("D6", 2), ("D5", 2), ("D5", 1), ("D5", 1), ("E5", 2), ("A5", 2), ("F#5", 2),
+         ("G5", 6)]
+    roots = ["G2", "G2", "C3", "A2", "D3", "B2", "C3", "D3", "G2", "G2", "D3", "E2", "D3", "G2", "B2", "D3", "G2"]
+    chiptune("Music Merry", w, roots, 6, 60 / 170 / 2, [1, 0, 2, 0, 2, 0], bell_every=2)
+
+
+def more_sfx():
+    d = 0.18
+    write("Throw", env(tri(np.geomspace(300, 1100, int(d * RATE)), d) * 0.6 + noise(d) * 0.2, release=0.05), 0.4)
+    d = 0.22
+    splat = noise(d)
+    for _ in range(2):
+        splat = np.convolve(splat, np.ones(6) / 6, mode="same")
+    write("Splat", env(splat / np.abs(splat).max() * np.exp(-t_axis(d) / 0.06), release=0.05), 0.5)
+    laugh = cat(*[env(pulse(np.linspace(f, f * 0.85, int(0.14 * RATE)), 0.14, 0.5) * 0.7 + noise(0.14) * 0.15,
+                      release=0.03) + 0 for f in (330, 300, 270)])
+    write("Laugh", laugh, 0.35)
+
+
 if __name__ == "__main__":
     sfx()
     music()
+    more_carols()
+    more_sfx()

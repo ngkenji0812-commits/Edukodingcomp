@@ -1625,6 +1625,9 @@ BUBBLES = {
     "clean": (["The lights are", "coming back on!"], ["Lampunya mulai", "menyala lagi!"]),
     "power": (["A present from Santa!"], ["Hadiah dari Sinterklas!"]),
     "santa": (["Look! It's Santa!"], ["Lihat! Sinterklas!"]),
+    "junk": (["Hey! Stop littering!"], ["Hei! Jangan buang sampah!"]),
+    "hit": (["Take that! Snowball!"], ["Rasakan! Bola salju!"]),
+    "family2": (["Look! The family is", "coming outside!"], ["Lihat! Keluarganya", "keluar rumah!"]),
     "menuhi": (["New here? Try", "the TUTORIAL!"], ["Baru main? Coba", "TUTORIAL dulu!"]),
     "menu2": (["Let's have a", "GREEN Christmas!"], ["Ayo rayakan", "Natal yang HIJAU!"]),
     "family": (["Merry Christmas,", "everyone!"], ["Selamat Natal,", "semuanya!"]),
@@ -1927,6 +1930,11 @@ def family_art(pose):
     return Image.fromarray(arr, "RGBA")
 
 
+def make_snowball():
+    ball = grid([".KKK.", "KWWWK", "KWWSK", "KWSSK", ".KKK."], pal(W=(250, 252, 255), S=(200, 215, 240)))
+    save("Snowball", "ball", up(ball, 4))
+
+
 def make_family():
     for pose in ("stand", "wave1", "wave2", "sad"):
         save("Family", pose, up(family_art(pose), 4))
@@ -1968,6 +1976,10 @@ def portraits():
         "boss": boss_art("angry").crop((18, 14, 44, 38)),
         "boss_down": boss_art("down").crop((18, 14, 44, 38)),
         "family": family_art("wave1").crop((12, 0, 34, 22)),
+        "grandma": family_art("stand").crop((0, 3, 12, 17)),
+        "dad": family_art("stand").crop((11, 0, 23, 14)),
+        "kid": family_art("stand").crop((23, 6, 35, 20)),
+        "mom": family_art("stand").crop((34, 2, 46, 16)),
     }
 
 
@@ -2014,6 +2026,43 @@ ENDING = [
 ]
 
 
+LEVEL_SCENES = {
+    1: [("grandma", ("GRANDMA", "NENEK"), (["Oh dear! After the party, our street", "is full of wrapping paper and plates!",
+                                            "Can you help us, Salju?"],
+                                           ["Aduh! Setelah pesta, jalan kita", "penuh kertas kado dan piring!",
+                                            "Bisa bantu kami, Salju?"])),
+        ("salju", ("SALJU", "SALJU"), (["Plain paper: RECYCLE. Plates: REDUCE.", "If the Junk Sleigh comes, make combos",
+                                        "and I'll throw snowballs at it!"],
+                                       ["Kertas polos: DAUR ULANG. Piring:", "KURANGI. Kalau Kereta Sampah datang,",
+                                        "buat kombo, aku lempar bola salju!"]))],
+    2: [("kid", ("THE KIDS", "ANAK-ANAK"), (["We want to go ice-skating, but the", "frozen lake is covered in cups and",
+                                             "gift bags!"],
+                                            ["Kami mau main seluncur es, tapi", "danaunya penuh gelas dan tas kado!"])),
+        ("salju", ("SALJU", "SALJU"), (["Gift bags can be REUSED next year!", "Careful - a blizzard is coming."],
+                                       ["Tas kado bisa DIPAKAI LAGI tahun", "depan! Hati-hati, badai salju datang."]))],
+    3: [("dad", ("DAD", "AYAH"), (["The Christmas market is a mess!", "Orange peels, cards and broken",
+                                   "fairy lights everywhere!"],
+                                  ["Pasar Natal berantakan!", "Kulit jeruk, kartu, dan lampu hias",
+                                   "rusak di mana-mana!"])),
+        ("salju", ("SALJU", "SALJU"), (["Peels go in COMPOST. Broken lights", "are B3 waste - don't catch them!"],
+                                       ["Kulit buah ke KOMPOS. Lampu hias", "rusak itu limbah B3 - jangan ditangkap!"]))],
+    4: [("mom", ("MOM", "IBU"), (["Someone dumped old tinsel and", "Christmas tree branches in the",
+                                  "forest. The animals can't play!"],
+                                 ["Ada yang membuang rumbai dan", "ranting pohon Natal di hutan.",
+                                  "Hewan-hewan tidak bisa bermain!"])),
+        ("salju", ("SALJU", "SALJU"), (["Pine branches can be composted,", "and plastic tinsel - use less of it!",
+                                        "The robins and bunnies will be back."],
+                                       ["Ranting cemara bisa jadi kompos,", "dan rumbai plastik - kurangi!",
+                                        "Burung dan kelinci akan kembali."]))],
+    5: [("boss", ("JUNK SLEIGH", "KERETA SAMPAH"), (["You'll never reach Santa's workshop!", "Take THIS! HA HA HA!"],
+                                                    ["Kamu tak akan sampai ke bengkel", "Sinterklas! Rasakan ini! HA HA HA!"])),
+        ("santa", ("SANTA", "SINTERKLAS"), (["Salju! Every right catch hurts the", "Junk Sleigh - and 3 in a row throws",
+                                             "a snowball at it!"],
+                                            ["Salju! Setiap tangkapan benar melukai", "Kereta Sampah. 3 benar berturut-turut",
+                                             "melempar bola salju!"]))],
+}
+
+
 def dialog_box(who, name, rows):
     img = up(rrect(220, 52, (24, 30, 58, 245), K, inner=GOLD, cut=2), 4)
     frame = up(rrect(40, 40, (60, 80, 140, 255), K, inner=(150, 180, 240, 255), cut=2), 4)
@@ -2042,6 +2091,10 @@ def make_story_panels():
         save("Panel", f"story{i}", dialog_box(who, T(*name), T(en, id_)), lang=True)
     for i, (who, name, (en, id_)) in enumerate(ENDING, start=1):
         save("Panel", f"ending{i}", dialog_box(who, T(*name), T(en, id_)), lang=True)
+    for lv, pages in LEVEL_SCENES.items():
+        for pg, (who, name, (en, id_)) in enumerate(pages, start=1):
+            save("Panel", f"lvstory{lv}_{pg}", dialog_box(who, T(*name), T(en, id_)), lang=True)
+    GEO["level_scene_pages"] = 2
     GEO["story_pages"] = len(STORY)
     GEO["ending_pages"] = len(ENDING)
     # the last page: THE END
@@ -2399,7 +2452,8 @@ def make_howto():
          [T("Every 30 sec. No mistakes", "Tiap 30 detik. Tanpa salah"), T("= bonus + a quick QUIZ!", "= bonus + KUIS kilat!")]),
         (T("LIGHT UP THE TOWN", "NYALAKAN KOTA"), (120, 230, 90, 255),
          [T("Cleaner place = more", "Makin bersih = makin"), T("Christmas lights on!", "banyak lampu Natal!")]),
-        (T("PAUSE", "JEDA"), (120, 190, 255, 255), [T("P key or the II button", "Tombol P atau tombol II")]),
+        (T("SNOWBALLS", "BOLA SALJU"), (200, 230, 255, 255), [T("3 right in a row: Salju", "3 benar berturut: Salju"),
+                                                                T("hits the Junk Sleigh!", "lempar Kereta Sampah!")]),
         (T("SALJU THE SNOWMAN", "SALJU SI MANUSIA SALJU"), (150, 230, 255, 255),
          [T("cheers you on. Santa flies", "menyemangatimu. Sinterklas"), T("by with ornaments!", "datang bawa hiasan!")]),
     ]
@@ -2819,6 +2873,7 @@ def make_banners():
         ("bossdown", ("JUNK SLEIGH STOPPED!", "KERETA SAMPAH KALAH!"), (255, 214, 80, 255)),
         ("angry", ("THE SLEIGH IS ANGRY!", "KERETANYA MARAH!"), (255, 110, 90, 255)),
         ("santa", ("SANTA IS HERE!", "SINTERKLAS DATANG!"), (255, 120, 120, 255)),
+        ("recovered", ("PRESENT RECOVERED!", "KADO DIREBUT KEMBALI!"), (150, 255, 150, 255)),
         ("nocoins", ("NOT ENOUGH COINS!", "KOIN TIDAK CUKUP!"), (255, 150, 120, 255)),
         ("bought", ("BOUGHT!", "DIBELI!"), (150, 255, 150, 255)),
         ("correct", ("CORRECT! +50", "BENAR! +50"), (150, 255, 150, 255)),
@@ -3278,6 +3333,7 @@ def main():
     make_boss()
     make_santa()
     make_family()
+    make_snowball()
     make_bars()
     for lang, sfx in LANGS:
         CUR["lang"], CUR["sfx"] = lang, sfx
