@@ -127,7 +127,8 @@ You hold one bin. The other three wait as **mini bins** in the top bar.
 **2 players:** P1 uses **A D** to move and **W** to change bin. P2 uses **← →** to move and **↑** to change bin.
 
 **Mobile:** hold the ◀ ▶ buttons or drag your finger to move. Tap **SWAP** or a mini bin to change bin.
-The bin stops before it reaches a touch button, and trash only falls where the bin can go.
+The touch buttons are see-through and never block the bin: it slides behind them all the way to the edge, and a
+button fades even more while the bin is behind it. Trash only falls where the bin can reach (even in the wind).
 
 You can change all of this in **CONTROLS** (PC keys, and the mobile buttons' size, place and style).
 

@@ -495,7 +495,7 @@ for name, val in [("screen", "menu"), ("mode", "endless"), ("level", 1), ("place
                   ("skin", 1), ("hat", 1), ("spark", 1), ("music level", 3), ("sfx level", 5),
                   ("salju says", "great"), ("salju mood", "happy"), ("tut event", ""), ("tut kind", 1),
                   ("tut x", 0), ("tut catch", ""), ("tutorial done", 0),
-                  ("bin min x", -196), ("bin max x", 196), ("pad reach", 77), ("tip time", -99),
+                  ("bin min x", -196), ("bin max x", 196), ("tip time", -99),
                   ("story page", 1), ("drop x", 0), ("sky busy", 0), ("sleigh out", 0), ("track", ""),
                   ("want", "Music")]:
     stage.var(name, val)
@@ -984,7 +984,10 @@ trash.script(
                  if_(running(),
                      changey(sub(0, mul(v("fall"), v("time scale")))),
                      if_(gt(v("wind"), 0),
-                         changex(mul(v("wind"), mathop("sin", add(v("phase"), mul(ypos(), 2)))))),
+                         changex(mul(v("wind"), mathop("sin", add(v("phase"), mul(ypos(), 2))))),
+                         if_(not_(eq(v("category"), "b3")),
+                             if_(lt(xpos(), sub(v("bin min x"), 18)), setx(sub(v("bin min x"), 18))),
+                             if_(gt(xpos(), add(v("bin max x"), 18)), setx(add(v("bin max x"), 18))))),
                      if_(and_(gt(v("magnet timer"), 0), lt(ypos(), 90)),
                          if_else(eq(v("category"), "b3"),
                                  [if_else(lt(xpos(), bin_x), [changex(-2.5)], [changex(2.5)])],
@@ -2148,10 +2151,7 @@ for n in ["clone?", "kind", "pressed", "spot index", "look"]:
 
 def make_pad(kind, xlist, ylist):
     return [setv("kind", kind), goto(item(xlist, v("spot index")), item(ylist, v("spot index"))),
-            setv("clone?", 1), create_clone(), setv("clone?", 0),
-            if_else(lt(xpos(), 0),
-                    [if_(gt(add(xpos(), v("pad reach")), v("bin min x")), setv("bin min x", add(xpos(), v("pad reach"))))],
-                    [if_(lt(sub(xpos(), v("pad reach")), v("bin max x")), setv("bin max x", sub(xpos(), v("pad reach"))))])]
+            setv("clone?", 1), create_clone(), setv("clone?", 0)]
 
 
 touch.script(when_flag(), hide(), setv("clone?", 0))
@@ -2163,7 +2163,6 @@ touch.script(
              setv("bin min x", -196), setv("bin max x", 196),
              if_(and_(and_(is_screen("playing"), eq(v("mobile"), 1)), not_(two_players())),
                  setv("spot index", add(mul(sub(v("pad spot"), 1), 3), v("pad size"))),
-                 setv("pad reach", add(64, mul(7, v("pad size")))),
                  if_(not_(eq(v("move style"), 3)),
                      make_pad("left", "pad lx", "pad y"), make_pad("right", "pad rx", "pad y")),
                  if_(eq(v("swap spot"), 2), make_pad("swap", "pad sx", "pad sy")),
@@ -2176,7 +2175,8 @@ touch.script(
                                   if_(lt(mouse_x(), sub(bin_x, 8)), setv("drag dir", -1)))),
                  setv("drag dir", 0))]),
     comment="MOBILE only. Touch buttons where CONTROLS says; drag = keep your finger on the sky/grass. "
-            "'bin min x' / 'bin max x' stop the bin before it slides under a button (trash only falls where the bin can go).")
+            "The buttons are see-through and never block the bin: it can slide behind them all the way to the edge, "
+            "and a button fades even more while the bin is behind it.")
 touch.script(
     when_clone(),
     show(),
@@ -2186,7 +2186,8 @@ touch.script(
             if_(eq(v("kind"), "swap"), setv("pad swap", v("pressed"))),
             setv("look", join(v("kind"), v("pad size"))),
             if_(eq(v("pressed"), 1), setv("look", join(v("look"), "_on"))),
-            if_else(eq(v("kind"), "swap"), [costume(L(v("look")))], [costume(v("look"))])))
+            if_else(eq(v("kind"), "swap"), [costume(L(v("look")))], [costume(v("look"))]),
+            if_else(touching("Bin"), [set_effect("ghost", 70)], [set_effect("ghost", 0)])))
 touch.script(when_clicked(),
              if_(and_(and_(eq(v("clone?"), 1), eq(v("kind"), "swap")), running()), broadcast("Swap Next")))
 touch.costumes = costumes_for("Touch Controls")
