@@ -992,8 +992,6 @@ trash.script(
                          if_else(eq(v("category"), "b3"),
                                  [if_else(lt(xpos(), bin_x), [changex(-2.5)], [changex(2.5)])],
                                  [changex(mul(sub(bin_x, xpos()), 0.08))])),
-                     if_(and_(not_(tags_shown), not_(eq(v("category"), "power"))),
-                         point(add(90, mul(7, mathop("sin", add(v("phase"), mul(ypos(), 4))))))),
                      if_(eq(v("category"), "b3"),
                          set_effect("brightness", mul(30, mod(round_(mul(timer(), 5)), 2)))),
                      if_(and_(eq(v("checked?"), 0), lt(ypos(), CATCH_Y)),
@@ -1357,14 +1355,15 @@ boss.script(
                                              not_(is_screen("playing")))),
                               if_(is_screen("playing"),
                                   setv("sky busy", 1), setv("dir", sub(mul(rand(0, 1), 2), 1)), point(mul(90, v("dir"))),
-                                  goto(mul(-236, v("dir")), 88), set_size(75), set_effect("ghost", 0), show(),
+                                  goto(mul(-236, v("dir")), 88), set_size(100), set_effect("ghost", 0), show(),
                                   setv("sleigh out", 1),
                                   play("Laugh"), *say("junk", "scared"), setv("frame", 0),
                                   repeat_until(or_(gt(mul(xpos(), v("dir")), 235), not_(is_screen("playing"))),
                                                if_(running(),
                                                    changex(mul(2.6, v("dir"))), changev("frame", 1),
                                                    sety(add(88, mul(2, mathop("sin", mul(v("frame"), 10))))),
-                                                   costume(join("angry", add(1, mod(floor_(div(v("frame"), 8)), 2)))),
+                                                   costume(join(join("angry", add(1, mod(floor_(div(v("frame"), 8)), 2))),
+                                                                " small")),
                                                    if_(and_(eq(mod(v("frame"), 28), 14), lt(mul(xpos(), v("dir")), 200)),
                                                        broadcast("Junk Drop")))),
                                   hide(), setv("sleigh out", 0), setv("sky busy", 0)),
@@ -1372,7 +1371,7 @@ boss.script(
     comment="STORY levels 1-4: every 22-30 s the Junk Sleigh flies over and throws trash out. "
             "STORY level 5: it flies back and forth dropping trash. Every right catch "
             "takes 4 off its health; at half health it gets angry (faster, more B3 waste).")
-boss.script(when_recv("Boss Hit"), costume("hit"), wait(0.06))
+boss.script(when_recv("Boss Hit"), if_else(boss_level(), [costume("hit")], [costume("hit small")]), wait(0.06))
 boss.script(when_recv("Boss Down"), setv("sleigh out", 0), costume("down"),
             repeat(30, changey(-2), change_effect("ghost", 3)), hide())
 boss.script(when_recv("Sleigh Hit"),
@@ -1440,13 +1439,16 @@ pausebtn.sounds = []
 salju = Target("Salju")
 salju.var("face", "idle")
 salju.var("blink", 0)
+salju.var("look", "idle none")
 salju.script(when_flag(), hide(), setv("face", "idle"))
 salju.script(
     when_flag(),
     forever(changev("blink", 1),
             if_else(and_(eq(v("face"), "idle"), gt(mod(v("blink"), 90), 84)),
-                    [costume(join("blink ", item("hat names", v("hat"))))],
-                    [costume(join(join(v("face"), " "), item("hat names", v("hat"))))])),
+                    [setv("look", join("blink ", item("hat names", v("hat"))))],
+                    [setv("look", join(join(v("face"), " "), item("hat names", v("hat"))))]),
+            if_else(and_(is_screen("playing"), eq(v("mode"), "tutorial")),
+                    [costume(join(v("look"), " big"))], [costume(v("look"))])),
     comment="Salju's face + the hat you bought in the SHOP.")
 salju.script(
     when_recv("Update Screen"),
@@ -1454,7 +1456,7 @@ salju.script(
     if_else(is_screen("menu"),
             [goto(-190, -118), set_size(100), show()],
             [if_else(is_screen("playing"),
-                     [if_else(eq(v("mode"), "tutorial"), [goto(-178, 0), set_size(200)], [goto(-212, -14), set_size(100)]),
+                     [if_else(eq(v("mode"), "tutorial"), [goto(-178, 0)], [goto(-212, -14)]), set_size(100),
                       show()],
                      [if_else(scene(), [goto(-170, -24), set_size(100), show()],
                               [hide()])])]))
@@ -1489,8 +1491,9 @@ bubble.script(
         costume(L(v("salju says"))),
         if_else(is_screen("menu"),
                 [goto(add(of("x position", "Salju"), 24), sub(of("y position", "Salju"), 8))],
-                [goto(add(of("x position", "Salju"), mul(28, div(of("size", "Salju"), 100))),
-                      add(of("y position", "Salju"), mul(14, div(of("size", "Salju"), 100))))]),
+                [if_else(eq(v("mode"), "tutorial"),
+                         [goto(add(of("x position", "Salju"), 56), add(of("y position", "Salju"), 28))],
+                         [goto(add(of("x position", "Salju"), 28), add(of("y position", "Salju"), 14))])]),
         set_effect("ghost", 10), show(),
         if_(not_(and_(is_screen("playing"), eq(v("mode"), "tutorial"))), wait(1.8), hide())),
     comment="Salju's speech bubble (in the tutorial it stays until the next step). It waits while a tip is showing.")
@@ -1541,7 +1544,7 @@ def nature_allowed(min_level, water=False):
 
 
 bird = Target("Bird")
-for n in ["clone?", "dir"]:
+for n in ["clone?", "dir", "vy", "ground"]:
     bird.var(n, 0)
 bird.script(when_flag(), hide(), setv("clone?", 0), rot_style("left-right"))
 bird.script(
@@ -1553,10 +1556,18 @@ bird.script(
     comment="Birds come back when a place is 50% clean (and always on the menus).")
 bird.script(
     when_clone(),
-    goto(mul(-250, v("dir")), rand(30, 110)), point(mul(90, v("dir"))), show(),
-    repeat(330, if_(running(), changex(mul(1.6, v("dir")))),
-           if_else(eq(mod(round_(mul(timer(), 6)), 2), 0), [costume("bird1")], [costume("bird2")])),
-    delete_clone())
+    if_else(is_screen("playing"), [setv("ground", rand(-62, -50))], [setv("ground", -138)]),
+    costume(join("bird", rand(1, 2))),
+    goto(mul(-245, v("dir")), v("ground")), point(mul(90, v("dir"))), show(),
+    repeat_until(gt(mul(xpos(), v("dir")), 244),
+                 repeat(rand(2, 4),
+                        setv("vy", 2.4),
+                        repeat_until(and_(lt(ypos(), v("ground")), lt(v("vy"), 0)),
+                                     if_(running(), changey(v("vy")), changex(mul(1.7, v("dir"))), changev("vy", -0.4))),
+                        sety(v("ground"))),
+                 wait(div(rand(2, 9), 10))),
+    delete_clone(),
+    comment="A cardinal or a blue jay hops across the snow, stops to look around, and hops on.")
 bird.costumes = costumes_for("Bird")
 bird.sounds = []
 
@@ -2313,7 +2324,7 @@ for n in ["clone?", "dir", "frame", "gifts", "gift n", "vy", "dropped", "fly y",
 
 def santa_anim(base_y, wave=False):
     return [changev("frame", 1),
-            costume(join("wave" if wave else "fly", add(1, mod(floor_(div(v("frame"), 4)), 2)))),
+            costume(join("wave" if wave else "fly", add(1, mod(floor_(div(v("frame"), 4)), 4)))),
             sety(add(base_y, mul(4, mathop("sin", mul(v("frame"), 9)))))]
 
 
@@ -2389,6 +2400,7 @@ santa.sounds = [sound("Sleigh Bells"), sound("Gift")]
 family = Target("Family")
 family.var("pose", "stand")
 family.var("t", 0)
+family.var("look", "stand")
 family.script(when_flag(), hide())
 family.script(
     when_recv("Update Screen"),
@@ -2397,7 +2409,7 @@ family.script(
             [if_else(scene(),
                      [goto(40, -34), set_size(100), show(), if_(and_(is_screen("lvstory"), eq(v("level"), 5)), hide())],
                      [if_else(is_screen("playing"),
-                              [goto(60, -56), set_size(70), setv("pose", "wave"), hide(),
+                              [goto(60, -56), set_size(100), setv("pose", "wave"), hide(),
                                repeat_until(not_(is_screen("playing")),
                                             if_else(gt(v("clean level"), 1), [show()], [hide()]), wait(0.25))],
                               [hide()])])]),
@@ -2411,8 +2423,9 @@ family.script(
     forever(changev("t", 1),
             if_else(eq(v("pose"), "wave"),
                     [if_else(lt(mod(v("t"), 60), 30),
-                             [costume(join("wave", add(1, mod(floor_(div(v("t"), 6)), 2))))], [costume("stand")])],
-                    [costume(v("pose"))]),
+                             [setv("look", join("wave", add(1, mod(floor_(div(v("t"), 6)), 2))))], [setv("look", "stand")])],
+                    [setv("look", v("pose"))]),
+            if_else(is_screen("playing"), [costume(join(v("look"), " small"))], [costume(v("look"))]),
             wait(0.05)),
     comment="The family waves on the menu and acts out the story (sad when the town is messy).")
 family.script(when_clicked(), if_(is_screen("menu"), *say("family", "happy")))
@@ -2490,7 +2503,107 @@ def target_json(t, layer):
     return d
 
 
+
+# ---- Friendly variable names. The scripts above use short working names; these are the names you see in
+# the editor ("for all sprites" variables and lists in Title Case, "this sprite only" variables in lowercase).
+NICE_GLOBALS = {
+    "screen": "Screen", "mode": "Mode", "level": "Level", "place": "Place", "score": "Score",
+    "score 2": "Score P2", "lives": "Lives", "max lives": "Max Lives", "use hearts": "Hearts On",
+    "difficulty": "Difficulty", "bin": "My Bin", "slot 1": "Mini Bin 1", "slot 2": "Mini Bin 2",
+    "slot 3": "Mini Bin 3", "bin 2": "P2 Bin", "fall speed": "Fall Speed", "spawn delay": "Spawn Time",
+    "wind": "Wind", "tip": "Tip", "music": "Music On", "best": "High Score", "new best?": "New High Score?",
+    "base speed": "Start Speed", "speed ramp": "Speed Up", "base delay": "Start Spawn Time",
+    "min delay": "Fastest Spawn", "bin speed": "Bin Speed", "hazard chance": "B3 Chance",
+    "storms": "Blizzards On", "goal": "Goal", "has timer": "Timer On", "time left": "Time Left",
+    "mobile": "Mobile?", "waiting for key": "Waiting For Key", "move style": "Move Style",
+    "pad size": "Button Size", "pad spot": "Button Place", "swap spot": "Swap Button Place",
+    "pad left": "Left Button Down", "pad right": "Right Button Down", "pad swap": "Swap Button Down",
+    "drag dir": "Drag", "lang": "Language", "lang sfx": "Language Tag", "paused": "Paused",
+    "combo": "Combo", "mult": "Multiplier", "combo 2": "Combo P2", "mult 2": "Multiplier P2",
+    "slow timer": "Slow Timer", "magnet timer": "Magnet Timer", "shield": "Shield", "time scale": "Game Speed",
+    "storm": "Blizzard", "storm timer": "Next Blizzard", "storm left": "Blizzard Left",
+    "storm hurt": "Hurt In Blizzard", "storm won": "Blizzard Survived", "clean level": "Clean Level",
+    "clean target": "Clean Goal", "fx x": "Effect X", "fx y": "Effect Y", "banner": "Banner", "badge": "Badge",
+    "badge cooldown": "Badge Wait", "fact": "Fact", "sfx": "Sound", "card": "Card", "power": "Powerup",
+    "power index": "Powerup Number", "total sorted": "Total Sorted", "b3 dodged": "B3 Dodged",
+    "compost sorted": "Compost Sorted", "quiz right": "Quiz Right", "boss beaten": "Boss Beaten",
+    "last time": "Last Time", "dt": "Frame Time", "result": "Result", "stars earned": "Stars Got",
+    "coins": "Coins", "coins earned": "Coins Got", "boss health": "Boss HP", "boss angry": "Boss Angry",
+    "quiz on": "Quiz Open", "quiz n": "Quiz Number", "quiz pick": "Quiz Answer", "skin": "Bin Skin",
+    "hat": "Hat", "spark": "Sparkle Colour", "music level": "Music Volume", "sfx level": "SFX Volume",
+    "salju says": "Salju Says", "salju mood": "Salju Face", "tut event": "Tutorial Step Done",
+    "tut kind": "Tutorial Trash", "tut x": "Tutorial X", "tut catch": "Tutorial Catch",
+    "tutorial done": "Tutorial Done", "bin min x": "Bin Left Edge", "bin max x": "Bin Right Edge",
+    "tip time": "Tip Time", "story page": "Story Page", "drop x": "Drop X", "sky busy": "Sky Busy",
+    "sleigh out": "Sleigh Flying", "track": "Song", "want": "Next Song",
+    # lists
+    "item keys": "Trash Names", "trash bins": "Trash Bins", "bin order": "Bin Order", "places": "Places",
+    "story faces": "Story Faces", "ending faces": "Ending Faces", "story poses": "Story Poses",
+    "ending poses": "Ending Poses", "best scores": "High Scores", "keybinds": "Keys", "key names": "Key Names",
+    "pad lx": "Left Button X", "pad rx": "Right Button X", "pad y": "Button Y", "pad sx": "Swap Button X",
+    "pad sy": "Swap Button Y", "lv speed": "Level Speed", "lv ramp": "Level Speed Up",
+    "lv delay": "Level Spawn Time", "lv min delay": "Level Fastest Spawn", "lv wind": "Level Wind",
+    "lv hazard": "Level B3 Chance", "lv storms": "Level Blizzards", "lv target": "Level Goal",
+    "lv time": "Level Time", "stars": "Stars", "pedia": "Trash-o-pedia", "badges": "Badges",
+    "power used": "Powerups Used", "quiz answers": "Quiz Answers", "skin names": "Skin Names",
+    "skin price": "Skin Prices", "skin owned": "Skins Owned", "hat names": "Hat Names", "hat price": "Hat Prices",
+    "hat owned": "Hats Owned", "spark names": "Sparkle Names", "spark price": "Sparkle Prices",
+    "spark owned": "Sparkles Owned", "skin sfx": "Skin Tags",
+}
+NICE_LOCALS = {"d1": "distance 1", "d2": "distance 2", "m": "old multiplier", "tw": "twinkle", "vy": "y speed",
+               "ndig": "digits", "idx": "my number", "index": "letter number", "r": "random", "t": "timer"}
+
+
+def friendly_names(targets):
+    import random
+    rnd = random.Random(2512)
+    soup = "!#%()*+,-./:;=?@[]^_`{|}~ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+    new_ids = {}
+
+    def fresh(old):
+        new_ids[old] = "".join(rnd.choice(soup) for _ in range(20))
+        return new_ids[old]
+
+    globals_new = set()
+    for t in targets:
+        names = NICE_GLOBALS if t["isStage"] else NICE_LOCALS
+        for table in ("variables", "lists"):
+            t[table] = {fresh(vid): [names.get(n, n), val] for vid, (n, val) in t[table].items()}
+            if t["isStage"]:
+                globals_new |= {n.lower() for n, _ in t[table].values()}
+            else:
+                clash = [n for n, _ in t[table].values() if n.lower() in globals_new]
+                assert not clash, (t["name"], clash)
+
+    def fix(x):
+        if isinstance(x, list):
+            if len(x) >= 3 and x[0] in (12, 13) and x[2] in new_ids:
+                x[2] = new_ids[x[2]]
+                x[1] = name_of[x[2]]
+            for y in x:
+                fix(y)
+    name_of = {}
+    for t in targets:
+        for table in ("variables", "lists"):
+            name_of.update({vid: n for vid, (n, _) in t[table].items()})
+    for t in targets:
+        for c in t["comments"].values():
+            for o, n in NICE_GLOBALS.items():
+                c["text"] = c["text"].replace(f"'{o}'", f"'{n}'")
+        for b in t["blocks"].values():
+            if not isinstance(b, dict):
+                fix(b)
+                continue
+            for f in ("VARIABLE", "LIST"):
+                if f in b["fields"] and b["fields"][f][1] in new_ids:
+                    vid = new_ids[b["fields"][f][1]]
+                    b["fields"][f] = [name_of[vid], vid]
+            for inp in b["inputs"].values():
+                fix(inp)
+
+
 targets = [target_json(stage, 0)] + [target_json(t, i + 1) for i, t in enumerate(SPRITES)]
+friendly_names(targets)
 targets[0]["broadcasts"] = {bid: name for name, bid in BROADCASTS.items()}
 
 project = {

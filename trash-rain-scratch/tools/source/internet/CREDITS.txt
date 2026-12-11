@@ -1,0 +1,17 @@
+Art from OpenGameArt.org used in Jingle Bins. All of it is CC0 (public domain):
+anyone may use it for anything, and no credit is needed, but here it is anyway.
+
+zombcool_holiday_sprite_sheet.png
+  "Holiday Expansion Set" by ZomBCool - https://opengameart.org/content/holiday-expansion-set
+  Used for: Santa's sleigh with Rudolph (4 running frames) and Santa's wrapped presents.
+  Changed: added a waving arm to Santa for the story scenes.
+
+refuzzle_winter_birds.png
+  "Winter Birds" by Refuzzle - https://opengameart.org/content/winter-birds
+  Used for: the cardinal and the blue jay that hop across the snow.
+
+alf0186_snowball.png
+  "Snowball Pixel Art" by alf0186 - https://opengameart.org/content/snowball-pixel-art
+  Used for: Salju's snowball.
+
+License: CC0 1.0 Universal - https://creativecommons.org/publicdomain/zero/1.0/

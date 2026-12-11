@@ -1613,6 +1613,7 @@ def make_salju():
     for hat in HATS:
         for expr in EXPRS:
             save("Salju", f"{expr} {hat}", up(snowman(expr, hat), 4))
+            save("Salju", f"{expr} {hat} big", up(snowman(expr, hat), 8))     # tutorial (shown at 100%)
 
 
 BUBBLES = {
@@ -1742,9 +1743,12 @@ def make_boss():
             img.alpha_composite(smoke[f], (5 + f, 2))
             img.alpha_composite(smoke[1 - f], (2 - f, 0))
             save("Boss", f"{state}{f + 1}", up(img, 4))
+            if state == "angry":
+                save("Boss", f"{state}{f + 1} small", up(img, 3))     # flying over a level (shown at 100%)
     hit = np.asarray(boss_art("normal")).copy()
     hit[..., :3][hit[..., 3] > 0] = 255
     save("Boss", "hit", up(Image.fromarray(hit, "RGBA"), 4))
+    save("Boss", "hit small", up(Image.fromarray(hit, "RGBA"), 3))
     down = boss_art("down").rotate(-12, resample=Image.NEAREST, expand=True)
     save("Boss", "down", up(down, 4))
 
@@ -1779,89 +1783,55 @@ def reindeer(a, x, y, frame):
     put(a, x + 9, y + 1, (255, 210, 60, 255))
 
 
-def santa_sleigh(frame, wave=False):
-    a = np.zeros((26, 74, 4), np.uint8)
-    # sack of presents
-    for yy in range(5, 14):
-        for xx in range(3, 14):
-            if ((xx - 8) / 5.5) ** 2 + ((yy - 10) / 4.8) ** 2 <= 1:
-                put(a, xx, yy, (150, 110, 70, 255) if xx < 10 else (120, 85, 50, 255))
-    for gx, gy, gc in [(5, 3, (60, 150, 230, 255)), (9, 2, (255, 210, 60, 255)), (7, 5, (90, 190, 90, 255))]:
-        rect(a, gx, gy, gx + 3, gy + 3, gc)
-    # Santa
-    rect(a, 15, 8, 23, 15, RED)
-    rect(a, 15, 12, 23, 13, (40, 30, 30, 255))
-    put(a, 19, 12, (255, 210, 60, 255))
-    for yy in range(3, 9):
-        for xx in range(15, 23):
-            if ((xx - 19) / 3.6) ** 2 + ((yy - 6) / 3) ** 2 <= 1:
-                put(a, xx, yy, SKIN)
-    for yy in range(6, 12):
-        for xx in range(15, 24):
-            if ((xx - 19.5) / 4.2) ** 2 + ((yy - 8) / 3.5) ** 2 <= 1 and yy >= 6:
-                put(a, xx, yy, (250, 250, 250, 255))
-    put(a, 21, 5, K)
-    put(a, 22, 6, (240, 130, 120, 255))
-    rect(a, 15, 1, 23, 3, RED)
-    rect(a, 17, 0, 21, 1, RED)
-    rect(a, 14, 3, 24, 4, (250, 250, 250, 255))
-    put(a, 13, 2, (250, 250, 250, 255))
-    put(a, 13, 1, (250, 250, 250, 255))
-    # arm: reins or waving
+
+
+# ---- Art from OpenGameArt.org (all CC0 / public domain, see source/internet/CREDITS.txt)
+NET = os.path.join(HERE, "source", "internet")
+ZOMBCOOL = None
+
+
+def zombcool():
+    """'Holiday Expansion Set' sprite sheet by ZomBCool (CC0), 16 x 16 tiles."""
+    global ZOMBCOOL
+    if ZOMBCOOL is None:
+        ZOMBCOOL = Image.open(os.path.join(NET, "zombcool_holiday_sprite_sheet.png")).convert("RGBA")
+    return ZOMBCOOL
+
+
+SANTA_ARM = {1: ([(15, 6), (16, 6), (15, 5), (16, 5), (15, 4), (16, 4)], [(15, 3), (16, 3)],
+                 [(15, 1), (16, 1), (15, 2), (16, 2)]),
+             2: ([(15, 6), (16, 6), (16, 5), (17, 5), (17, 4), (18, 4)], [(18, 3), (19, 3)],
+                 [(19, 1), (20, 1), (19, 2), (20, 2)])}
+
+
+def net_sleigh(i, wave=0):
+    """Santa's sleigh and Rudolph, running frame i (0-3). wave = 1 / 2 adds a waving arm (my edit)."""
+    f = zombcool().crop((64 + 48 * i, 32, 112 + 48 * i, 48))
+    img = Image.new("RGBA", (48, 19), (0, 0, 0, 0))
+    img.alpha_composite(f, (0, 3))
     if wave:
-        rect(a, 22, 4, 24, 9, RED)
-        rect(a, 22, 2, 25, 4, (250, 250, 250, 255))
-    else:
-        rect(a, 22, 9, 27, 11, RED)
-        put(a, 27, 10, (250, 250, 250, 255))
-    # sleigh
-    for yy in range(12, 21):
-        x0 = 2 + max(0, yy - 18) * 2
-        a[yy, x0:30] = RED if yy < 18 else RED_D
-    for yy in range(8, 13):
-        a[yy, 27:31] = RED
-    a[7, 28:33] = RED
-    a[13, 2:30] = (255, 210, 60, 255)
-    a[19, 4:28] = (255, 210, 60, 255)
-    # runners
-    a[23, 1:36] = (255, 210, 60, 255)
-    a[22, 36] = a[21, 37] = a[20, 37] = (255, 210, 60, 255)
-    for x in (8, 22):
-        a[21:23, x] = (255, 210, 60, 255)
-    # reins + reindeer
-    line_px(a, 27, 10, 46, 9, (110, 60, 30, 255))
-    line_px(a, 46, 9, 62, 9, (110, 60, 30, 255))
-    reindeer(a, 37, 11, frame)
-    reindeer(a, 55, 10, 1 - frame)
-    img = Image.fromarray(a, "RGBA")
-    m = mask_of(img)
-    arr = np.asarray(img).copy()
-    arr[dilate(m) & ~m] = K
-    return Image.fromarray(arr, "RGBA")
-
-
-def gift_art(col, ribbon):
-    a = np.zeros((10, 10, 4), np.uint8)
-    rect(a, 1, 3, 9, 10, col)
-    rect(a, 0, 2, 10, 4, shade(col, 1.15))
-    rect(a, 4, 2, 6, 10, ribbon)
-    rect(a, 0, 2, 10, 3, shade(col, 1.25))
-    put(a, 3, 1, ribbon)
-    put(a, 6, 1, ribbon)
-    put(a, 2, 0, ribbon)
-    put(a, 7, 0, ribbon)
-    img = Image.fromarray(a, "RGBA")
-    return add_outline(img, K, diag=False)
+        px = img.load()
+        sleeve, cuff, mitt = SANTA_ARM[wave]
+        pts = {p: (228, 59, 68, 255) for p in sleeve}
+        pts.update({p: (255, 255, 255, 255) for p in cuff})
+        pts.update({p: (115, 62, 57, 255) for p in mitt})
+        for (x, y), c in pts.items():
+            px[x, y] = c
+        for (x, y) in list(pts):
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = (x + dx, y + dy)
+                if q not in pts and 0 <= q[0] < 48 and 0 <= q[1] < 19 and px[q][3] == 0:
+                    px[q] = (24, 20, 37, 255)
+    return img
 
 
 def make_santa():
-    for f in (0, 1):
-        save("Santa", f"fly{f + 1}", up(santa_sleigh(f), 4))
-        save("Santa", f"wave{f + 1}", up(santa_sleigh(f, wave=True), 4))
-    gifts = [((210, 50, 60, 255), (255, 220, 90, 255)), ((60, 130, 220, 255), (250, 250, 250, 255)),
-             ((90, 180, 90, 255), (230, 50, 60, 255)), ((240, 190, 50, 255), (210, 50, 60, 255))]
-    for i, (c, r) in enumerate(gifts, start=1):
-        save("Santa", f"gift{i}", up(gift_art(c, r), 4))
+    for f in range(4):
+        save("Santa", f"fly{f + 1}", up(net_sleigh(f), 6))
+        save("Santa", f"wave{f + 1}", up(net_sleigh(f, 1 + f % 2), 6))
+    for i, col in enumerate([0, 2, 3, 6], start=1):          # 4 of the 7 wrapped presents
+        g = zombcool().crop((64 + 16 * col, 0, 80 + 16 * col, 16))
+        save("Santa", f"gift{i}", up(g.crop(g.getbbox()), 4))
 
 
 # ------------------------------------------------------------ the family
@@ -1931,13 +1901,14 @@ def family_art(pose):
 
 
 def make_snowball():
-    ball = grid([".KKK.", "KWWWK", "KWWSK", "KWSSK", ".KKK."], pal(W=(250, 252, 255), S=(200, 215, 240)))
-    save("Snowball", "ball", up(ball, 4))
+    ball = Image.open(os.path.join(NET, "alf0186_snowball.png")).convert("RGBA")   # by alf0186 (CC0)
+    save("Snowball", "ball", ball.crop(ball.getbbox()))
 
 
 def make_family():
     for pose in ("stand", "wave1", "wave2", "sad"):
         save("Family", pose, up(family_art(pose), 4))
+        save("Family", pose + " small", up(family_art(pose), 3))     # in a game (always shown at 100%)
 
 
 def santa_face():
@@ -2051,7 +2022,7 @@ LEVEL_SCENES = {
                                  ["Ada yang membuang rumbai dan", "ranting pohon Natal di hutan.",
                                   "Hewan-hewan tidak bisa bermain!"])),
         ("salju", ("SALJU", "SALJU"), (["Pine branches can be composted,", "and plastic tinsel - use less of it!",
-                                        "The robins and bunnies will be back."],
+                                        "The birds and bunnies will be back."],
                                        ["Ranting cemara bisa jadi kompos,", "dan rumbai plastik - kurangi!",
                                         "Burung dan kelinci akan kembali."]))],
     5: [("boss", ("JUNK SLEIGH", "KERETA SAMPAH"), (["You'll never reach Santa's workshop!", "Take THIS! HA HA HA!"],
@@ -2506,7 +2477,10 @@ def make_credits():
     for x, key in zip([W / 2 - 165, W / 2 - 55, W / 2 + 55, W / 2 + 165], BINS):
         paste_c(img, up(skinned(key, "snowy"), 3), x, 318)
     paste_c(img, text(T("MUSIC: JINGLE BELLS (J. L. PIERPONT, 1857)", "MUSIK: JINGLE BELLS (J. L. PIERPONT, 1857)"),
-                      2, HINT, None), W / 2, 420)
+                      2, HINT, None), W / 2, 404)
+    art = text(T("SOME SPRITES: OPENGAMEART.ORG (CC0)", "BEBERAPA SPRITE: OPENGAMEART.ORG (CC0)"), 2, HINT, None)
+    assert art.width <= W - 40, art.width
+    paste_c(img, art, W / 2, 436)
     save("Panel", "credits", img, lang=True)
 
 
@@ -3303,8 +3277,11 @@ def make_misc():
                "..KRRRRK....", "...KKKK.....", "....K.K....."], pal(**robin))
     b2 = grid(["............", "....KKK.....", "...KBBBKK...", "..KbBBBBYK..", ".KbBRRRBK...", "KbbRRRRBK...",
                ".KKRRRRK....", "...KKKK.....", "....K.K....."], pal(**robin))
-    save("Bird", "bird1", up(ImageOps.mirror(b1), 4))
-    save("Bird", "bird2", up(ImageOps.mirror(b2), 4))
+    birds = Image.open(os.path.join(NET, "refuzzle_winter_birds.png")).convert("RGBA")   # by Refuzzle (CC0)
+    for name, col in (("bird1", 1), ("bird2", 0)):                  # cardinal, blue jay
+        b = birds.crop((16 * col, 0, 16 * col + 16, 17))
+        b = ImageOps.mirror(b.crop(b.getbbox()))                     # face right
+        save("Bird", name, up(b, 2), b.width, b.height * 2)         # rotation centre at the feet
     bunny = grid(["........KK..", ".......KWK..", "..KKK.KWPK..", ".KWWWKWWWWK.", "KWWWWWWWKWK.", "KWWWWWWWWWPK",
                   ".KWWWWWWWWK.", "..KK.KK.KK.."], pal(W=(250, 250, 255), P=(255, 170, 190)))
     save("Bunny", "bunny", up(bunny, 4))

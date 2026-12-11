@@ -47,7 +47,7 @@ says thank you, and **MERRY CHRISTMAS!**
   ornament, right where he is. Catch it with any bin.
 - **Santa ↔ Salju:** when Santa appears, Salju shouts "Look! It's Santa!".
 - **Cleaning ↔ the town:** every 25% you clean, the gloom and litter fade and **more Christmas lights switch on**
-  (they twinkle). Robins come back at 50%, and snow bunnies hop by at 100%.
+  (they twinkle). Cardinals and blue jays hop back at 50%, and snow bunnies hop by at 100%.
 - **Level clear ↔ Santa:** Santa flies over the clean place and the presents fall to the ground.
 - **Junk Sleigh ↔ trash:** in the first 4 places the Junk Sleigh flies over now and then, laughing and throwing
   trash out ("Hey! Stop littering!" says Salju). At the North Pole it is the boss: every right catch hurts it,
@@ -163,6 +163,15 @@ just this game's rules.
 
 Made by **Hizkia Kenji Ng**, **7K**, **SMP Negeri 3**.
 
+Some sprites are free art from [OpenGameArt.org](https://opengameart.org), all CC0 (public domain):
+
+- Santa's sleigh with Rudolph, and Santa's presents: "Holiday Expansion Set" by ZomBCool
+  (I added Santa's waving arm)
+- The cardinal and the blue jay: "Winter Birds" by Refuzzle
+- Salju's snowball: "Snowball Pixel Art" by alf0186
+
+The rest of the pixel art is drawn by the scripts in `tools/`. Details are in `tools/source/internet/CREDITS.txt`.
+
 Music (all public domain, played as 8-bit chiptune): *Jingle Bells* by James Lord Pierpont (1857) on the menus
 and in the levels, *Deck the Halls* (traditional) in the boss fight, and *We Wish You a Merry Christmas*
 (traditional) in the ending.
@@ -178,5 +187,6 @@ python3 build_sounds.py build      # 8-bit sounds and music
 python3 build_project.py build "../Jingle Bins.sb3"
 ```
 
-`tools/source/` has the original background and trash-can pictures.
+`tools/source/` has the original background and trash-can pictures, and `tools/source/internet/` has the
+OpenGameArt pictures.
 `tools/fonts/` has the Press Start 2P pixel font (SIL Open Font License, see `OFL.txt`).
