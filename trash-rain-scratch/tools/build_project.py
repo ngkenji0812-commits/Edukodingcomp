@@ -345,14 +345,77 @@ def add_asset(path):
     return md5, ext
 
 
+# ---- Saving memory. Scratch turns every bitmap costume into a picture in graphics memory (plus a copy for
+# "touching" checks) as soon as the project loads, even costumes that are never shown. With ~1,750 costumes that
+# was almost 1 GB, too much for phones. Two fixes:
+#  1. Every costume is cropped to its visible pixels (the rotation centre moves with it, so nothing moves).
+#  2. Big costumes of sprites that show only one or two costumes at a time (menus, cards, quiz...) become SVG
+#     costumes that hold the same PNG. Scratch only draws an SVG costume into graphics memory the first time it
+#     is shown. They are padded to 513 wide, so Scratch never draws them sharper than the PNG itself.
+#     Small costumes stay bitmaps: every SVG costume costs the browser about 0.3 MB and a few ms to load.
+LAZY_SPRITES = {"Panel", "Card Info", "Quiz", "HUD", "Fact", "Tip", "Button", "Answer", "Banner", "Map Node",
+                "Badge Pop", "Title", "Salju", "Bubble", "Card", "Shop Item", "Status", "Combo", "HUD Label",
+                "Clean Badge", "Badge Icon"}
+LAZY_MIN_PIXELS = 37500        # 0.15 MB in graphics memory
+_PACKED = {}
+
+
+def pack_costume(path, cx, cy, lazy):
+    import base64
+    import io
+    from PIL import Image
+    key = (path, cx, cy, lazy)
+    if key in _PACKED:
+        return _PACKED[key]
+    img = Image.open(path).convert("RGBA")
+    box = img.getchannel("A").getbbox()
+    if box is None:
+        box, lazy = (0, 0, 2, 2), False                     # empty costume: a tiny clear bitmap
+    l, t, r, b = box
+    l, t = l - l % 2, t - t % 2                             # keep whole stage pixels
+    r, b = r + r % 2, b + b % 2
+    crop = img.crop((l, t, r, b))
+    lazy = lazy and crop.width * crop.height >= LAZY_MIN_PIXELS
+    if (l, t, r, b) == (0, 0, img.width, img.height):
+        png = open(path, "rb").read()
+    else:
+        buf = io.BytesIO()
+        crop.save(buf, "PNG", optimize=True)
+        png = buf.getvalue()
+    cx, cy = cx - l, cy - t
+    if not lazy:
+        md5 = hashlib.md5(png).hexdigest()
+        ASSETS[f"{md5}.png"] = png
+        res = {"bitmapResolution": 2, "dataFormat": "png", "assetId": md5, "md5ext": f"{md5}.png",
+               "rotationCenterX": cx, "rotationCenterY": cy}
+    else:
+        w, h = crop.width // 2, crop.height // 2            # SVG units = stage pixels
+        vw, vh = w, h
+        if 128 < max(w, h) < 513:                           # padding goes on the right / bottom
+            if w >= h:
+                vw = 513
+            else:
+                vh = 513
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" '
+               f'width="{vw}" height="{vh}" viewBox="0 0 {vw} {vh}">'
+               f'<image x="0" y="0" width="{w}" height="{h}" preserveAspectRatio="none" image-rendering="pixelated" '
+               f'style="image-rendering:crisp-edges;image-rendering:pixelated" '
+               f'xlink:href="data:image/png;base64,{base64.b64encode(png).decode()}"/></svg>').encode()
+        md5 = hashlib.md5(svg).hexdigest()
+        ASSETS[f"{md5}.svg"] = svg
+        res = {"bitmapResolution": 1, "dataFormat": "svg", "assetId": md5, "md5ext": f"{md5}.svg",
+               "rotationCenterX": cx / 2, "rotationCenterY": cy / 2}
+    _PACKED[key] = res
+    return res
+
+
 def costumes_for(sprite, only=None):
     out = []
     for c in MAN["costumes"][sprite]:
         if only and c["name"] not in only:
             continue
-        md5, ext = add_asset(os.path.join(BUILD, c["file"]))
-        out.append({"name": c["name"], "bitmapResolution": 2, "dataFormat": ext, "assetId": md5,
-                    "md5ext": f"{md5}.{ext}", "rotationCenterX": c["cx"], "rotationCenterY": c["cy"]})
+        out.append({"name": c["name"], **pack_costume(os.path.join(BUILD, c["file"]), c["cx"], c["cy"],
+                                                      sprite in LAZY_SPRITES)})
     return out
 
 
@@ -1505,19 +1568,31 @@ bubble.sounds = []
 
 # ------------------------------------------------------------- Dirt overlay, storm, birds, fish
 dirt = Target("Dirt")
-dirt.script(when_flag(), hide())
+dirt.var("clone?", 0)
+
+
+def show_dirt(where, clean):
+    """the clone shows the gloom (fainter as you clean), the sprite itself shows the litter on top"""
+    return if_else(eq(v("clone?"), 1),
+                   [costume(join("gloom", where)), set_effect("ghost", mul(clean, 25)), goto(0, 0), show()],
+                   [costume(join(join("litter", where), join("_", clean))), goto(0, 0), show()])
+
+
+dirt.script(when_flag(), hide(), setv("clone?", 0), create_clone(),
+            comment="The clone of this sprite is the grey gloom, the sprite itself is the litter on top of it.")
+dirt.script(when_clone(), setv("clone?", 1))
 for m in ("Update Screen", "Lights Up"):
     dirt.script(
         when_recv(m),
         if_else(and_(or_(is_screen("playing"), is_screen("gameover")), lt(v("clean level"), 4)),
-                [costume(join(join("dirt", v("place")), join("_", v("clean level")))), goto(0, 0), show()],
+                [show_dirt(v("place"), v("clean level"))],
                 [hide()]),
         comment="Gloom + litter on top of the background. It fades away as you clean (clean level 0-4)."
         if m == "Update Screen" else None)
 dirt.script(when_recv("Story Page"),
-            if_else(is_screen("lvstory"), [costume(join(join("dirt", v("level")), "_0")), goto(0, 0), show()],
+            if_else(is_screen("lvstory"), [show_dirt(v("level"), 0)],
                     [if_else(and_(is_screen("story"), gt(v("story page"), 1)),
-                             [costume("dirt1_0"), goto(0, 0), show()], [hide()])]))
+                             [show_dirt(1, 0)], [hide()])]))
 dirt.costumes = costumes_for("Dirt")
 dirt.sounds = []
 
@@ -2471,6 +2546,8 @@ SPRITES = [dirt, lights, storm, bird, fish, snow, family, salju, trash, sparkle,
 for _i, _t in enumerate(SPRITES, start=1):
     _next = [broadcast(f"layer {_i + 1:02d}")] if _i < len(SPRITES) else []
     _body = [front(), if_(eq(v("clone?"), 0), *_next)] if ("clone?" in _t.vars and _next) else [front(), *_next]
+    if _t is dirt:   # the gloom clone always sits at the very back, under the litter
+        _body = [if_else(eq(v("clone?"), 1), [back()], [front(), *_next])]
     _t.script(when_recv(f"layer {_i:02d}"), *_body,
               comment="Keeps the layers in order, even if a sprite was dragged in the editor "
                       "(see the 'layer' messages)." if _i == 1 else None)

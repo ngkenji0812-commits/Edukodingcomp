@@ -1498,12 +1498,15 @@ def make_dirt(bgs):
                 spots.append((int(rng.integers(20, 920)), int(rng.integers(*water))))
             else:
                 spots.append((int(rng.integers(10, 920)), int(rng.integers(ground[0], ground[1] - 34))))
+        # The gloom is one picture per place; the game fades it with the ghost effect as you clean (0, 25, 50,
+        # 75). The litter is a separate, much smaller picture for each clean level.
+        a = np.zeros((720, 960, 4), np.uint8)
+        for top, bot, col, k in bands:
+            a[top:bot] = (*col, int(255 * k))
+        save("Dirt", f"gloom{lv}", Image.fromarray(a, "RGBA"), 480, 360)
         for n in range(4):
             d = 1 - n / 4
-            a = np.zeros((720, 960, 4), np.uint8)
-            for top, bot, col, k in bands:
-                a[top:bot] = (*col, int(255 * k * d))
-            img = Image.fromarray(a, "RGBA")
+            img = Image.new("RGBA", (960, 720), (0, 0, 0, 0))
             for i, (lx, ly) in enumerate(spots[:int(round(len(spots) * d))]):
                 art = litter_arts[i % len(litter_arts)]
                 if i % 3 == 1:
@@ -1513,7 +1516,7 @@ def make_dirt(bgs):
                 arr = np.asarray(art).astype(float)
                 arr[..., :3] = arr[..., :3] * 0.7 + np.array([110, 100, 80]) * 0.3
                 img.alpha_composite(up(Image.fromarray(arr.astype(np.uint8), "RGBA"), 2), (lx, ly))
-            save("Dirt", f"dirt{lv}_{n}", img, 480, 360)
+            save("Dirt", f"litter{lv}_{n}", img, 480, 360)
     # thumbnails for the story map
     GEO["levels"] = [{"key": k, "en": en, "id": id_} for k, en, id_, *_ in LEVELS]
 

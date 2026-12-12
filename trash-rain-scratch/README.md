@@ -189,4 +189,11 @@ python3 build_project.py build "../Jingle Bins.sb3"
 
 `tools/source/` has the original background and trash-can pictures, and `tools/source/internet/` has the
 OpenGameArt pictures.
+
+**Light enough for phones:** Scratch puts every bitmap costume into graphics memory when a project loads,
+even the ones that are never shown. So every costume is cropped to its visible pixels, and the big costumes
+of sprites that only show one at a time (menus, info cards, quiz, big buttons) are SVG costumes that hold the
+same picture, because Scratch only draws an SVG costume when it is shown. The gloom over each level is one
+picture faded with the ghost effect. This cut the graphics memory the game needs from about 470 MB to about
+150 MB, and the browser's total memory for the game by about half.
 `tools/fonts/` has the Press Start 2P pixel font (SIL Open Font License, see `OFL.txt`).
